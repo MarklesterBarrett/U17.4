@@ -1,0 +1,24 @@
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<Umbraco.Cms.Core.Models.Blocks.BlockListModel>
+@{
+    if (Model?.Any() != true) { return; }
+}
+<div class="grid gap-8">
+    @foreach (var block in Model)
+    {
+        if (block?.ContentKey == null) { continue; }
+        var data = block.Content;
+        var partialViewName = "~/Views/Partials/Blocks/" + data.ContentType.Alias + ".cshtml";
+        try
+        {
+            @await Html.PartialAsync(partialViewName, block)
+        }
+        catch (InvalidOperationException)
+        {
+            <section class="grid gap-4 rounded-card border border-border-subtle bg-panel p-6 shadow-card">
+                <p>
+                    Missing block partial for <strong>@data.ContentType.Alias</strong>.
+                </p>
+            </section>
+        }
+    }
+</div>

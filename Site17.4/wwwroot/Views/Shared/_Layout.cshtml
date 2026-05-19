@@ -1,0 +1,30 @@
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage
+@using Umbraco.Cms.Core.Models.PublishedContent
+@inject Site.DesignTokens.ISiteSettingsResolver SiteSettingsResolver
+@{
+    var siteSettings = SiteSettingsResolver.GetSiteSettings(Model);
+    var siteIdentitySettings = SiteSettingsResolver.GetSiteIdentitySettings(Model);
+    var headerSettings = SiteSettingsResolver.GetHeaderSettings(Model);
+    var footerSettings = SiteSettingsResolver.GetFooterSettings(Model);
+    var themeSettings = SiteSettingsResolver.GetThemeSettings(Model);
+    ViewData["SiteSettings"] = siteSettings;
+    ViewData["SiteIdentitySettings"] = siteIdentitySettings;
+    ViewData["HeaderSettings"] = headerSettings;
+    ViewData["FooterSettings"] = footerSettings;
+    ViewData["ThemeSettings"] = themeSettings;
+    ViewData["TenantKey"] = Model?.Root()?.Key;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    @await Html.PartialAsync("~/Views/Shared/Head/_Index.cshtml")
+</head>
+<body class="grid min-h-screen grid-rows-[auto_1fr_auto] bg-page text-text-default">
+    @await Html.PartialAsync("~/Views/Shared/Header/_Index.cshtml")
+    <main id="main-content" class="py-8 lg:py-section">
+        @RenderBody()
+    </main>
+    @await Html.PartialAsync("~/Views/Shared/Footer/_Index.cshtml")
+    @await Html.PartialAsync("~/Views/Shared/_Scripts.cshtml")
+</body>
+</html>

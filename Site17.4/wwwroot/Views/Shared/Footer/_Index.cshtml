@@ -1,0 +1,70 @@
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage
+@inject Site.DesignTokens.IDesignTokenStyleRenderer TokenStyles
+@using Umbraco.Cms.Core.Models.Blocks
+@using Umbraco.Cms.Core.Strings
+@{
+    var siteSettings = ViewData["SiteSettings"] as Umbraco.Cms.Core.Models.PublishedContent.IPublishedContent;
+    var siteIdentitySettings = ViewData["SiteIdentitySettings"] as Umbraco.Cms.Core.Models.PublishedContent.IPublishedContent;
+    var footerSettings = ViewData["FooterSettings"] as Umbraco.Cms.Core.Models.PublishedContent.IPublishedContent;
+
+    var footerBlock = footerSettings?.Value<BlockListItem>("footer")
+        ?? siteSettings?.Value<BlockListItem>("footer");
+    if (footerBlock is null)
+    {
+        return;
+    }
+
+    var siteName = siteIdentitySettings?.Value<string>("siteName")
+        ?? siteSettings?.Value<string>("siteName")
+        ?? "";
+    var footerLogoBlock = footerBlock?.Content.Value<BlockListItem>("footerLogo");
+    var footerNavigation = footerBlock?.Content.Value<IEnumerable<BlockListItem>>("footerNavigation") ?? Enumerable.Empty<BlockListItem>();
+    var socialLinks = footerBlock?.Content.Value<IEnumerable<BlockListItem>>("socialLinks") ?? Enumerable.Empty<BlockListItem>();
+    var footerTextBlock = footerBlock?.Content.Value<BlockListItem>("footerText");
+    var footerText = footerTextBlock?.Content.Value<IHtmlEncodedString>("rte");
+    var isFooterText = footerText is not null && !string.IsNullOrWhiteSpace(footerText.ToHtmlString());
+    var copyrightBlock = footerBlock?.Content.Value<BlockListItem>("copyright");
+    var copyright = copyrightBlock?.Content.Value<IHtmlEncodedString>("rte");
+    var isCopyright = copyright is not null && !string.IsNullOrWhiteSpace(copyright.ToHtmlString());
+    var footerTextOverrides = TokenStyles.GetElementStyleOverrides(footerTextBlock?.Settings);
+    var copyrightOverrides = TokenStyles.GetElementStyleOverrides(copyrightBlock?.Settings);
+
+}
+
+<footer class="bg-footer text-text-inverse">
+    <div class="mx-auto grid min-h-20 w-full max-w-[var(--layout-width-container)] gap-8 px-gutter py-8">
+        <div class="grid gap-8 lg:grid-cols-[auto_1fr] lg:items-start">
+            @await Html.PartialAsync("~/Views/Shared/Footer/_Brand.cshtml", (siteName, footerLogoBlock))
+
+            <div class="grid gap-6 lg:grid-flow-col lg:justify-start lg:gap-8">
+                @if (footerNavigation.Any())
+                {
+                    @await Html.PartialAsync(
+                        "~/Views/Shared/Footer/_LinkList.cshtml",
+                        (footerNavigation, "Footer navigation", "block py-2 text-text-inverse no-underline lg:py-0"))
+                }
+
+                @if (socialLinks.Any())
+                {
+                    @await Html.PartialAsync(
+                        "~/Views/Shared/Footer/_LinkList.cshtml",
+                        (socialLinks, "Social links", "block py-2 text-text-inverse no-underline lg:py-0"))
+                }
+            </div>
+        </div>
+
+        @if (isFooterText)
+        {
+            <div class="border border-transparent text-sm text-text-muted" style="@footerTextOverrides.InlineStyle">
+                @footerText
+            </div>
+        }
+
+        @if (isCopyright)
+        {
+            <div class="border-t border-border-subtle pt-4 text-sm text-text-muted" style="@copyrightOverrides.InlineStyle">
+                @copyright
+            </div>
+        }
+    </div>
+</footer>
