@@ -1,0 +1,295 @@
+{
+  "id": "2828172d-7f64-407b-bb76-623047936060",
+  "name": "Default Theme",
+  "json": {
+    "color": {
+      "brand": {
+        "primary": {
+          "$type": "color",
+          "$value": "#0055ff",
+          "$description": "Primary brand colour",
+          "$extensions": {
+            "themeWorkbench": {
+              "label": "Brand Primary"
+            }
+          }
+        },
+        "neutral": {
+          "white": {
+            "$type": "color",
+            "$value": "#ffffff",
+            "$description": "Neutral white",
+            "$extensions": {
+              "themeWorkbench": {
+                "label": "Neutral White"
+              }
+            }
+          },
+          "ink": {
+            "$type": "color",
+            "$value": "#172033",
+            "$description": "Dark neutral colour",
+            "$extensions": {
+              "themeWorkbench": {
+                "label": "Neutral Ink"
+              }
+            }
+          }
+        }
+      },
+      "blue": {},
+      "my": {},
+      "base": {},
+      "red": {
+        "$type": "color",
+        "$value": "#e16b6b",
+        "$description": "",
+        "$extensions": {
+          "themeWorkbench": {
+            "id": "primitive:color.red",
+            "label": "red"
+          }
+        }
+      },
+      "blue-1": {
+        "$type": "color",
+        "$value": "#0e2d77",
+        "$description": "",
+        "$extensions": {
+          "themeWorkbench": {
+            "id": "primitive:color.blue-1",
+            "label": "blue 1"
+          }
+        }
+      }
+    },
+    "themes": {
+      "default": {
+        "semantic": {
+          "action": {
+            "primary": {
+              "background": {
+                "$type": "color",
+                "$value": "{color.brand.primary}",
+                "$extensions": {
+                  "themeWorkbench": {
+                    "label": "Primary Button Background"
+                  }
+                }
+              },
+              "foreground": {
+                "$type": "color",
+                "$value": "{color.brand.neutral.white}",
+                "$extensions": {
+                  "themeWorkbench": {
+                    "label": "Primary Button Foreground"
+                  }
+                }
+              }
+            }
+          },
+          "surface": {
+            "card": {
+              "background": {
+                "$type": "color",
+                "$value": "{color.brand.neutral.white}",
+                "$extensions": {
+                  "themeWorkbench": {
+                    "label": "Card Background"
+                  }
+                }
+              }
+            }
+          },
+          "text": {
+            "default": {
+              "$type": "color",
+              "$value": "{color.brand.neutral.ink}",
+              "$extensions": {
+                "themeWorkbench": {
+                  "label": "Default Text"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "componentTokens": {
+      "button": {
+        "primary": {
+          "background": {
+            "$type": "color",
+            "$value": "{semantic.action.primary.background}",
+            "$extensions": {
+              "themeWorkbench": {
+                "label": "Button Primary Background"
+              }
+            }
+          },
+          "text": {
+            "$type": "color",
+            "$value": "{semantic.action.primary.foreground}",
+            "$extensions": {
+              "themeWorkbench": {
+                "label": "Button Primary Text"
+              }
+            }
+          }
+        },
+        "secondary": {
+          "border": {
+            "$type": "color",
+            "$value": "{semantic.action.primary.background}",
+            "$extensions": {
+              "themeWorkbench": {
+                "label": "Button Secondary Border"
+              }
+            }
+          },
+          "text": {
+            "$type": "color",
+            "$value": "{semantic.action.primary.background}",
+            "$extensions": {
+              "themeWorkbench": {
+                "label": "Button Secondary Text"
+              }
+            }
+          }
+        }
+      },
+      "surface": {
+        "card": {
+          "background": {
+            "$type": "color",
+            "$value": "{semantic.surface.card.background}",
+            "$extensions": {
+              "themeWorkbench": {
+                "label": "Surface Card Background"
+              }
+            }
+          }
+        }
+      },
+      "alert": {
+        "border": {
+          "$type": "color",
+          "$value": "{semantic.action.primary.background}",
+          "$extensions": {
+            "themeWorkbench": {
+              "label": "Alert Border"
+            }
+          }
+        }
+      }
+    },
+    "font-weight": {
+      "body": {
+        "$type": "fontWeight",
+        "$value": 900,
+        "$description": "",
+        "$extensions": {
+          "themeWorkbench": {
+            "id": "primitive:font-weight.body",
+            "label": "Body"
+          }
+        }
+      },
+      "components": {
+        "$type": "fontWeight",
+        "$value": 400,
+        "$description": "",
+        "$extensions": {
+          "themeWorkbench": {
+            "id": "primitive:font-weight.components",
+            "label": "Components"
+          }
+        }
+      },
+      "components1": {
+        "$type": "fontWeight",
+        "$value": 1,
+        "$description": "",
+        "$extensions": {
+          "themeWorkbench": {
+            "id": "primitive:font-weight.components1",
+            "label": "Components1"
+          }
+        }
+      }
+    },
+    "font-family": {
+      "components": {
+        "$type": "fontFamily",
+        "$value": "arial",
+        "$description": "",
+        "$extensions": {
+          "themeWorkbench": {
+            "id": "primitive:font-family.components",
+            "label": "Components"
+          }
+        }
+      },
+      "my-site": {
+        "$type": "fontFamily",
+        "$value": "Settings",
+        "$description": "",
+        "$extensions": {
+          "themeWorkbench": {
+            "id": "primitive:font-family.my-site",
+            "label": "My Site"
+          }
+        }
+      }
+    },
+    "number": {
+      "disabled-opracity": {
+        "$type": "number",
+        "$value": 1,
+        "$description": "",
+        "$extensions": {
+          "themeWorkbench": {
+            "id": "primitive:number.disabled-opracity",
+            "label": "disabled opracity"
+          }
+        }
+      }
+    },
+    "duration": {
+      "transistion": {
+        "$type": "duration",
+        "$value": {
+          "value": 1,
+          "unit": "s"
+        },
+        "$description": "",
+        "$extensions": {
+          "themeWorkbench": {
+            "id": "primitive:duration.transistion",
+            "label": "transistion"
+          }
+        }
+      }
+    },
+    "dimension": {
+      "length": {
+        "$type": "dimension",
+        "$value": {
+          "value": 720,
+          "unit": "px"
+        },
+        "$description": "",
+        "$extensions": {
+          "themeWorkbench": {
+            "id": "primitive:dimension.length",
+            "label": "length"
+          }
+        }
+      }
+    }
+  },
+  "status": "draft",
+  "createdDateUtc": "2026-05-19T15:26:19.4424718Z",
+  "updatedDateUtc": "2026-05-26T15:58:04.9167362Z",
+  "active": true
+}

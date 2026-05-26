@@ -143,3 +143,14 @@ For non-trivial work:
 - Do not rename files or move folders unless necessary
 - If requirements are ambiguous, choose the simplest implementation aligned with this document
 - Preserve existing architectural direction unless explicitly asked to change it
+
+---
+
+# Theme Workbench — Project State
+
+See the concise project state summary: [THEME_WORKBENCH.md](THEME_WORKBENCH.md)
+
+Quick notes:
+- Purpose: centralised design token management and build-time CSS generation for Site17.4.
+- Architecture: server-rendered Umbraco + Tailwind, minimal client JS, token document store, CSS generator.
+- Follow the repository guidelines when making changes to the workbench (accessibility, simplicity, deterministic rendering).

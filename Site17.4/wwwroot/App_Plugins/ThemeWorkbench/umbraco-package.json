@@ -1,0 +1,26 @@
+{
+  "$schema": "../../umbraco-package-schema.json",
+  "id": "Site17.ThemeWorkbench",
+  "name": "Theme Workbench",
+  "version": "0.1.0",
+  "extensions": [
+    {
+      "type": "sectionView",
+      "alias": "Site17.ThemeWorkbench.SectionView",
+      "name": "Theme Workbench Section View",
+      "element": "/App_Plugins/ThemeWorkbench/dist/theme-workbench.js",
+      "elementName": "theme-workbench-section-view",
+      "meta": {
+        "label": "Theme Workbench",
+        "icon": "icon-palette",
+        "pathname": "theme-workbench"
+      },
+      "conditions": [
+        {
+          "alias": "Umb.Condition.SectionAlias",
+          "match": "Umb.Section.Settings"
+        }
+      ]
+    }
+  ]
+}

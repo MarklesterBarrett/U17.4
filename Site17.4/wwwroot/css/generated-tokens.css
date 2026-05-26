@@ -1,0 +1,20 @@
+:root {
+  --color-blue-1: #0e2d77;
+  --color-brand-primary: #0055ff;
+  --color-brand-neutral-ink: #172033;
+  --color-brand-neutral-white: #ffffff;
+  --color-red: #e16b6b;
+  --font-weight-body: 900;
+  --font-weight-components: 400;
+  --font-weight-components1: 1;
+  --semantic-action-primary-background: var(--color-brand-primary);
+  --semantic-action-primary-foreground: var(--color-brand-neutral-white);
+  --semantic-surface-card-background: var(--color-brand-neutral-white);
+  --semantic-text-default: var(--color-brand-neutral-ink);
+  --alert-border: var(--semantic-action-primary-background);
+  --button-primary-background: var(--semantic-action-primary-background);
+  --button-primary-text: var(--semantic-action-primary-foreground);
+  --button-secondary-border: var(--semantic-action-primary-background);
+  --button-secondary-text: var(--semantic-action-primary-background);
+  --surface-card-background: var(--semantic-surface-card-background);
+}
