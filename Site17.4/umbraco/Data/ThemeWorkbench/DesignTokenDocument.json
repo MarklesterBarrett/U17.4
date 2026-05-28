@@ -50,17 +50,6 @@
             "label": "red"
           }
         }
-      },
-      "blue-1": {
-        "$type": "color",
-        "$value": "#0e2d77",
-        "$description": "",
-        "$extensions": {
-          "themeWorkbench": {
-            "id": "primitive:color.blue-1",
-            "label": "blue 1"
-          }
-        }
       }
     },
     "themes": {
@@ -109,6 +98,16 @@
                 "themeWorkbench": {
                   "label": "Default Text"
                 }
+              }
+            }
+          },
+          "surface-default": {
+            "$type": "color",
+            "$value": "{color.brand.neutral.ink}",
+            "$extensions": {
+              "themeWorkbench": {
+                "id": "semantic:semantic.surface-default",
+                "label": "surface default"
               }
             }
           }
@@ -184,17 +183,6 @@
       }
     },
     "font-weight": {
-      "body": {
-        "$type": "fontWeight",
-        "$value": 900,
-        "$description": "",
-        "$extensions": {
-          "themeWorkbench": {
-            "id": "primitive:font-weight.body",
-            "label": "Body"
-          }
-        }
-      },
       "components": {
         "$type": "fontWeight",
         "$value": 400,
@@ -286,10 +274,41 @@
           }
         }
       }
+    },
+    "shadow": {
+      "raised": {
+        "$type": "shadow",
+        "$value": {
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 4,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 12,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          },
+          "color": "#525151"
+        },
+        "$description": "",
+        "$extensions": {
+          "themeWorkbench": {
+            "id": "primitive:shadow.raised",
+            "label": "raised"
+          }
+        }
+      }
     }
   },
   "status": "draft",
   "createdDateUtc": "2026-05-19T15:26:19.4424718Z",
-  "updatedDateUtc": "2026-05-26T15:58:04.9167362Z",
+  "updatedDateUtc": "2026-05-27T16:07:31.586744Z",
   "active": true
 }

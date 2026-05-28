@@ -1,23 +1,29 @@
 import { css, html, nothing } from "@umbraco-cms/backoffice/external/lit";
 import { UmbLitElement } from "@umbraco-cms/backoffice/lit-element";
 import "@umbraco-cms/backoffice/external/uui";
-import "../foundation/primitive-list.element";
+import { UMB_MODAL_MANAGER_CONTEXT } from "@umbraco-cms/backoffice/modal";
 import "../foundation/primitive-editor.element";
 import "../foundation/primitive-delete-dialog.element";
 import "../foundation/primitive-rename-dialog.element";
 import "../preview/theme-style-preview.element";
 import "../json/token-json-import-export.element";
+import "./token-list.element";
+import "./semantic-editor.element";
 import { formatDate, toFriendlyLabel } from "../shared/token-formatters";
 import { createEmptyPrimitive } from "../shared/token-document";
 import { normalizeLogicalTokenPath } from "../shared/token-paths";
 import { buildTokenRelationshipModel } from "../shared/token-relationship-model";
 import { tokenApiClient } from "../shared/token-api-client";
+import { THEME_WORKBENCH_TOKEN_EDITOR_MODAL } from "./token-editor-modal.token";
 import type {
   DeleteCheck,
+  SemanticTokenEditorModel,
+  SemanticTokenItem,
   ThemeWorkbenchState,
   TokenEditorModel,
   TokenListItem,
   TokenRelationshipModel,
+  UnifiedTokenListItem,
   WorkbenchNotice,
   WorkbenchTab
 } from "../shared/token-types";
@@ -59,20 +65,6 @@ export class ThemeWorkbenchElement extends UmbLitElement {
       background: #fff;
     }
 
-    .inline-list {
-      display: grid;
-      gap: 0.75rem;
-    }
-
-    .semantic-row {
-      padding: 0.75rem 0;
-      border-top: 1px solid #eceef2;
-    }
-
-    .semantic-row:first-child {
-      border-top: 0;
-    }
-
     .meta {
       color: #5f6876;
       font-size: 0.9rem;
@@ -99,6 +91,13 @@ export class ThemeWorkbenchElement extends UmbLitElement {
     editorIsSaving: { type: Boolean },
     editorTitle: { type: String },
     editorModel: { attribute: false },
+    editorFocusRelationships: { type: Boolean },
+    semanticEditorOpen: { type: Boolean },
+    semanticEditorErrorMessage: { type: String },
+    semanticEditorIsSaving: { type: Boolean },
+    semanticEditorTitle: { type: String },
+    semanticEditorModel: { attribute: false },
+    semanticEditorFocusRelationships: { type: Boolean },
     jsonDraft: { type: String },
     deleteDialogOpen: { type: Boolean },
     deleteDialogItem: { attribute: false },
@@ -121,6 +120,13 @@ export class ThemeWorkbenchElement extends UmbLitElement {
   declare editorIsSaving: boolean;
   declare editorTitle: string;
   declare editorModel: TokenEditorModel;
+  declare editorFocusRelationships: boolean;
+  declare semanticEditorOpen: boolean;
+  declare semanticEditorErrorMessage: string;
+  declare semanticEditorIsSaving: boolean;
+  declare semanticEditorTitle: string;
+  declare semanticEditorModel: SemanticTokenEditorModel;
+  declare semanticEditorFocusRelationships: boolean;
   declare jsonDraft: string;
   declare deleteDialogOpen: boolean;
   declare deleteDialogItem?: TokenListItem;
@@ -131,10 +137,11 @@ export class ThemeWorkbenchElement extends UmbLitElement {
   declare renameDialogOpen: boolean;
   declare renameDialogDependents: string[];
   declare pendingRenameModel?: TokenEditorModel;
+  private relationshipReturnFocusTarget?: HTMLElement | null;
 
   constructor() {
     super();
-    this.activeTab = "foundation";
+    this.activeTab = "tokens";
     this.isLoading = true;
     this.loadErrorMessage = "";
     this.editorOpen = false;
@@ -142,6 +149,13 @@ export class ThemeWorkbenchElement extends UmbLitElement {
     this.editorIsSaving = false;
     this.editorTitle = "Add Primitive";
     this.editorModel = createEmptyPrimitive();
+    this.editorFocusRelationships = false;
+    this.semanticEditorOpen = false;
+    this.semanticEditorErrorMessage = "";
+    this.semanticEditorIsSaving = false;
+    this.semanticEditorTitle = "Add Semantic Token";
+    this.semanticEditorModel = createEmptySemanticToken();
+    this.semanticEditorFocusRelationships = false;
     this.jsonDraft = "{}";
     this.deleteDialogOpen = false;
     this.deleteDialogItem = undefined;
@@ -152,6 +166,7 @@ export class ThemeWorkbenchElement extends UmbLitElement {
     this.renameDialogOpen = false;
     this.renameDialogDependents = [];
     this.pendingRenameModel = undefined;
+    this.relationshipReturnFocusTarget = null;
   }
 
   override connectedCallback(): void {
@@ -168,10 +183,17 @@ export class ThemeWorkbenchElement extends UmbLitElement {
       this.notice = undefined;
     } catch (error) {
       this.state = undefined;
-      this.loadErrorMessage = "Could not load foundation primitives.";
+      this.loadErrorMessage = "Could not load tokens.";
       this.notice = undefined;
     } finally {
       this.isLoading = false;
+    }
+  }
+
+  private async refreshStateAfterNestedEdit(message?: string) {
+    await this.loadState();
+    if (message) {
+      this.notice = { tone: "positive", message };
     }
   }
 
@@ -200,6 +222,7 @@ export class ThemeWorkbenchElement extends UmbLitElement {
       this.notice = { tone: "positive", message: "Primitive saved." };
       this.editorOpen = false;
       this.editorModel = createEmptyPrimitive();
+      this.editorFocusRelationships = false;
       this.renameDialogOpen = false;
       this.renameDialogDependents = [];
       this.pendingRenameModel = undefined;
@@ -213,16 +236,57 @@ export class ThemeWorkbenchElement extends UmbLitElement {
     }
   }
 
+  private async saveSemantic(event: CustomEvent<SemanticTokenEditorModel>) {
+    await this.persistSemantic(event.detail);
+  }
+
+  private async persistSemantic(model: SemanticTokenEditorModel) {
+    this.semanticEditorIsSaving = true;
+    this.semanticEditorErrorMessage = "";
+
+    try {
+      this.state = await tokenApiClient.saveSemantic(this, model);
+      this.jsonDraft = this.state.tokenJson;
+      this.loadErrorMessage = "";
+      this.semanticEditorErrorMessage = "";
+      this.notice = { tone: "positive", message: "Semantic token saved." };
+      this.semanticEditorOpen = false;
+      this.semanticEditorModel = createEmptySemanticToken();
+      this.semanticEditorFocusRelationships = false;
+      this.restoreRelationshipFocus();
+    } catch (error) {
+      this.semanticEditorErrorMessage = (error as Error).message;
+    } finally {
+      this.semanticEditorIsSaving = false;
+    }
+  }
+
   private openAddEditor() {
     this.closeRenameDialog();
+    this.semanticEditorOpen = false;
     this.editorTitle = "Add Primitive";
     this.editorErrorMessage = "";
     this.editorModel = createEmptyPrimitive("color");
+    this.editorFocusRelationships = false;
     this.editorOpen = true;
   }
 
-  private openEditEditor(item: TokenListItem) {
+  private openAddSemanticEditor(prefill?: Partial<SemanticTokenEditorModel>) {
     this.closeRenameDialog();
+    this.editorOpen = false;
+    this.semanticEditorTitle = "Add Semantic Token";
+    this.semanticEditorErrorMessage = "";
+    this.semanticEditorModel = {
+      ...createEmptySemanticToken(),
+      ...prefill
+    };
+    this.semanticEditorFocusRelationships = false;
+    this.semanticEditorOpen = true;
+  }
+
+  private openEditEditor(item: TokenListItem, options?: { focusRelationships?: boolean }) {
+    this.closeRenameDialog();
+    this.semanticEditorOpen = false;
     this.editorTitle = "Edit Primitive";
     this.editorErrorMessage = "";
     this.editorModel = {
@@ -233,9 +297,41 @@ export class ThemeWorkbenchElement extends UmbLitElement {
       originalPath: item.path,
       value: item.value,
       unit: item.unit,
+      shadow: item.shadow,
+      border: item.border,
+      typography: item.typography,
       description: item.description
     };
+    this.editorFocusRelationships = !!options?.focusRelationships;
     this.editorOpen = true;
+  }
+
+  private openEditSemanticEditor(item: SemanticTokenItem, options?: { focusRelationships?: boolean }) {
+    this.closeRenameDialog();
+    this.editorOpen = false;
+    this.semanticEditorTitle = "Edit Semantic Token";
+    this.semanticEditorErrorMessage = "";
+    this.semanticEditorModel = {
+      id: `semantic:${item.path}`,
+      type: item.type as SemanticTokenEditorModel["type"],
+      label: item.label,
+      path: item.path,
+      originalPath: item.path,
+      sourcePath: normalizeSemanticSourcePath(item.value)
+    };
+    this.semanticEditorFocusRelationships = !!options?.focusRelationships;
+    this.semanticEditorOpen = true;
+  }
+
+  private openTokenEditor(item: UnifiedTokenListItem, options?: { focusRelationships?: boolean }) {
+    if (item.kind === "primitive" && item.primitive) {
+      this.openEditEditor(item.primitive, options);
+      return;
+    }
+
+    if (item.kind === "semantic" && item.semantic) {
+      this.openEditSemanticEditor(item.semantic, options);
+    }
   }
 
   private async openDeleteDialog(item: TokenListItem) {
@@ -375,7 +471,7 @@ export class ThemeWorkbenchElement extends UmbLitElement {
       this.state = await tokenApiClient.importJson(this, this.jsonDraft);
       this.jsonDraft = this.state.tokenJson;
       this.notice = { tone: "positive", message: "JSON imported." };
-      this.activeTab = "foundation";
+      this.activeTab = "tokens";
     } catch (error) {
       this.notice = { tone: "danger", message: (error as Error).message };
     }
@@ -406,8 +502,7 @@ export class ThemeWorkbenchElement extends UmbLitElement {
 
   private renderTabs() {
     const tabs: Array<[WorkbenchTab, string]> = [
-      ["foundation", "Foundation Tokens"],
-      ["semantic", "Semantic Tokens"],
+      ["tokens", "Tokens"],
       ["preview", "Preview"],
       ["json", "JSON"],
       ["developer", "Developer Details"]
@@ -432,40 +527,70 @@ export class ThemeWorkbenchElement extends UmbLitElement {
     `;
   }
 
-  private renderFoundation() {
+  private get unifiedTokenItems(): UnifiedTokenListItem[] {
+    const primitiveItems = (this.state?.foundationPrimitives ?? []).map((item) => ({
+      id: item.id,
+      kind: "primitive" as const,
+      tokenType: item.type,
+      tokenTypeLabel: getPrimitiveTypeLabel(item),
+      label: item.label,
+      path: item.path,
+      value: item.value,
+      resolvedValue: item.resolvedValue,
+      usageCount: item.usageCount,
+      dependencies: item.dependencies,
+      primitive: item
+    }));
+
+    const semanticItems = (this.state?.semanticTokens ?? []).map((item) => this.mapSemanticToken(item));
+
+    return [...primitiveItems, ...semanticItems];
+  }
+
+  private async openRelatedTokenModal(path: string) {
+    if (!path) {
+      return;
+    }
+
+    const modalManager = await this.getContext(UMB_MODAL_MANAGER_CONTEXT);
+    if (!modalManager) {
+      return;
+    }
+
+    modalManager
+      .open(this, THEME_WORKBENCH_TOKEN_EDITOR_MODAL, {
+        data: { path }
+      })
+      .onSubmit()
+      .then(async (result) => {
+        if (!result?.didSave) {
+          return;
+        }
+
+        await this.refreshStateAfterNestedEdit(result.message);
+      })
+      .catch(() => undefined);
+  }
+
+  private renderTokens() {
     return html`
-      <theme-primitive-list
-        .items=${this.state?.foundationPrimitives ?? []}
+      <div class="meta">
+        Theme: ${toFriendlyLabel(this.state?.activeThemeKey ?? "default")}
+      </div>
+      <theme-token-list
+        .items=${this.unifiedTokenItems}
         .isLoading=${this.isLoading}
         .errorMessage=${this.loadErrorMessage}
         @add-primitive=${() => this.openAddEditor()}
-        @import-json=${() => {
-          this.activeTab = "json";
-        }}
+        @add-semantic=${() => this.openAddSemanticEditor()}
         @retry-load=${() => void this.loadState()}
-        @edit-primitive=${(event: CustomEvent<TokenListItem>) => this.openEditEditor(event.detail)}
+        @edit-token=${(event: CustomEvent<UnifiedTokenListItem>) => this.openTokenEditor(event.detail)}
+        @open-token-relationships=${(event: CustomEvent<{ item: UnifiedTokenListItem; origin: HTMLElement | null }>) => {
+          this.relationshipReturnFocusTarget = event.detail.origin;
+          this.openTokenEditor(event.detail.item, { focusRelationships: true });
+        }}
         @delete-primitive=${(event: CustomEvent<TokenListItem>) => void this.openDeleteDialog(event.detail)}>
-      </theme-primitive-list>
-    `;
-  }
-
-  private renderSemantic() {
-    return html`
-      <div class="inline-list">
-        <div class="meta">
-          Active theme: ${this.state?.activeThemeKey ?? "default"}. V1 manages one default theme only.
-        </div>
-        ${(this.state?.semanticTokens ?? []).map(
-          (item) => html`
-            <div class="semantic-row">
-              <strong>${item.label || toFriendlyLabel(item.path)}</strong>
-              <div>${item.path}</div>
-              <div>${item.value}</div>
-              <div class="meta">Uses ${item.dependencies.join(", ") || "none"}</div>
-            </div>
-          `,
-        )}
-      </div>
+      </theme-token-list>
     `;
   }
 
@@ -499,12 +624,26 @@ export class ThemeWorkbenchElement extends UmbLitElement {
     `;
   }
 
+  private mapSemanticToken(item: SemanticTokenItem): UnifiedTokenListItem {
+    return {
+      id: `semantic:${item.path}`,
+      kind: "semantic",
+      tokenType: item.type,
+      tokenTypeLabel: getPrimitiveTypeLabel(item.type),
+      label: item.label,
+      path: item.path,
+      value: item.value,
+      resolvedValue: item.resolvedValue,
+      usageCount: item.usageCount,
+      dependencies: item.dependencies,
+      semantic: item
+    };
+  }
+
   private renderActivePanel() {
     switch (this.activeTab) {
-      case "foundation":
-        return this.renderFoundation();
-      case "semantic":
-        return this.renderSemantic();
+      case "tokens":
+        return this.renderTokens();
       case "preview":
         return html`<theme-style-preview .draftCss=${this.state?.draftCss ?? ""}></theme-style-preview>`;
       case "json":
@@ -552,7 +691,7 @@ export class ThemeWorkbenchElement extends UmbLitElement {
 
         ${this.renderTabs()}
         <div class="panel">
-          ${this.activeTab !== "foundation" && this.isLoading
+          ${this.activeTab !== "tokens" && this.isLoading
             ? html`<uui-loader-bar></uui-loader-bar>`
             : this.renderActivePanel()}
         </div>
@@ -560,20 +699,47 @@ export class ThemeWorkbenchElement extends UmbLitElement {
 
       <theme-primitive-editor
         .open=${this.editorOpen}
+        .embedded=${false}
         .errorMessage=${this.editorErrorMessage}
         .isSaving=${this.editorIsSaving}
         .title=${this.editorTitle}
         .model=${this.editorModel}
+        .focusRelationships=${this.editorFocusRelationships}
         .relationshipModel=${this.getRelationshipModel(this.editorModel.originalPath ?? "")}
         .existingPaths=${(this.state?.foundationPrimitives ?? []).map((item) => item.path)}
         @close-editor=${() => {
           this.editorOpen = false;
           this.editorErrorMessage = "";
           this.editorModel = createEmptyPrimitive();
+          this.editorFocusRelationships = false;
           this.closeRenameDialog();
+          this.restoreRelationshipFocus();
         }}
+        @open-related-token=${(event: CustomEvent<{ path: string }>) => void this.openRelatedTokenModal(event.detail.path)}
         @save-primitive=${(event: CustomEvent<TokenEditorModel>) => void this.savePrimitive(event)}>
       </theme-primitive-editor>
+
+      <theme-semantic-editor
+        .open=${this.semanticEditorOpen}
+        .embedded=${false}
+        .errorMessage=${this.semanticEditorErrorMessage}
+        .isSaving=${this.semanticEditorIsSaving}
+        .title=${this.semanticEditorTitle}
+        .model=${this.semanticEditorModel}
+        .sourceItems=${this.unifiedTokenItems}
+        .focusRelationships=${this.semanticEditorFocusRelationships}
+        .relationshipModel=${this.getRelationshipModel(this.semanticEditorModel.originalPath ?? "")}
+        .existingPaths=${(this.state?.semanticTokens ?? []).map((item) => item.path)}
+        @close-editor=${() => {
+          this.semanticEditorOpen = false;
+          this.semanticEditorErrorMessage = "";
+          this.semanticEditorModel = createEmptySemanticToken();
+          this.semanticEditorFocusRelationships = false;
+          this.restoreRelationshipFocus();
+        }}
+        @open-related-token=${(event: CustomEvent<{ path: string }>) => void this.openRelatedTokenModal(event.detail.path)}
+        @save-semantic=${(event: CustomEvent<SemanticTokenEditorModel>) => void this.saveSemantic(event)}>
+      </theme-semantic-editor>
 
       <theme-primitive-delete-dialog
         .open=${this.deleteDialogOpen}
@@ -597,6 +763,16 @@ export class ThemeWorkbenchElement extends UmbLitElement {
         @confirm-rename=${() => void this.confirmRename()}>
       </theme-primitive-rename-dialog>
     `;
+  }
+
+  private restoreRelationshipFocus() {
+    const target = this.relationshipReturnFocusTarget;
+    this.relationshipReturnFocusTarget = null;
+    if (!target) {
+      return;
+    }
+
+    requestAnimationFrame(() => target.focus());
   }
 }
 
@@ -638,4 +814,32 @@ function buildTokenLabelMap(tokenJson?: string): Map<string, string> {
   } catch {
     return new Map();
   }
+}
+
+function getPrimitiveTypeLabel(type: string | TokenListItem): string {
+  const tokenType = typeof type === "string" ? type : type.type;
+
+  switch (tokenType) {
+    case "fontWeight":
+      return "Font Weight";
+    case "fontFamily":
+      return "Font Family";
+    default:
+      return tokenType.charAt(0).toUpperCase() + tokenType.slice(1);
+  }
+}
+
+function createEmptySemanticToken(): SemanticTokenEditorModel {
+  return {
+    type: "color",
+    label: "",
+    path: "",
+    originalPath: "",
+    sourcePath: ""
+  };
+}
+
+function normalizeSemanticSourcePath(value: string): string {
+  const match = value.match(/^\{([^}]+)\}$/);
+  return match ? match[1] : value;
 }

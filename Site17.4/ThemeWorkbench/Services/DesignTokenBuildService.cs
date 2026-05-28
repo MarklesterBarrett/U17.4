@@ -14,6 +14,9 @@ public sealed partial class DesignTokenBuildService
     private const string NumberPrefix = "number.";
     private const string DurationPrefix = "duration.";
     private const string DimensionPrefix = "dimension.";
+    private const string ShadowPrefix = "shadow.";
+    private const string BorderPrefix = "border.";
+    private const string TypographyPrefix = "typography.";
     private static readonly string[] EditablePrimitiveTypes =
     [
         "color",
@@ -21,7 +24,10 @@ public sealed partial class DesignTokenBuildService
         "fontFamily",
         "number",
         "duration",
-        "dimension"
+        "dimension",
+        "shadow",
+        "border",
+        "typography"
     ];
     private static readonly string[] SupportedTokenTypes =
     [
@@ -73,10 +79,12 @@ public sealed partial class DesignTokenBuildService
             .Where(x => x.Kind == LogicalTokenKind.Semantic)
             .Select(x => new SemanticTokenItem
             {
+                Type = GetString(x.Token, "$type"),
                 Label = GetLabel(x.Token, x.Path),
                 Path = x.Path,
                 Value = GetTokenValueString(x.Token["$value"]),
                 ResolvedValue = resolvedTokens.Values.GetValueOrDefault(x.Path, string.Empty),
+                UsageCount = reverseGraph.GetValueOrDefault(x.Path, []).Count,
                 Dependencies = graph.GetValueOrDefault(x.Path, [])
             })
             .OrderBy(x => x.Label, StringComparer.OrdinalIgnoreCase)
@@ -156,6 +164,31 @@ public sealed partial class DesignTokenBuildService
         else
         {
             UpsertFoundationPrimitiveNode(workingJson, model, tokenPath);
+        }
+
+        ValidateDocumentOrThrow(workingJson);
+        document.Json = workingJson;
+    }
+
+    public void UpsertSemanticToken(DesignTokenDocument document, SemanticTokenEditorModel model)
+    {
+        ValidateSemanticTokenEditor(model);
+
+        var workingJson = (JsonObject)document.Json.DeepClone();
+        DesignTokenDocumentNormalizer.Normalize(workingJson);
+        var activeThemeKey = DesignTokenDocumentNormalizer.GetActiveThemeKey(workingJson);
+        var tokenPath = ResolveSemanticPath(workingJson, model, activeThemeKey);
+        var originalPath = model.OriginalPath?.Trim();
+        var isRename = !string.IsNullOrWhiteSpace(originalPath) &&
+            !string.Equals(originalPath, tokenPath, StringComparison.Ordinal);
+
+        if (isRename)
+        {
+            RenameSemanticToken(workingJson, model, activeThemeKey, originalPath!, tokenPath);
+        }
+        else
+        {
+            UpsertSemanticTokenNode(workingJson, model, activeThemeKey, tokenPath);
         }
 
         ValidateDocumentOrThrow(workingJson);
@@ -261,7 +294,24 @@ public sealed partial class DesignTokenBuildService
         }
 
         ValidatePrimitiveAlias(BuildPrimitiveAlias(model.Label));
-        ValidatePrimitiveValue(model.Type, model.Value.Trim(), model.Unit?.Trim());
+        ValidatePrimitiveValue(model);
+    }
+
+    private static void ValidateSemanticTokenEditor(SemanticTokenEditorModel model)
+    {
+        EnsureSupportedPrimitiveType(model.Type);
+
+        if (string.IsNullOrWhiteSpace(model.Label))
+        {
+            throw new InvalidOperationException("Semantic name is required.");
+        }
+
+        ValidateSemanticAlias(BuildSemanticAlias(model.Label));
+
+        if (string.IsNullOrWhiteSpace(model.SourcePath))
+        {
+            throw new InvalidOperationException("Select a source token.");
+        }
     }
 
     private static void EnsureSupportedPrimitiveType(string? type)
@@ -292,8 +342,11 @@ public sealed partial class DesignTokenBuildService
             Type = GetString(token, "$type"),
             Label = GetLabel(token, path),
             Path = path,
-            Value = GetPrimitiveEditorValue(token),
+            Value = GetPrimitiveListValue(path, token, resolvedTokens),
             Unit = GetPrimitiveUnit(token),
+            Shadow = GetShadowValue(token["$value"]),
+            Border = GetBorderValue(token["$value"]),
+            Typography = GetTypographyValue(token["$value"]),
             Description = GetOptionalString(token, "$description"),
             GeneratedCssVariable = $"--{path.Replace('.', '-')}",
             ResolvedValue = resolvedTokens.GetValueOrDefault(path, string.Empty),
@@ -333,10 +386,6 @@ public sealed partial class DesignTokenBuildService
             .Where(x => string.Equals(x.ThemeKey, activeThemeKey, StringComparison.Ordinal))
             .Select(x => new LogicalTokenEntry(x.Path, x.Token, LogicalTokenKind.Semantic)));
 
-        tokens.AddRange(DesignTokenDocumentNormalizer
-            .GetComponentTokens(root)
-            .Select(x => new LogicalTokenEntry(x.Path, x.Token, LogicalTokenKind.Component)));
-
         return tokens;
     }
 
@@ -347,22 +396,11 @@ public sealed partial class DesignTokenBuildService
     {
         var primitives = logicalTokens
             .Where(x => x.Kind == LogicalTokenKind.Primitive)
-            .Select(x => new CssTokenModel(
-                x.Path,
-                GetTokenValueString(x.Token["$value"]),
-                resolvedTokens.GetValueOrDefault(x.Path, string.Empty)))
+            .SelectMany(x => ExpandPrimitiveCssModels(x, resolvedTokens))
             .ToList();
 
         var semanticTokens = logicalTokens
             .Where(x => x.Kind == LogicalTokenKind.Semantic)
-            .Select(x => new CssTokenModel(
-                x.Path,
-                GetTokenValueString(x.Token["$value"]),
-                resolvedTokens.GetValueOrDefault(x.Path, string.Empty)))
-            .ToList();
-
-        var componentTokens = logicalTokens
-            .Where(x => x.Kind == LogicalTokenKind.Component)
             .Select(x => new CssTokenModel(
                 x.Path,
                 GetTokenValueString(x.Token["$value"]),
@@ -376,9 +414,52 @@ public sealed partial class DesignTokenBuildService
             SemanticTokensByTheme = new Dictionary<string, IReadOnlyList<CssTokenModel>>(StringComparer.Ordinal)
             {
                 [activeThemeKey] = semanticTokens
-            },
-            ComponentTokens = componentTokens
+            }
         };
+    }
+
+    private static IReadOnlyList<CssTokenModel> ExpandPrimitiveCssModels(
+        LogicalTokenEntry entry,
+        IReadOnlyDictionary<string, string> resolvedTokens)
+    {
+        if (!string.Equals(GetString(entry.Token, "$type"), "typography", StringComparison.Ordinal))
+        {
+            return
+            [
+                new CssTokenModel(
+                    entry.Path,
+                    GetTokenValueString(entry.Token["$value"]),
+                    resolvedTokens.GetValueOrDefault(entry.Path, string.Empty))
+            ];
+        }
+
+        var typography = GetTypographyValue(entry.Token["$value"]);
+        if (typography is null)
+        {
+            return
+            [
+                new CssTokenModel(
+                    entry.Path,
+                    GetTokenValueString(entry.Token["$value"]),
+                    resolvedTokens.GetValueOrDefault(entry.Path, string.Empty))
+            ];
+        }
+
+        var resolvedFontFamily = ResolveTypographyFontFamilyValue(typography.FontFamily, resolvedTokens);
+        var resolvedFontWeight = ResolveTypographyWeight(typography.FontWeight, resolvedTokens);
+        var shorthand = resolvedTokens.GetValueOrDefault(entry.Path, string.Empty);
+
+        return
+        [
+            new CssTokenModel($"{entry.Path}.font-family", resolvedFontFamily, resolvedFontFamily),
+            new CssTokenModel($"{entry.Path}.font-size", FormatStructuredLength(typography.FontSize), FormatStructuredLength(typography.FontSize)),
+            new CssTokenModel($"{entry.Path}.font-style", typography.FontStyle, typography.FontStyle),
+            new CssTokenModel($"{entry.Path}.font-weight", resolvedFontWeight, resolvedFontWeight),
+            new CssTokenModel($"{entry.Path}.letter-spacing", FormatStructuredLength(typography.LetterSpacing, includeZeroUnit: true), FormatStructuredLength(typography.LetterSpacing, includeZeroUnit: true)),
+            new CssTokenModel($"{entry.Path}.line-height", typography.LineHeight, typography.LineHeight),
+            new CssTokenModel($"{entry.Path}.text-transform", typography.TextTransform, typography.TextTransform),
+            new CssTokenModel(entry.Path, shorthand, shorthand)
+        ];
     }
 
     private static (Dictionary<string, string> Values, List<string> Errors) ResolveAllTokens(
@@ -440,6 +521,7 @@ public sealed partial class DesignTokenBuildService
     {
         var messages = new List<string>(resolveErrors);
         var tokenKinds = tokens.ToDictionary(x => x.Path, x => x.Kind, StringComparer.Ordinal);
+        var tokenMap = tokens.ToDictionary(x => x.Path, x => x.Token, StringComparer.Ordinal);
         foreach (var entry in tokens)
         {
             var type = GetString(entry.Token, "$type");
@@ -461,29 +543,21 @@ public sealed partial class DesignTokenBuildService
             var references = ExtractReferences(entry.Token["$value"]).ToList();
             if (entry.Kind == LogicalTokenKind.Semantic)
             {
-                if (references.Count == 0)
+                if (references.Count != 1)
                 {
-                    messages.Add($"Semantic token '{entry.Path}' must reference a primitive token in the active theme.");
+                    messages.Add($"Semantic token '{entry.Path}' must reference exactly one compatible token.");
                 }
                 else if (references.Any(reference =>
                              !tokenKinds.TryGetValue(reference, out var referenceKind) ||
-                             referenceKind != LogicalTokenKind.Primitive))
+                             (referenceKind != LogicalTokenKind.Primitive && referenceKind != LogicalTokenKind.Semantic)))
                 {
-                    messages.Add($"Semantic token '{entry.Path}' can only reference primitive tokens.");
-                }
-            }
-
-            if (entry.Kind == LogicalTokenKind.Component)
-            {
-                if (references.Count == 0)
-                {
-                    messages.Add($"Component token '{entry.Path}' must reference a semantic token.");
+                    messages.Add($"Semantic token '{entry.Path}' can only reference primitive or semantic tokens.");
                 }
                 else if (references.Any(reference =>
-                             !tokenKinds.TryGetValue(reference, out var referenceKind) ||
-                             referenceKind != LogicalTokenKind.Semantic))
+                             !tokenMap.TryGetValue(reference, out var referenceToken) ||
+                             !string.Equals(GetString(referenceToken, "$type"), type, StringComparison.Ordinal)))
                 {
-                    messages.Add($"Component token '{entry.Path}' can only reference semantic tokens.");
+                    messages.Add($"Semantic token '{entry.Path}' must reference a token of the same type.");
                 }
             }
 
@@ -562,6 +636,54 @@ public sealed partial class DesignTokenBuildService
                     }
                 }
             }
+
+            if (type == "shadow")
+            {
+                var shadowValue = GetShadowValue(entry.Token["$value"]);
+                if (shadowValue is null)
+                {
+                    messages.Add($"Invalid shadow value at '{entry.Path}'.");
+                }
+                else
+                {
+                    foreach (var message in GetShadowValidationMessages(shadowValue))
+                    {
+                        messages.Add($"{message} At '{entry.Path}'.");
+                    }
+                }
+            }
+
+            if (type == "border")
+            {
+                var borderValue = GetBorderValue(entry.Token["$value"]);
+                if (borderValue is null)
+                {
+                    messages.Add($"Invalid border value at '{entry.Path}'.");
+                }
+                else
+                {
+                    foreach (var message in GetBorderValidationMessages(borderValue, tokenMap))
+                    {
+                        messages.Add($"{message} At '{entry.Path}'.");
+                    }
+                }
+            }
+
+            if (type == "typography")
+            {
+                var typographyValue = GetTypographyValue(entry.Token["$value"]);
+                if (typographyValue is null)
+                {
+                    messages.Add($"Invalid typography value at '{entry.Path}'.");
+                }
+                else
+                {
+                    foreach (var message in GetTypographyValidationMessages(typographyValue, tokenMap))
+                    {
+                        messages.Add($"{message} At '{entry.Path}'.");
+                    }
+                }
+            }
         }
 
         return messages.Distinct(StringComparer.Ordinal).ToList();
@@ -612,6 +734,50 @@ public sealed partial class DesignTokenBuildService
             .FirstOrDefault(x => x.Path.Equals(tokenPath, StringComparison.Ordinal))
             .Token;
 
+    private static JsonObject? FindLogicalToken(JsonObject root, string tokenPath, string activeThemeKey)
+    {
+        foreach (var token in BuildLogicalTokens(root, activeThemeKey))
+        {
+            if (token.Path.Equals(tokenPath, StringComparison.Ordinal))
+            {
+                return token.Token;
+            }
+        }
+
+        return null;
+    }
+
+    private static JsonObject EnsureLogicalTokenPath(JsonObject root, string tokenPath, string activeThemeKey)
+    {
+        var (container, relativePath) = ResolveLogicalTokenContainer(root, tokenPath, activeThemeKey);
+        return EnsureTokenPath(container, relativePath);
+    }
+
+    private static void RemoveLogicalToken(JsonObject root, string tokenPath, string activeThemeKey)
+    {
+        var (container, relativePath) = ResolveLogicalTokenContainer(root, tokenPath, activeThemeKey);
+        RemoveToken(container, relativePath);
+    }
+
+    private static bool LogicalPathExists(JsonObject root, string tokenPath, string activeThemeKey, string? ignoredPath = null)
+        => BuildLogicalTokens(root, activeThemeKey).Any(x =>
+            string.Equals(x.Path, tokenPath, StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(x.Path, ignoredPath, StringComparison.OrdinalIgnoreCase));
+
+    private static (JsonObject Container, string RelativePath) ResolveLogicalTokenContainer(
+        JsonObject root,
+        string tokenPath,
+        string activeThemeKey)
+    {
+        if (tokenPath.StartsWith("semantic.", StringComparison.Ordinal))
+        {
+            var relativePath = tokenPath["semantic.".Length..];
+            return (DesignTokenDocumentNormalizer.GetThemeSemanticRoot(root, activeThemeKey), relativePath);
+        }
+
+        return (root, tokenPath);
+    }
+
     private static JsonObject EnsureTokenPath(JsonObject root, string tokenPath)
     {
         var segments = tokenPath.Split('.', StringSplitOptions.RemoveEmptyEntries);
@@ -657,11 +823,64 @@ public sealed partial class DesignTokenBuildService
             return ExtractReferences(stringValue);
         }
 
+        if (value is JsonObject valueObject)
+        {
+            return valueObject.SelectMany(property => ExtractReferences(property.Value));
+        }
+
+        if (value is JsonArray valueArray)
+        {
+            return valueArray.SelectMany(ExtractReferences);
+        }
+
         return [];
     }
 
     private static IEnumerable<string> ExtractReferences(string value)
         => ReferenceRegex().Matches(value).Select(x => x.Groups[1].Value);
+
+    private static void EnsureSemanticPath(string tokenPath)
+    {
+        if (!tokenPath.StartsWith("semantic.", StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException("Semantic tokens must live under the semantic namespace.");
+        }
+    }
+
+    private static void ValidateSemanticSource(
+        JsonObject root,
+        string sourcePath,
+        string expectedType,
+        string activeThemeKey,
+        string tokenPath,
+        string? existingPath)
+    {
+        if (string.Equals(sourcePath, tokenPath, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException("Semantic tokens cannot reference themselves.");
+        }
+
+        var sourceToken = FindLogicalToken(root, sourcePath, activeThemeKey);
+        if (sourceToken is null)
+        {
+            throw new InvalidOperationException("Selected source token was not found.");
+        }
+
+        var sourceType = GetString(sourceToken, "$type");
+        if (!string.Equals(sourceType, expectedType, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException("Selected source token does not match the semantic type.");
+        }
+
+        var sourceEntry = BuildLogicalTokens(root, activeThemeKey)
+            .FirstOrDefault(x => x.Path.Equals(sourcePath, StringComparison.Ordinal));
+        var sourceKind = sourceEntry is null ? LogicalTokenKind.Primitive : sourceEntry.Kind;
+
+        if (!string.IsNullOrWhiteSpace(existingPath) && string.Equals(existingPath, sourcePath, StringComparison.Ordinal))
+        {
+            return;
+        }
+    }
 
     private static string ResolvePrimitivePath(JsonObject root, TokenEditorModel model)
     {
@@ -691,16 +910,58 @@ public sealed partial class DesignTokenBuildService
         return tokenPath;
     }
 
+    private static string ResolveSemanticPath(JsonObject root, SemanticTokenEditorModel model, string activeThemeKey)
+    {
+        var existingPath = model.OriginalPath?.Trim();
+        var tokenPath = BuildSemanticPathFromLabel(model.Label);
+        var sourcePath = model.SourcePath.Trim();
+
+        EnsureSemanticPath(tokenPath);
+        if (!string.IsNullOrWhiteSpace(existingPath))
+        {
+            var existingNode = FindLogicalToken(root, existingPath, activeThemeKey);
+            if (existingNode is null)
+            {
+                throw new InvalidOperationException($"Semantic token {existingPath} was not found.");
+            }
+
+            if (!string.Equals(GetString(existingNode, "$type"), model.Type, StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException("Semantic token type cannot be changed.");
+            }
+        }
+
+        if (LogicalPathExists(root, tokenPath, activeThemeKey, existingPath))
+        {
+            throw new InvalidOperationException($"A semantic token with the alias \"{GetAliasFromPath(tokenPath)}\" already exists.");
+        }
+
+        ValidateSemanticSource(root, sourcePath, model.Type, activeThemeKey, tokenPath, existingPath);
+        return tokenPath;
+    }
+
     private static string ResolvePrimitiveId(TokenEditorModel model, string tokenPath)
         => !string.IsNullOrWhiteSpace(model.Id)
             ? model.Id.Trim()
             : $"primitive:{tokenPath}";
+
+    private static string ResolveSemanticId(SemanticTokenEditorModel model, string tokenPath)
+        => !string.IsNullOrWhiteSpace(model.Id)
+            ? model.Id.Trim()
+            : $"semantic:{tokenPath}";
 
     private static string BuildPrimitivePathFromLabel(string label, string type)
     {
         var alias = BuildPrimitiveAlias(label);
         ValidatePrimitiveAlias(alias);
         return $"{GetPrimitivePrefix(type)}{alias}";
+    }
+
+    private static string BuildSemanticPathFromLabel(string label)
+    {
+        var alias = BuildSemanticAlias(label);
+        ValidateSemanticAlias(alias);
+        return $"semantic.{alias}";
     }
 
     private static void ValidatePrimitiveAlias(string alias)
@@ -731,10 +992,44 @@ public sealed partial class DesignTokenBuildService
         }
     }
 
+    private static void ValidateSemanticAlias(string alias)
+    {
+        if (alias.Length < 2)
+        {
+            throw new InvalidOperationException("Semantic alias must be at least 2 characters.");
+        }
+
+        var segments = alias.Split('.', StringSplitOptions.RemoveEmptyEntries);
+        if (segments.Length == 0)
+        {
+            throw new InvalidOperationException("Semantic alias is invalid.");
+        }
+
+        foreach (var segment in segments)
+        {
+            ValidatePrimitiveAlias(segment);
+        }
+    }
+
     private static string BuildPrimitiveAlias(string label)
         => SeparatorRegex()
             .Replace(InvalidAliasCharactersRegex().Replace(label.Trim().ToLowerInvariant(), "-"), "-")
             .Trim('-');
+
+    private static string BuildSemanticAlias(string label)
+    {
+        var segments = label
+            .Trim()
+            .ToLowerInvariant()
+            .Split('.', StringSplitOptions.RemoveEmptyEntries)
+            .Select(segment => SeparatorRegex()
+                .Replace(InvalidAliasCharactersRegex().Replace(segment.Trim(), "-"), "-")
+                .Trim('-'))
+            .Where(segment => !string.IsNullOrWhiteSpace(segment))
+            .ToList();
+
+        return string.Join('.', segments);
+    }
 
     // Rename performs atomic reference migration. Either the renamed token path and every
     // dependent reference update together, or the document stays unchanged.
@@ -769,6 +1064,39 @@ public sealed partial class DesignTokenBuildService
         ReplaceReferenceStrings(root, $"{{{originalPath}}}", $"{{{newPath}}}");
     }
 
+    // Semantic token rename follows the same atomic migration rule as primitives so
+    // every downstream reference updates with the path change or the document is left untouched.
+    private static void RenameSemanticToken(
+        JsonObject root,
+        SemanticTokenEditorModel model,
+        string activeThemeKey,
+        string originalPath,
+        string newPath)
+    {
+        var existingNode = FindLogicalToken(root, originalPath, activeThemeKey) ??
+            throw new InvalidOperationException($"Semantic token {originalPath} was not found.");
+        var replacementNode = (JsonObject)existingNode.DeepClone();
+
+        replacementNode["$type"] = model.Type;
+        replacementNode["$value"] = $"{{{model.SourcePath.Trim()}}}";
+        replacementNode["$extensions"] ??= new JsonObject();
+        replacementNode["$extensions"]!["themeWorkbench"] = new JsonObject
+        {
+            ["id"] = ResolveSemanticId(model, newPath),
+            ["label"] = model.Label.Trim()
+        };
+
+        RemoveLogicalToken(root, originalPath, activeThemeKey);
+        var targetNode = EnsureLogicalTokenPath(root, newPath, activeThemeKey);
+        targetNode.Clear();
+        foreach (var property in replacementNode)
+        {
+            targetNode[property.Key] = property.Value?.DeepClone();
+        }
+
+        ReplaceReferenceStrings(root, $"{{{originalPath}}}", $"{{{newPath}}}");
+    }
+
     private static void UpsertFoundationPrimitiveNode(JsonObject root, TokenEditorModel model, string tokenPath)
     {
         var primitiveNode = EnsureTokenPath(root, tokenPath);
@@ -779,6 +1107,23 @@ public sealed partial class DesignTokenBuildService
         primitiveNode["$extensions"]!["themeWorkbench"] = new JsonObject
         {
             ["id"] = ResolvePrimitiveId(model, tokenPath),
+            ["label"] = model.Label.Trim()
+        };
+    }
+
+    private static void UpsertSemanticTokenNode(
+        JsonObject root,
+        SemanticTokenEditorModel model,
+        string activeThemeKey,
+        string tokenPath)
+    {
+        var semanticNode = EnsureLogicalTokenPath(root, tokenPath, activeThemeKey);
+        semanticNode["$type"] = model.Type;
+        semanticNode["$value"] = $"{{{model.SourcePath.Trim()}}}";
+        semanticNode["$extensions"] ??= new JsonObject();
+        semanticNode["$extensions"]!["themeWorkbench"] = new JsonObject
+        {
+            ["id"] = ResolveSemanticId(model, tokenPath),
             ["label"] = model.Label.Trim()
         };
     }
@@ -837,6 +1182,9 @@ public sealed partial class DesignTokenBuildService
             "number" => NumberPrefix,
             "duration" => DurationPrefix,
             "dimension" => DimensionPrefix,
+            "shadow" => ShadowPrefix,
+            "border" => BorderPrefix,
+            "typography" => TypographyPrefix,
             _ => throw new InvalidOperationException("Unsupported primitive type.")
         };
 
@@ -851,13 +1199,19 @@ public sealed partial class DesignTokenBuildService
             "number" => path.StartsWith(NumberPrefix, StringComparison.Ordinal),
             "duration" => path.StartsWith(DurationPrefix, StringComparison.Ordinal),
             "dimension" => path.StartsWith(DimensionPrefix, StringComparison.Ordinal),
+            "shadow" => path.StartsWith(ShadowPrefix, StringComparison.Ordinal),
+            "border" => path.StartsWith(BorderPrefix, StringComparison.Ordinal),
+            "typography" => path.StartsWith(TypographyPrefix, StringComparison.Ordinal),
             _ => false
         };
     }
 
-    private static void ValidatePrimitiveValue(string type, string value, string? unit = null)
+    private static void ValidatePrimitiveValue(TokenEditorModel model)
     {
-        switch (type)
+        var value = model.Value.Trim();
+        var unit = model.Unit?.Trim();
+
+        switch (model.Type)
         {
             case "color":
                 if (!ColorValueRegex().IsMatch(value))
@@ -882,6 +1236,15 @@ public sealed partial class DesignTokenBuildService
                 break;
             case "dimension":
                 ValidateDimensionValue(value, unit ?? string.Empty);
+                break;
+            case "shadow":
+                ValidateShadowValue(model.Shadow);
+                break;
+            case "border":
+                ValidateBorderValue(model.Border);
+                break;
+            case "typography":
+                ValidateTypographyValue(model.Typography);
                 break;
             default:
                 throw new InvalidOperationException("Unsupported primitive type.");
@@ -921,6 +1284,15 @@ public sealed partial class DesignTokenBuildService
                     ["value"] = dimensionValue,
                     ["unit"] = model.Unit?.Trim()
                 };
+                break;
+            case "shadow":
+                node["$value"] = BuildShadowJsonValue(model.Shadow);
+                break;
+            case "border":
+                node["$value"] = BuildBorderJsonValue(model.Border);
+                break;
+            case "typography":
+                node["$value"] = BuildTypographyJsonValue(model.Typography);
                 break;
             default:
                 throw new InvalidOperationException("Unsupported primitive type.");
@@ -1054,11 +1426,285 @@ public sealed partial class DesignTokenBuildService
             : "Dimension unit must be px or rem.";
     }
 
+    private static void ValidateShadowValue(ShadowValueModel? shadow)
+    {
+        var messages = GetShadowValidationMessages(shadow);
+        if (messages.Count > 0)
+        {
+            throw new InvalidOperationException(messages[0]);
+        }
+    }
+
+    private static IReadOnlyList<string> GetShadowValidationMessages(ShadowValueModel? shadow)
+    {
+        var messages = new List<string>();
+        if (shadow is null)
+        {
+            messages.Add("Offset X must be a valid number.");
+            messages.Add("Offset Y must be a valid number.");
+            messages.Add("Blur must be zero or greater.");
+            messages.Add("Spread must be a valid number.");
+            messages.Add("Shadow colour is required.");
+            return messages;
+        }
+
+        ValidateShadowAxis(shadow.OffsetX, "Offset X must be a valid number.", allowNegative: true, messages);
+        ValidateShadowAxis(shadow.OffsetY, "Offset Y must be a valid number.", allowNegative: true, messages);
+        ValidateShadowAxis(shadow.Blur, "Blur must be zero or greater.", allowNegative: false, messages);
+        ValidateShadowAxis(shadow.Spread, "Spread must be a valid number.", allowNegative: true, messages);
+
+        if (string.IsNullOrWhiteSpace(shadow.Color) || !ColorValueRegex().IsMatch(shadow.Color.Trim()))
+        {
+            messages.Add("Shadow colour is required.");
+        }
+
+        return messages;
+    }
+
+    private static void ValidateShadowAxis(
+        StructuredValueWithUnitModel? value,
+        string numberMessage,
+        bool allowNegative,
+        ICollection<string> messages)
+    {
+        if (value is null || string.IsNullOrWhiteSpace(value.Value))
+        {
+            messages.Add(numberMessage);
+            return;
+        }
+
+        if (!decimal.TryParse(value.Value.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var parsedValue))
+        {
+            messages.Add(numberMessage);
+            return;
+        }
+
+        if (!allowNegative && parsedValue < 0)
+        {
+            messages.Add(numberMessage);
+        }
+
+        if (!IsValidShadowUnit(value.Unit))
+        {
+            messages.Add("Shadow unit must be px or rem.");
+        }
+    }
+
+    private static bool IsValidShadowUnit(string? unit)
+        => unit is "px" or "rem";
+
+    private static void ValidateBorderValue(BorderValueModel? border)
+    {
+        var messages = GetBorderValidationMessages(border, null);
+        if (messages.Count > 0)
+        {
+            throw new InvalidOperationException(messages[0]);
+        }
+    }
+
+    private static IReadOnlyList<string> GetBorderValidationMessages(
+        BorderValueModel? border,
+        IReadOnlyDictionary<string, JsonObject>? tokenMap)
+    {
+        var messages = new List<string>();
+        if (border is null)
+        {
+            messages.Add("Border width must be a valid positive number.");
+            messages.Add("Border style is invalid.");
+            messages.Add("Border colour is required.");
+            return messages;
+        }
+
+        if (border.Width is null ||
+            !decimal.TryParse(border.Width.Value.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var borderWidth) ||
+            borderWidth <= 0)
+        {
+            messages.Add("Border width must be a valid positive number.");
+        }
+
+        if (border.Width is null || !IsValidBorderWidthUnit(border.Width.Unit))
+        {
+            messages.Add("Border width unit must be px or rem.");
+        }
+
+        if (!IsAllowedBorderStyle(border.Style))
+        {
+            messages.Add("Border style is invalid.");
+        }
+
+        if (string.IsNullOrWhiteSpace(border.Color))
+        {
+            messages.Add("Border colour is required.");
+            return messages;
+        }
+
+        var trimmedColor = border.Color.Trim();
+        if (IsReferenceString(trimmedColor))
+        {
+            if (tokenMap is not null)
+            {
+                var referencePath = ExtractReferencePath(trimmedColor);
+                if (!string.IsNullOrWhiteSpace(referencePath) &&
+                    (!tokenMap.TryGetValue(referencePath, out var referenceToken) ||
+                     !string.Equals(GetString(referenceToken, "$type"), "color", StringComparison.Ordinal)))
+                {
+                    messages.Add("Border colour reference must target a color token.");
+                }
+            }
+
+            return messages;
+        }
+
+        if (!ColorValueRegex().IsMatch(trimmedColor))
+        {
+            messages.Add("Border colour must be a hex value or token reference.");
+        }
+
+        return messages;
+    }
+
+    private static bool IsValidBorderWidthUnit(string? unit)
+        => unit is "px" or "rem";
+
+    private static bool IsAllowedBorderStyle(string? style)
+        => style is "solid" or "dashed" or "dotted" or "double" or "none";
+
+    private static bool IsReferenceString(string value)
+        => value.StartsWith('{') && value.EndsWith('}') && ExtractReferences(value).Count() == 1;
+
+    private static string ExtractReferencePath(string value)
+        => ReferenceRegex().Match(value).Groups[1].Value;
+
+    private static string GetPrimitiveListValue(
+        string path,
+        JsonObject token,
+        IReadOnlyDictionary<string, string> resolvedTokens)
+    {
+        var type = GetString(token, "$type");
+        if (type == "typography")
+        {
+            return BuildTypographyDisplayValue(GetTypographyValue(token["$value"]), resolvedTokens);
+        }
+
+        return GetPrimitiveEditorValue(token);
+    }
+
+    private static void ValidateTypographyValue(TypographyValueModel? typography)
+    {
+        var messages = GetTypographyValidationMessages(typography, null);
+        if (messages.Count > 0)
+        {
+            throw new InvalidOperationException(messages[0]);
+        }
+    }
+
+    private static IReadOnlyList<string> GetTypographyValidationMessages(
+        TypographyValueModel? typography,
+        IReadOnlyDictionary<string, JsonObject>? tokenMap)
+    {
+        var messages = new List<string>();
+        if (typography is null)
+        {
+            messages.Add("Font family is required.");
+            return messages;
+        }
+
+        if (string.IsNullOrWhiteSpace(typography.FontFamily))
+        {
+            messages.Add("Font family is required.");
+        }
+        else if (IsReferenceString(typography.FontFamily.Trim()))
+        {
+            ValidateTypographyReferenceType(typography.FontFamily.Trim(), "fontFamily", "Font family reference must target a fontFamily token.", tokenMap, messages);
+        }
+        else if (SplitFontFamilyValues(typography.FontFamily).Count == 0)
+        {
+            messages.Add("Font family is required.");
+        }
+
+        if (typography.FontSize is null ||
+            !decimal.TryParse(typography.FontSize.Value.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var fontSize) ||
+            fontSize <= 0)
+        {
+            messages.Add("Font size must be a valid positive number.");
+        }
+
+        if (typography.FontSize is null || !IsValidBorderWidthUnit(typography.FontSize.Unit))
+        {
+            messages.Add("Font size unit must be px or rem.");
+        }
+
+        if (typography.FontStyle is not "normal" and not "italic")
+        {
+            messages.Add("Font style is invalid.");
+        }
+
+        if (string.IsNullOrWhiteSpace(typography.FontWeight))
+        {
+            messages.Add("Font weight is required.");
+        }
+        else if (IsReferenceString(typography.FontWeight.Trim()))
+        {
+            ValidateTypographyReferenceType(typography.FontWeight.Trim(), "fontWeight", "Font weight reference must target a fontWeight token.", tokenMap, messages);
+        }
+        else if (!TryParseFontWeight(typography.FontWeight.Trim(), out _))
+        {
+            messages.Add("Font weight must be a number between 1 and 1000 or a token reference.");
+        }
+
+        if (typography.LetterSpacing is null ||
+            !decimal.TryParse(typography.LetterSpacing.Value.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out _))
+        {
+            messages.Add("Letter spacing must be a valid number.");
+        }
+
+        if (typography.LetterSpacing is null || !IsValidBorderWidthUnit(typography.LetterSpacing.Unit))
+        {
+            messages.Add("Letter spacing unit must be px or rem.");
+        }
+
+        if (!decimal.TryParse(typography.LineHeight.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var lineHeight) || lineHeight <= 0)
+        {
+            messages.Add("Line height must be a valid unitless number.");
+        }
+
+        if (typography.TextTransform is not "none" and not "uppercase" and not "lowercase" and not "capitalize")
+        {
+            messages.Add("Text transform is invalid.");
+        }
+
+        return messages;
+    }
+
+    private static void ValidateTypographyReferenceType(
+        string referenceValue,
+        string expectedType,
+        string message,
+        IReadOnlyDictionary<string, JsonObject>? tokenMap,
+        ICollection<string> messages)
+    {
+        if (tokenMap is null)
+        {
+            return;
+        }
+
+        var referencePath = ExtractReferencePath(referenceValue);
+        if (string.IsNullOrWhiteSpace(referencePath) ||
+            !tokenMap.TryGetValue(referencePath, out var referenceToken) ||
+            !string.Equals(GetString(referenceToken, "$type"), expectedType, StringComparison.Ordinal))
+        {
+            messages.Add(message);
+        }
+    }
+
     private static string GetPrimitiveEditorValue(JsonObject token)
         => GetString(token, "$type") switch
         {
             "duration" => GetDurationParts(token["$value"])?.Value.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
             "dimension" => GetDimensionParts(token["$value"])?.Value.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
+            "shadow" => BuildShadowValueString(GetShadowValue(token["$value"])),
+            "border" => BuildBorderValueString(GetBorderValue(token["$value"])),
+            "typography" => BuildTypographyValueString(GetTypographyValue(token["$value"])),
             _ => GetTokenValueString(token["$value"])
         };
 
@@ -1076,6 +1722,9 @@ public sealed partial class DesignTokenBuildService
         {
             "duration" => BuildStructuredUnitValueString(GetDurationParts(token["$value"])),
             "dimension" => BuildStructuredUnitValueString(GetDimensionParts(token["$value"])),
+            "shadow" => BuildShadowValueString(GetShadowValue(token["$value"])),
+            "border" => BuildBorderValueString(GetBorderValue(token["$value"])),
+            "typography" => BuildTypographyValueString(GetTypographyValue(token["$value"])),
             _ => GetTokenValueString(token["$value"])
         };
     }
@@ -1120,10 +1769,354 @@ public sealed partial class DesignTokenBuildService
             : null;
     }
 
+    private static ShadowValueModel? GetShadowValue(JsonNode? valueNode)
+    {
+        if (valueNode is not JsonObject valueObject)
+        {
+            return null;
+        }
+
+        var offsetX = GetStructuredValue(valueObject["offsetX"]);
+        var offsetY = GetStructuredValue(valueObject["offsetY"]);
+        var blur = GetStructuredValue(valueObject["blur"]);
+        var spread = GetStructuredValue(valueObject["spread"]);
+
+        return offsetX is null || offsetY is null || blur is null || spread is null
+            ? null
+            : new ShadowValueModel
+            {
+                OffsetX = offsetX,
+                OffsetY = offsetY,
+                Blur = blur,
+                Spread = spread,
+                Color = valueObject["color"]?.GetValue<string>() ?? string.Empty
+            };
+    }
+
+    private static BorderValueModel? GetBorderValue(JsonNode? valueNode)
+    {
+        if (valueNode is not JsonObject valueObject)
+        {
+            return null;
+        }
+
+        var width = GetStructuredValue(valueObject["width"]);
+        if (width is null)
+        {
+            return null;
+        }
+
+        return new BorderValueModel
+        {
+            Width = width,
+            Style = valueObject["style"]?.GetValue<string>() ?? string.Empty,
+            Color = valueObject["color"]?.GetValue<string>() ?? string.Empty
+        };
+    }
+
+    private static TypographyValueModel? GetTypographyValue(JsonNode? valueNode)
+    {
+        if (valueNode is not JsonObject valueObject)
+        {
+            return null;
+        }
+
+        var fontSize = GetStructuredValue(valueObject["fontSize"]);
+        var letterSpacing = GetStructuredValue(valueObject["letterSpacing"]);
+        if (fontSize is null || letterSpacing is null)
+        {
+            return null;
+        }
+
+        return new TypographyValueModel
+        {
+            FontFamily = ParseTypographyFontFamily(valueObject["fontFamily"]),
+            FontSize = fontSize,
+            FontStyle = valueObject["fontStyle"]?.GetValue<string>() ?? string.Empty,
+            FontWeight = GetTokenValueString(valueObject["fontWeight"]),
+            LetterSpacing = letterSpacing,
+            LineHeight = GetTokenValueString(valueObject["lineHeight"]),
+            TextTransform = valueObject["textTransform"]?.GetValue<string>() ?? string.Empty
+        };
+    }
+
+    private static string ParseTypographyFontFamily(JsonNode? valueNode)
+    {
+        if (valueNode is JsonArray values)
+        {
+            return string.Join(", ", values.Select(GetTokenValueString).Where(value => !string.IsNullOrWhiteSpace(value)));
+        }
+
+        return GetTokenValueString(valueNode);
+    }
+
+    private static StructuredValueWithUnitModel? GetStructuredValue(JsonNode? valueNode)
+    {
+        if (valueNode is not JsonObject valueObject)
+        {
+            return null;
+        }
+
+        var unit = valueObject["unit"]?.GetValue<string>() ?? string.Empty;
+        var value = valueObject["value"];
+        if (value is null)
+        {
+            return null;
+        }
+
+        var numericValue = GetTokenValueString(value);
+        return decimal.TryParse(numericValue, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsedValue)
+            ? new StructuredValueWithUnitModel
+            {
+                Value = parsedValue.ToString(CultureInfo.InvariantCulture),
+                Unit = unit
+            }
+            : null;
+    }
+
     private static string BuildStructuredUnitValueString((decimal Value, string Unit)? value)
         => value is null
             ? string.Empty
             : $"{value.Value.Value.ToString(CultureInfo.InvariantCulture)}{value.Value.Unit}";
+
+    private static JsonObject BuildShadowJsonValue(ShadowValueModel? shadow)
+    {
+        var value = shadow ?? new ShadowValueModel();
+        return new JsonObject
+        {
+            ["offsetX"] = BuildStructuredValueNode(value.OffsetX),
+            ["offsetY"] = BuildStructuredValueNode(value.OffsetY),
+            ["blur"] = BuildStructuredValueNode(value.Blur),
+            ["spread"] = BuildStructuredValueNode(value.Spread),
+            ["color"] = value.Color.Trim()
+        };
+    }
+
+    private static JsonObject BuildBorderJsonValue(BorderValueModel? border)
+    {
+        var value = border ?? new BorderValueModel();
+        return new JsonObject
+        {
+            ["width"] = BuildStructuredValueNode(value.Width),
+            ["style"] = value.Style.Trim(),
+            ["color"] = value.Color.Trim()
+        };
+    }
+
+    private static JsonObject BuildTypographyJsonValue(TypographyValueModel? typography)
+    {
+        var value = typography ?? new TypographyValueModel();
+        return new JsonObject
+        {
+            ["fontFamily"] = BuildTypographyFontFamilyNode(value.FontFamily),
+            ["fontSize"] = BuildStructuredValueNode(value.FontSize),
+            ["fontStyle"] = value.FontStyle.Trim(),
+            ["fontWeight"] = BuildTypographyFontWeightNode(value.FontWeight),
+            ["letterSpacing"] = BuildStructuredValueNode(value.LetterSpacing),
+            ["lineHeight"] = BuildDecimalValueNode(value.LineHeight),
+            ["textTransform"] = value.TextTransform.Trim()
+        };
+    }
+
+    private static JsonObject BuildStructuredValueNode(StructuredValueWithUnitModel? value)
+    {
+        var input = value ?? new StructuredValueWithUnitModel();
+        _ = decimal.TryParse(input.Value.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var parsedValue);
+
+        return new JsonObject
+        {
+            ["value"] = parsedValue,
+            ["unit"] = input.Unit.Trim()
+        };
+    }
+
+    private static JsonNode BuildTypographyFontFamilyNode(string fontFamily)
+    {
+        var trimmedValue = fontFamily.Trim();
+        if (IsReferenceString(trimmedValue))
+        {
+            return trimmedValue;
+        }
+
+        var values = SplitFontFamilyValues(trimmedValue);
+        var array = new JsonArray();
+        foreach (var value in values)
+        {
+            array.Add(value);
+        }
+
+        return array;
+    }
+
+    private static JsonNode BuildTypographyFontWeightNode(string fontWeight)
+    {
+        var trimmedValue = fontWeight.Trim();
+        if (IsReferenceString(trimmedValue))
+        {
+            return trimmedValue;
+        }
+
+        _ = int.TryParse(trimmedValue, NumberStyles.None, CultureInfo.InvariantCulture, out var parsedValue);
+        return parsedValue;
+    }
+
+    private static JsonNode BuildDecimalValueNode(string value)
+    {
+        _ = decimal.TryParse(value.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var parsedValue);
+        return parsedValue;
+    }
+
+    private static string BuildShadowValueString(ShadowValueModel? shadow)
+    {
+        if (shadow is null)
+        {
+            return string.Empty;
+        }
+
+        return string.Join(
+            " ",
+            new[]
+            {
+                FormatShadowLength(shadow.OffsetX),
+                FormatShadowLength(shadow.OffsetY),
+                FormatShadowLength(shadow.Blur),
+                FormatShadowLength(shadow.Spread),
+                shadow.Color.Trim()
+            }.Where(part => !string.IsNullOrWhiteSpace(part)));
+    }
+
+    private static string BuildBorderValueString(BorderValueModel? border)
+    {
+        if (border is null)
+        {
+            return string.Empty;
+        }
+
+        var width = FormatShadowLength(border.Width);
+        return string.Join(
+            " ",
+            new[]
+            {
+                width,
+                border.Style.Trim(),
+                border.Color.Trim()
+            }.Where(part => !string.IsNullOrWhiteSpace(part)));
+    }
+
+    private static string BuildTypographyValueString(TypographyValueModel? typography)
+    {
+        if (typography is null)
+        {
+            return string.Empty;
+        }
+
+        return string.Join(
+            " ",
+            new[]
+            {
+                typography.FontStyle.Trim(),
+                typography.FontWeight.Trim(),
+                $"{FormatStructuredLength(typography.FontSize)}/{typography.LineHeight.Trim()}",
+                BuildTypographyFontFamilyCssValue(typography.FontFamily)
+            }.Where(part => !string.IsNullOrWhiteSpace(part)));
+    }
+
+    private static string BuildTypographyDisplayValue(
+        TypographyValueModel? typography,
+        IReadOnlyDictionary<string, string> resolvedTokens)
+    {
+        if (typography is null)
+        {
+            return string.Empty;
+        }
+
+        var familyLabel = ResolveTypographyFamilyLabel(typography.FontFamily, resolvedTokens);
+        var fontWeight = ResolveTypographyWeight(typography.FontWeight, resolvedTokens);
+        return $"{familyLabel} · {FormatStructuredLength(typography.FontSize)} / {typography.LineHeight.Trim()} · {fontWeight}";
+    }
+
+    private static string ResolveTypographyFamilyLabel(string fontFamily, IReadOnlyDictionary<string, string> resolvedTokens)
+    {
+        var resolvedValue = ResolveTypographyReference(fontFamily, resolvedTokens);
+        var source = string.IsNullOrWhiteSpace(resolvedValue) ? fontFamily : resolvedValue;
+        var firstSegment = source.Split(',')[0].Trim().Trim('"', '\'');
+        return string.IsNullOrWhiteSpace(firstSegment)
+            ? "Font"
+            : firstSegment;
+    }
+
+    private static string ResolveTypographyWeight(string fontWeight, IReadOnlyDictionary<string, string> resolvedTokens)
+    {
+        var resolvedValue = ResolveTypographyReference(fontWeight, resolvedTokens);
+        return string.IsNullOrWhiteSpace(resolvedValue)
+            ? fontWeight.Trim()
+            : resolvedValue.Trim();
+    }
+
+    private static string ResolveTypographyFontFamilyValue(string fontFamily, IReadOnlyDictionary<string, string> resolvedTokens)
+    {
+        var resolvedValue = ResolveTypographyReference(fontFamily, resolvedTokens);
+        return string.IsNullOrWhiteSpace(resolvedValue)
+            ? BuildTypographyFontFamilyCssValue(fontFamily)
+            : resolvedValue.Trim();
+    }
+
+    private static string ResolveTypographyReference(string value, IReadOnlyDictionary<string, string> resolvedTokens)
+    {
+        var trimmedValue = value.Trim();
+        if (!IsReferenceString(trimmedValue))
+        {
+            return string.Empty;
+        }
+
+        var referencePath = ExtractReferencePath(trimmedValue);
+        return resolvedTokens.GetValueOrDefault(referencePath, string.Empty);
+    }
+
+    private static string BuildTypographyFontFamilyCssValue(string fontFamily)
+    {
+        var trimmedValue = fontFamily.Trim();
+        return IsReferenceString(trimmedValue)
+            ? trimmedValue
+            : string.Join(", ", SplitFontFamilyValues(trimmedValue));
+    }
+
+    private static List<string> SplitFontFamilyValues(string fontFamily)
+        => fontFamily
+            .Split(',', StringSplitOptions.RemoveEmptyEntries)
+            .Select(value => value.Trim())
+            .Where(value => !string.IsNullOrWhiteSpace(value))
+            .ToList();
+
+    private static string FormatShadowLength(StructuredValueWithUnitModel? value)
+    {
+        if (value is null || !decimal.TryParse(value.Value.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var parsedValue))
+        {
+            return string.Empty;
+        }
+
+        if (parsedValue == 0)
+        {
+            return "0";
+        }
+
+        return $"{parsedValue.ToString(CultureInfo.InvariantCulture)}{value.Unit.Trim()}";
+    }
+
+    private static string FormatStructuredLength(StructuredValueWithUnitModel? value, bool includeZeroUnit = false)
+    {
+        if (value is null || !decimal.TryParse(value.Value.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var parsedValue))
+        {
+            return string.Empty;
+        }
+
+        if (parsedValue == 0 && includeZeroUnit)
+        {
+            return $"0{value.Unit.Trim()}";
+        }
+
+        return FormatShadowLength(value);
+    }
 
     private static string GetTokenValueString(JsonNode? valueNode)
     {

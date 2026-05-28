@@ -1,4 +1,34 @@
-export type PrimitiveType = "color" | "fontWeight" | "fontFamily" | "number" | "duration" | "dimension";
+export type PrimitiveType = "color" | "fontWeight" | "fontFamily" | "number" | "duration" | "dimension" | "shadow" | "border" | "typography";
+export type SemanticTokenType = PrimitiveType;
+
+export interface StructuredValueWithUnit {
+  value: string;
+  unit: string;
+}
+
+export interface ShadowValueModel {
+  offsetX: StructuredValueWithUnit;
+  offsetY: StructuredValueWithUnit;
+  blur: StructuredValueWithUnit;
+  spread: StructuredValueWithUnit;
+  color: string;
+}
+
+export interface BorderValueModel {
+  width: StructuredValueWithUnit;
+  style: "solid" | "dashed" | "dotted" | "double" | "none";
+  color: string;
+}
+
+export interface TypographyValueModel {
+  fontFamily: string;
+  fontSize: StructuredValueWithUnit;
+  fontStyle: "normal" | "italic";
+  fontWeight: string;
+  letterSpacing: StructuredValueWithUnit;
+  lineHeight: string;
+  textTransform: "none" | "uppercase" | "lowercase" | "capitalize";
+}
 
 export interface DeleteCheck {
   canDelete: boolean;
@@ -8,12 +38,29 @@ export interface DeleteCheck {
   message?: string;
 }
 
-export interface SemanticColorItem {
+export interface SemanticTokenItem {
+  type: SemanticTokenType;
   label: string;
   path: string;
   value: string;
   resolvedValue: string;
+  usageCount: number;
   dependencies: string[];
+}
+
+export interface UnifiedTokenListItem {
+  id: string;
+  kind: "primitive" | "semantic";
+  tokenType: string;
+  tokenTypeLabel: string;
+  label: string;
+  path: string;
+  value: string;
+  resolvedValue: string;
+  usageCount: number;
+  dependencies: string[];
+  primitive?: TokenListItem;
+  semantic?: SemanticTokenItem;
 }
 
 export interface TokenListItem {
@@ -23,6 +70,9 @@ export interface TokenListItem {
   path: string;
   value: string;
   unit?: string;
+  shadow?: ShadowValueModel;
+  border?: BorderValueModel;
+  typography?: TypographyValueModel;
   description?: string;
   generatedCssVariable: string;
   resolvedValue: string;
@@ -34,8 +84,6 @@ export interface TokenRelationshipNode {
   path: string;
   label: string;
   category: string;
-  dependencyState: "Direct" | "Indirect";
-  children: TokenRelationshipNode[];
 }
 
 export interface TokenRelationshipGroup {
@@ -48,8 +96,11 @@ export interface TokenRelationshipModel {
   rootPath: string;
   rootLabel: string;
   rootCategory: string;
+  directCount: number;
+  indirectCount: number;
   totalCount: number;
-  groups: TokenRelationshipGroup[];
+  directGroups: TokenRelationshipGroup[];
+  indirectGroups: TokenRelationshipGroup[];
 }
 
 export interface ThemeWorkbenchState {
@@ -59,7 +110,7 @@ export interface ThemeWorkbenchState {
   activeThemeKey: string;
   updatedDateUtc: string;
   foundationPrimitives: TokenListItem[];
-  semanticTokens: SemanticColorItem[];
+  semanticTokens: SemanticTokenItem[];
   tokenJson: string;
   draftCss: string;
   publishedCss: string;
@@ -75,7 +126,19 @@ export interface TokenEditorModel {
   originalPath?: string;
   value: string;
   unit?: string;
+  shadow?: ShadowValueModel;
+  border?: BorderValueModel;
+  typography?: TypographyValueModel;
   description?: string;
+}
+
+export interface SemanticTokenEditorModel {
+  id?: string;
+  type: SemanticTokenType;
+  label: string;
+  path: string;
+  originalPath?: string;
+  sourcePath: string;
 }
 
 export interface WorkbenchNotice {
@@ -84,8 +147,7 @@ export interface WorkbenchNotice {
 }
 
 export type WorkbenchTab =
-  | "foundation"
-  | "semantic"
+  | "tokens"
   | "preview"
   | "json"
   | "developer";

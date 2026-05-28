@@ -17,7 +17,6 @@ internal static class DesignTokenDocumentNormalizer
         MigrateLegacyComponentRoot(root, "components");
         EnsureThemeSemanticRoot(root, DefaultThemeKey);
         EnsureComponentTokenRoot(root);
-        EnsureStarterComponentTokens(root);
     }
 
     public static string GetActiveThemeKey(JsonObject root)
@@ -123,56 +122,6 @@ internal static class DesignTokenDocumentNormalizer
         var componentRoot = GetComponentTokenRoot(root);
         MergeObjects(componentRoot, legacyComponentRoot);
         root.Remove(legacyKey);
-    }
-
-    private static void EnsureStarterComponentTokens(JsonObject root)
-    {
-        var componentRoot = GetComponentTokenRoot(root);
-        EnsureReferenceToken(componentRoot, "button.primary.background", "{semantic.action.primary.background}", "Button Primary Background");
-        EnsureReferenceToken(componentRoot, "button.primary.text", "{semantic.action.primary.foreground}", "Button Primary Text");
-        EnsureReferenceToken(componentRoot, "button.secondary.border", "{semantic.action.primary.background}", "Button Secondary Border");
-        EnsureReferenceToken(componentRoot, "button.secondary.text", "{semantic.action.primary.background}", "Button Secondary Text");
-        EnsureReferenceToken(componentRoot, "surface.card.background", "{semantic.surface.card.background}", "Surface Card Background");
-        EnsureReferenceToken(componentRoot, "alert.border", "{semantic.action.primary.background}", "Alert Border");
-    }
-
-    private static void EnsureReferenceToken(JsonObject root, string path, string value, string label)
-    {
-        var token = EnsureTokenPath(root, path);
-        if (token.ContainsKey("$type") && token.ContainsKey("$value"))
-        {
-            return;
-        }
-
-        token["$type"] = "color";
-        token["$value"] = value;
-        token["$extensions"] ??= new JsonObject();
-        token["$extensions"]!["themeWorkbench"] = new JsonObject
-        {
-            ["label"] = label
-        };
-    }
-
-    private static JsonObject EnsureTokenPath(JsonObject root, string tokenPath)
-    {
-        var segments = tokenPath.Split('.', StringSplitOptions.RemoveEmptyEntries);
-        JsonObject current = root;
-        for (var index = 0; index < segments.Length; index++)
-        {
-            var segment = segments[index];
-            var isLeaf = index == segments.Length - 1;
-
-            if (isLeaf)
-            {
-                current[segment] = current[segment] as JsonObject ?? new JsonObject();
-                return (JsonObject)current[segment]!;
-            }
-
-            current[segment] = current[segment] as JsonObject ?? new JsonObject();
-            current = (JsonObject)current[segment]!;
-        }
-
-        throw new InvalidOperationException("Invalid token path.");
     }
 
     private static IEnumerable<(string Path, JsonObject Token)> TraverseTokens(JsonObject current, string? path)

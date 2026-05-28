@@ -2,12 +2,15 @@ import { css, html, LitElement } from "@umbraco-cms/backoffice/external/lit";
 import "@umbraco-cms/backoffice/external/uui";
 import type { TokenListItem } from "../shared/token-types";
 import { getPrimitiveDisplayLabel } from "../shared/primitive-alias";
+import { renderBorderPreview } from "./primitive-preview/border-preview";
 import { renderColorPreview } from "./primitive-preview/color-preview";
 import { renderDimensionPreview } from "./primitive-preview/dimension-preview";
 import { renderDurationPreview } from "./primitive-preview/duration-preview";
 import { renderFontFamilyPreview } from "./primitive-preview/font-family-preview";
 import { renderFontWeightPreview } from "./primitive-preview/font-weight-preview";
 import { renderNumberPreview } from "./primitive-preview/number-preview";
+import { renderShadowPreview } from "./primitive-preview/shadow-preview";
+import { renderTypographyPreview } from "./primitive-preview/typography-preview";
 
 type PrimitiveListSortColumn = "token" | "value" | "status";
 type PrimitiveListSortDirection = "asc" | "desc";
@@ -294,6 +297,40 @@ export class PrimitiveListElement extends LitElement {
     .primitive-preview--dimension {
       justify-content: center;
       color: #5f6876;
+    }
+
+    .primitive-preview--shadow {
+      justify-content: center;
+    }
+
+    .primitive-preview__shadow-tile {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 0.5rem;
+      background: #ffffff;
+      border: 1px solid #d8dbe1;
+    }
+
+    .primitive-preview--border {
+      justify-content: center;
+    }
+
+    .primitive-preview__border-tile {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 0.5rem;
+      background: #ffffff;
+      box-sizing: border-box;
+    }
+
+    .primitive-preview--typography {
+      justify-content: center;
+    }
+
+    .primitive-preview__typography-sample {
+      font-size: 1.4rem;
+      line-height: 1.15;
+      color: #172033;
     }
 
     .token-cell,
@@ -603,6 +640,18 @@ export class PrimitiveListElement extends LitElement {
       return renderDimensionPreview();
     }
 
+    if (item.type === "shadow") {
+      return renderShadowPreview(item.shadow);
+    }
+
+    if (item.type === "border") {
+      return renderBorderPreview(item.border, item.resolvedValue);
+    }
+
+    if (item.type === "typography") {
+      return renderTypographyPreview(item.typography, item.resolvedValue);
+    }
+
     return renderColorPreview(item.value);
   }
 
@@ -687,7 +736,10 @@ export class PrimitiveListElement extends LitElement {
       { name: "Font Family", value: "fontFamily", selected: this.typeFilter === "fontFamily" },
       { name: "Number", value: "number", selected: this.typeFilter === "number" },
       { name: "Duration", value: "duration", selected: this.typeFilter === "duration" },
-      { name: "Dimension", value: "dimension", selected: this.typeFilter === "dimension" }
+      { name: "Dimension", value: "dimension", selected: this.typeFilter === "dimension" },
+      { name: "Shadow", value: "shadow", selected: this.typeFilter === "shadow" },
+      { name: "Border", value: "border", selected: this.typeFilter === "border" },
+      { name: "Typography", value: "typography", selected: this.typeFilter === "typography" }
     ];
 
     return html`
@@ -854,6 +906,18 @@ function getUsageCount(item: TokenListItem): number {
 }
 
 function getDisplayValue(item: TokenListItem): string {
+  if (item.type === "shadow") {
+    return item.value;
+  }
+
+  if (item.type === "border") {
+    return item.resolvedValue || item.value;
+  }
+
+  if (item.type === "typography") {
+    return item.value;
+  }
+
   return (item.type === "duration" || item.type === "dimension") && item.unit
     ? `${item.value}${item.unit}`
     : item.value;

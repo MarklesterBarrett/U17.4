@@ -1,7 +1,7 @@
 import { css, html, LitElement } from "@umbraco-cms/backoffice/external/lit";
 import type { UUISelectEvent } from "@umbraco-cms/backoffice/external/uui";
 import "@umbraco-cms/backoffice/external/uui";
-import type { PrimitiveType, TokenEditorModel } from "../shared/token-types";
+import type { BorderValueModel, PrimitiveType, ShadowValueModel, StructuredValueWithUnit, TokenEditorModel, TokenRelationshipModel, TypographyValueModel } from "../shared/token-types";
 import {
   buildPrimitivePath,
   getAliasPreview,
@@ -10,8 +10,8 @@ import {
 } from "../shared/primitive-alias";
 import { primitiveFieldStyles, renderField } from "./primitive-field";
 import { renderPrimitiveNameField, primitiveNameFieldStyles } from "./primitive-name-field";
-import { primitiveEditorShellStyles, renderPrimitiveEditorShell } from "./primitive-editor-shell";
-import { createEmptyPrimitive, getDefaultPrimitiveUnit, getDefaultPrimitiveValue } from "../shared/token-document";
+import { primitiveEditorShellStyles, renderPrimitiveEditorPanel, renderPrimitiveEditorShell } from "./primitive-editor-shell";
+import { createDefaultBorderValue, createDefaultShadowValue, createDefaultTypographyValue, createEmptyPrimitive, getDefaultPrimitiveUnit, getDefaultPrimitiveValue } from "../shared/token-document";
 import {
   colorPrimitiveEditorStyles,
   getColorValueError,
@@ -51,8 +51,25 @@ import {
   renderDimensionPrimitiveValueField,
   shouldAllowDimensionPaste
 } from "./primitive-types/dimension-primitive-editor";
+import {
+  getShadowValueError,
+  isValidShadow,
+  renderShadowPrimitiveValueField,
+  shadowPrimitiveEditorStyles
+} from "./primitive-types/shadow-primitive-editor";
+import {
+  borderPrimitiveEditorStyles,
+  getBorderValueError,
+  isValidBorder,
+  renderBorderPrimitiveValueField
+} from "./primitive-types/border-primitive-editor";
+import {
+  getTypographyValueError,
+  isValidTypography,
+  renderTypographyPrimitiveValueField,
+  typographyPrimitiveEditorStyles
+} from "./primitive-types/typography-primitive-editor";
 import "./token-relationships.element";
-import type { TokenRelationshipModel } from "../shared/token-types";
 
 export class PrimitiveEditorElement extends LitElement {
   static properties = {
@@ -62,7 +79,9 @@ export class PrimitiveEditorElement extends LitElement {
     existingPaths: { attribute: false },
     errorMessage: { type: String },
     isSaving: { type: Boolean },
+    embedded: { type: Boolean },
     relationshipModel: { attribute: false },
+    focusRelationships: { type: Boolean },
     labelError: { state: true },
     valueError: { state: true },
     hasSubmitted: { state: true },
@@ -79,7 +98,36 @@ export class PrimitiveEditorElement extends LitElement {
     numberPrimitiveEditorStyles,
     durationPrimitiveEditorStyles,
     dimensionPrimitiveEditorStyles,
-    css``
+    shadowPrimitiveEditorStyles,
+    borderPrimitiveEditorStyles,
+    typographyPrimitiveEditorStyles,
+    css`
+      .relationship-stack {
+        display: grid;
+        gap: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid #eceef2;
+      }
+
+      .relationship-summary {
+        display: grid;
+        gap: 0.35rem;
+      }
+
+      .relationship-summary__title {
+        margin: 0;
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: #172033;
+      }
+
+      .relationship-summary__value {
+        margin: 0;
+        color: #435066;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+      }
+    `
   ];
 
   declare open: boolean;
@@ -87,8 +135,10 @@ export class PrimitiveEditorElement extends LitElement {
   declare model: TokenEditorModel;
   declare errorMessage: string;
   declare isSaving: boolean;
+  declare embedded: boolean;
   declare existingPaths: string[];
   declare relationshipModel?: TokenRelationshipModel;
+  declare focusRelationships: boolean;
   declare labelError: string;
   declare valueError: string;
   declare hasSubmitted: boolean;
@@ -100,8 +150,10 @@ export class PrimitiveEditorElement extends LitElement {
     this.title = "Edit Primitive";
     this.errorMessage = "";
     this.isSaving = false;
+    this.embedded = false;
     this.existingPaths = [];
     this.relationshipModel = undefined;
+    this.focusRelationships = false;
     this.labelError = "";
     this.valueError = "";
     this.hasSubmitted = false;
@@ -141,7 +193,10 @@ export class PrimitiveEditorElement extends LitElement {
       type: nextType,
       path: buildPrimitivePath(this.model.label, nextType),
       value: getTypeDefaultValue(nextType, this.model),
-      unit: getTypeDefaultUnit(nextType, this.model)
+      unit: getTypeDefaultUnit(nextType, this.model),
+      shadow: getTypeDefaultShadow(nextType, this.model),
+      border: getTypeDefaultBorder(nextType, this.model),
+      typography: getTypeDefaultTypography(nextType, this.model)
     };
 
     this.model = nextModel;
@@ -229,7 +284,10 @@ export class PrimitiveEditorElement extends LitElement {
       label: this.model.label.trim(),
       path: buildPrimitivePath(this.model.label, this.model.type),
       value: this.model.value.trim(),
-      unit: this.model.unit?.trim()
+      unit: this.model.unit?.trim(),
+      shadow: this.model.shadow ? trimShadowValue(this.model.shadow) : undefined,
+      border: this.model.border ? trimBorderValue(this.model.border) : undefined,
+      typography: this.model.typography ? trimTypographyValue(this.model.typography) : undefined
     };
 
     this.model = nextModel;
@@ -280,6 +338,21 @@ export class PrimitiveEditorElement extends LitElement {
         name: "Dimension",
         value: "dimension",
         selected: this.model.type === "dimension"
+      },
+      {
+        name: "Shadow",
+        value: "shadow",
+        selected: this.model.type === "shadow"
+      },
+      {
+        name: "Border",
+        value: "border",
+        selected: this.model.type === "border"
+      },
+      {
+        name: "Typography",
+        value: "typography",
+        selected: this.model.type === "typography"
       }
     ];
   }
@@ -376,6 +449,98 @@ export class PrimitiveEditorElement extends LitElement {
     this.updateFieldValidation("value");
   }
 
+  private onShadowNumberInput(key: keyof ShadowValueModel, event: Event) {
+    const element = event.target as HTMLInputElement;
+    this.model = {
+      ...this.model,
+      shadow: updateShadowPartValue(this.model.shadow, key, element.value)
+    };
+    this.updateFieldValidation("value");
+  }
+
+  private onShadowUnitChange(key: keyof ShadowValueModel, event: UUISelectEvent) {
+    this.model = {
+      ...this.model,
+      shadow: updateShadowPartUnit(this.model.shadow, key, event.target.value as string)
+    };
+    this.updateFieldValidation("value");
+  }
+
+  private onShadowColorInput(event: Event) {
+    const element = event.target as HTMLInputElement;
+    this.model = {
+      ...this.model,
+      shadow: {
+        ...(this.model.shadow ?? createDefaultShadowValue()),
+        color: element.value
+      }
+    };
+    this.updateFieldValidation("value");
+  }
+
+  private onBorderWidthInput(event: Event) {
+    const element = event.target as HTMLInputElement;
+    this.model = {
+      ...this.model,
+      border: {
+        ...(this.model.border ?? createDefaultBorderValue()),
+        width: {
+          ...(this.model.border?.width ?? createDefaultBorderValue().width),
+          value: element.value
+        }
+      }
+    };
+    this.updateFieldValidation("value");
+  }
+
+  private onBorderWidthUnitChange(event: UUISelectEvent) {
+    this.model = {
+      ...this.model,
+      border: {
+        ...(this.model.border ?? createDefaultBorderValue()),
+        width: {
+          ...(this.model.border?.width ?? createDefaultBorderValue().width),
+          unit: event.target.value as string
+        }
+      }
+    };
+    this.updateFieldValidation("value");
+  }
+
+  private onBorderStyleChange(event: UUISelectEvent) {
+    this.model = {
+      ...this.model,
+      border: {
+        ...(this.model.border ?? createDefaultBorderValue()),
+        style: event.target.value as BorderValueModel["style"]
+      }
+    };
+    this.updateFieldValidation("value");
+  }
+
+  private onBorderColorInput(event: Event) {
+    const element = event.target as HTMLInputElement;
+    this.model = {
+      ...this.model,
+      border: {
+        ...(this.model.border ?? createDefaultBorderValue()),
+        color: element.value
+      }
+    };
+    this.updateFieldValidation("value");
+  }
+
+  private onTypographyInput<K extends keyof TypographyValueModel>(key: K, value: TypographyValueModel[K]) {
+    this.model = {
+      ...this.model,
+      typography: {
+        ...(this.model.typography ?? createDefaultTypographyValue()),
+        [key]: value
+      }
+    };
+    this.updateFieldValidation("value");
+  }
+
   private renderTypeField() {
     if (this.isEditMode) {
       return renderField({
@@ -469,12 +634,83 @@ export class PrimitiveEditorElement extends LitElement {
     });
   }
 
+  private renderShadowValueField() {
+    return renderShadowPrimitiveValueField({
+      value: this.model.shadow ?? createDefaultShadowValue(),
+      error: this.valueError,
+      onNumberInput: (key, event) => this.onShadowNumberInput(key, event),
+      onUnitChange: (key, event) => this.onShadowUnitChange(key, event),
+      onColorInput: (event: Event) => this.onShadowColorInput(event),
+      onColorPickerInput: (event: Event) => this.onShadowColorInput(event),
+      onBlur: () => this.onFieldBlur("value")
+    });
+  }
+
+  private renderBorderValueField() {
+    return renderBorderPrimitiveValueField({
+      value: this.model.border ?? createDefaultBorderValue(),
+      error: this.valueError,
+      onWidthInput: (event: Event) => this.onBorderWidthInput(event),
+      onWidthUnitChange: (event: UUISelectEvent) => this.onBorderWidthUnitChange(event),
+      onStyleChange: (event: UUISelectEvent) => this.onBorderStyleChange(event),
+      onColorInput: (event: Event) => this.onBorderColorInput(event),
+      onBlur: () => this.onFieldBlur("value")
+    });
+  }
+
+  private renderTypographyValueField() {
+    return renderTypographyPrimitiveValueField({
+      value: this.model.typography ?? createDefaultTypographyValue(),
+      error: this.valueError,
+      onFontFamilyInput: (event: Event) => this.onTypographyInput("fontFamily", (event.target as HTMLInputElement).value),
+      onFontSizeInput: (event: Event) => this.onTypographyInput("fontSize", {
+        ...(this.model.typography?.fontSize ?? createDefaultTypographyValue().fontSize),
+        value: (event.target as HTMLInputElement).value
+      }),
+      onFontSizeUnitChange: (event: UUISelectEvent) => this.onTypographyInput("fontSize", {
+        ...(this.model.typography?.fontSize ?? createDefaultTypographyValue().fontSize),
+        unit: event.target.value as string
+      }),
+      onFontStyleChange: (event: UUISelectEvent) => this.onTypographyInput("fontStyle", event.target.value as TypographyValueModel["fontStyle"]),
+      onFontWeightInput: (event: Event) => this.onTypographyInput("fontWeight", (event.target as HTMLInputElement).value),
+      onLetterSpacingInput: (event: Event) => this.onTypographyInput("letterSpacing", {
+        ...(this.model.typography?.letterSpacing ?? createDefaultTypographyValue().letterSpacing),
+        value: (event.target as HTMLInputElement).value
+      }),
+      onLetterSpacingUnitChange: (event: UUISelectEvent) => this.onTypographyInput("letterSpacing", {
+        ...(this.model.typography?.letterSpacing ?? createDefaultTypographyValue().letterSpacing),
+        unit: event.target.value as string
+      }),
+      onLineHeightInput: (event: Event) => this.onTypographyInput("lineHeight", (event.target as HTMLInputElement).value),
+      onTextTransformChange: (event: UUISelectEvent) => this.onTypographyInput("textTransform", event.target.value as TypographyValueModel["textTransform"]),
+      onBlur: () => this.onFieldBlur("value")
+    });
+  }
+
+  private renderRelationshipSummary() {
+    return html`
+      <div class="relationship-stack">
+        <div class="relationship-summary">
+          <p class="relationship-summary__title">Value</p>
+          <p class="relationship-summary__value">${this.getRelationshipValue()}</p>
+        </div>
+        <theme-token-relationships
+          heading="Used by"
+          .model=${this.relationshipModel}
+          .interactive=${true}
+          .autofocusSection=${this.focusRelationships}
+          emptyMessage="No semantic tokens use this token yet.">
+        </theme-token-relationships>
+      </div>
+    `;
+  }
+
   render() {
     if (!this.open) {
       return html``;
     }
 
-    return renderPrimitiveEditorShell({
+    const shellOptions = {
       title: this.title,
       errorMessage: this.errorMessage,
       isSaving: this.isSaving,
@@ -500,18 +736,22 @@ export class PrimitiveEditorElement extends LitElement {
                 ? this.renderDurationValueField()
                 : this.model.type === "dimension"
                   ? this.renderDimensionValueField()
-                : this.renderColorValueField()}
+                  : this.model.type === "shadow"
+                    ? this.renderShadowValueField()
+                    : this.model.type === "border"
+                      ? this.renderBorderValueField()
+                      : this.model.type === "typography"
+                        ? this.renderTypographyValueField()
+                        : this.renderColorValueField()}
         ${this.isEditMode
-          ? html`
-              <theme-token-relationships
-                heading="Relationships"
-                .model=${this.relationshipModel}
-                emptyMessage="No references found.">
-              </theme-token-relationships>
-            `
+          ? this.renderRelationshipSummary()
           : html``}
       `
-    });
+    };
+
+    return this.embedded
+      ? renderPrimitiveEditorPanel(shellOptions, true)
+      : renderPrimitiveEditorShell(shellOptions);
   }
 
   private pathExists(path: string): boolean {
@@ -549,6 +789,26 @@ export class PrimitiveEditorElement extends LitElement {
       this.valueError = "";
     }
   }
+
+  private getRelationshipValue(): string {
+    if (this.model.type === "shadow" && this.model.shadow) {
+      return `${this.model.shadow.offsetX.value}${this.model.shadow.offsetX.unit} ${this.model.shadow.offsetY.value}${this.model.shadow.offsetY.unit} ${this.model.shadow.blur.value}${this.model.shadow.blur.unit} ${this.model.shadow.spread.value}${this.model.shadow.spread.unit} ${this.model.shadow.color}`.trim();
+    }
+
+    if (this.model.type === "border" && this.model.border) {
+      return `${this.model.border.width.value}${this.model.border.width.unit} ${this.model.border.style} ${this.model.border.color}`.trim();
+    }
+
+    if (this.model.type === "typography" && this.model.typography) {
+      return `${this.model.typography.fontFamily} · ${this.model.typography.fontSize.value}${this.model.typography.fontSize.unit} / ${this.model.typography.lineHeight} · ${this.model.typography.fontWeight}`.trim();
+    }
+
+    if ((this.model.type === "duration" || this.model.type === "dimension") && this.model.unit) {
+      return `${this.model.value}${this.model.unit}`;
+    }
+
+    return this.model.value;
+  }
 }
 
 customElements.define("theme-primitive-editor", PrimitiveEditorElement);
@@ -572,6 +832,18 @@ function getPrimitiveValueError(model: TokenEditorModel): string {
 
   if (model.type === "dimension") {
     return getDimensionValueError(model.value, model.unit ?? "");
+  }
+
+  if (model.type === "shadow") {
+    return getShadowValueError(model.shadow);
+  }
+
+  if (model.type === "border") {
+    return getBorderValueError(model.border);
+  }
+
+  if (model.type === "typography") {
+    return getTypographyValueError(model.typography);
   }
 
   return getColorValueError(model.value);
@@ -611,6 +883,18 @@ function getTypeDefaultValue(type: PrimitiveType, model: TokenEditorModel): stri
     return getDefaultPrimitiveValue(type);
   }
 
+  if (model.type === "shadow" && !isValidShadow(model.shadow)) {
+    return getDefaultPrimitiveValue(type);
+  }
+
+  if (model.type === "border" && !isValidBorder(model.border)) {
+    return getDefaultPrimitiveValue(type);
+  }
+
+  if (model.type === "typography" && !isValidTypography(model.typography)) {
+    return getDefaultPrimitiveValue(type);
+  }
+
   return getDefaultPrimitiveValue(type);
 }
 
@@ -622,6 +906,36 @@ function getTypeDefaultUnit(type: PrimitiveType, model: TokenEditorModel): strin
   return getDefaultPrimitiveUnit(type);
 }
 
+function getTypeDefaultShadow(type: PrimitiveType, model: TokenEditorModel): ShadowValueModel | undefined {
+  if (type !== "shadow") {
+    return undefined;
+  }
+
+  return model.type === "shadow" && model.shadow
+    ? trimShadowValue(model.shadow)
+    : createDefaultShadowValue();
+}
+
+function getTypeDefaultBorder(type: PrimitiveType, model: TokenEditorModel): BorderValueModel | undefined {
+  if (type !== "border") {
+    return undefined;
+  }
+
+  return model.type === "border" && model.border
+    ? trimBorderValue(model.border)
+    : createDefaultBorderValue();
+}
+
+function getTypeDefaultTypography(type: PrimitiveType, model: TokenEditorModel): TypographyValueModel | undefined {
+  if (type !== "typography") {
+    return undefined;
+  }
+
+  return model.type === "typography" && model.typography
+    ? trimTypographyValue(model.typography)
+    : createDefaultTypographyValue();
+}
+
 function createEmptyTouchedFields(): Record<"label" | "value", boolean> {
   return {
     label: false,
@@ -631,4 +945,80 @@ function createEmptyTouchedFields(): Record<"label" | "value", boolean> {
 
 function sanitiseFontWeightInput(value: string): string {
   return value.replace(/\D+/g, "");
+}
+
+function updateShadowPartValue(
+  shadow: ShadowValueModel | undefined,
+  key: keyof ShadowValueModel,
+  nextValue: string,
+): ShadowValueModel {
+  const nextShadow = cloneShadowValue(shadow);
+  if (key === "color") {
+    nextShadow.color = nextValue;
+    return nextShadow;
+  }
+
+  nextShadow[key] = {
+    ...(nextShadow[key] as StructuredValueWithUnit),
+    value: nextValue
+  } as ShadowValueModel[typeof key];
+  return nextShadow;
+}
+
+function updateShadowPartUnit(
+  shadow: ShadowValueModel | undefined,
+  key: keyof ShadowValueModel,
+  nextUnit: string,
+): ShadowValueModel {
+  const nextShadow = cloneShadowValue(shadow);
+  if (key === "color") {
+    return nextShadow;
+  }
+
+  nextShadow[key] = {
+    ...(nextShadow[key] as StructuredValueWithUnit),
+    unit: nextUnit
+  } as ShadowValueModel[typeof key];
+  return nextShadow;
+}
+
+function trimShadowValue(shadow: ShadowValueModel): ShadowValueModel {
+  return {
+    offsetX: trimStructuredValue(shadow.offsetX),
+    offsetY: trimStructuredValue(shadow.offsetY),
+    blur: trimStructuredValue(shadow.blur),
+    spread: trimStructuredValue(shadow.spread),
+    color: shadow.color.trim()
+  };
+}
+
+function trimStructuredValue(value: StructuredValueWithUnit): StructuredValueWithUnit {
+  return {
+    value: value.value.trim(),
+    unit: value.unit.trim()
+  };
+}
+
+function cloneShadowValue(shadow?: ShadowValueModel): ShadowValueModel {
+  return trimShadowValue(shadow ?? createDefaultShadowValue());
+}
+
+function trimBorderValue(border: BorderValueModel): BorderValueModel {
+  return {
+    width: trimStructuredValue(border.width),
+    style: border.style,
+    color: border.color.trim()
+  };
+}
+
+function trimTypographyValue(typography: TypographyValueModel): TypographyValueModel {
+  return {
+    fontFamily: typography.fontFamily.trim(),
+    fontSize: trimStructuredValue(typography.fontSize),
+    fontStyle: typography.fontStyle,
+    fontWeight: typography.fontWeight.trim(),
+    letterSpacing: trimStructuredValue(typography.letterSpacing),
+    lineHeight: typography.lineHeight.trim(),
+    textTransform: typography.textTransform
+  };
 }

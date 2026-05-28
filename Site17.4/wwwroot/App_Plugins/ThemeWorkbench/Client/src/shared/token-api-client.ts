@@ -1,5 +1,6 @@
 import type {
   DeleteCheck,
+  SemanticTokenEditorModel,
   ThemeWorkbenchState,
   TokenEditorModel
 } from "./token-types";
@@ -50,13 +51,13 @@ async function readJson<T>(
   const requestKind = getRequestKind(requestDetails);
 
   if (response.status === 400 && requestKind === "save" && !message.trim() && conflictAlias) {
-    message = `A primitive with the alias "${conflictAlias}" already exists.`;
+    message = `A token with the alias "${conflictAlias}" already exists.`;
   } else if (response.status === 400 && requestKind === "save" && !getResponseMessage(responseData)) {
-    message = "The primitive could not be saved. Check the highlighted fields.";
+    message = "The token could not be saved. Check the highlighted fields.";
   } else if (response.status === 409 || /already exists/i.test(bodyText)) {
     message = conflictAlias
-      ? `A primitive with the alias "${conflictAlias}" already exists.`
-      : "A primitive with this alias already exists.";
+      ? `A token with the alias "${conflictAlias}" already exists.`
+      : "A token with this alias already exists.";
   } else if (response.status >= 500) {
     message = getServerErrorMessage(requestKind);
   }
@@ -90,6 +91,10 @@ function getRequestKind(requestDetails: { url: string; method: string }): "save"
     return "save";
   }
 
+  if (requestDetails.method === "POST" && requestDetails.url.endsWith("/semantic-tokens")) {
+    return "save";
+  }
+
   if (requestDetails.method === "POST" && requestDetails.url.endsWith("/import")) {
     return "import";
   }
@@ -113,7 +118,7 @@ function getServerErrorMessage(requestKind: "save" | "delete" | "import" | "publ
       return "The workbench request failed because of a server error.";
     case "save":
     default:
-      return "The primitive could not be saved because of a server error.";
+      return "The token could not be saved because of a server error.";
   }
 }
 
@@ -205,6 +210,18 @@ export const tokenApiClient = {
     });
 
     return requestJson<ThemeWorkbenchState>(host, `${baseUrl}/foundation-primitives`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: requestBody
+    });
+  },
+
+  async saveSemantic(host: UmbLitElement, model: SemanticTokenEditorModel): Promise<ThemeWorkbenchState> {
+    const requestBody = JSON.stringify(model);
+
+    return requestJson<ThemeWorkbenchState>(host, `${baseUrl}/semantic-tokens`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"

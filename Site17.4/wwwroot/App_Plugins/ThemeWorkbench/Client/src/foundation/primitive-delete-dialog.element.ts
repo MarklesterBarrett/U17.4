@@ -1,7 +1,12 @@
 import { css, html, LitElement, nothing } from "@umbraco-cms/backoffice/external/lit";
 import "@umbraco-cms/backoffice/external/uui";
-import type { DeleteCheck, TokenListItem, TokenRelationshipModel } from "../shared/token-types";
-import "./token-relationships.element";
+import type {
+  DeleteCheck,
+  TokenListItem,
+  TokenRelationshipGroup,
+  TokenRelationshipModel,
+  TokenRelationshipNode
+} from "../shared/token-types";
 
 export class PrimitiveDeleteDialogElement extends LitElement {
   static properties = {
@@ -44,25 +49,63 @@ export class PrimitiveDeleteDialogElement extends LitElement {
       gap: 0.75rem;
     }
 
+    .body--blocked {
+      gap: 0.9rem;
+    }
+
     p {
       margin: 0;
       line-height: 1.5;
     }
 
-    strong {
-      font-weight: 700;
+    .used-by {
+      display: grid;
+      gap: 0.6rem;
     }
 
-    .dependency-list {
-      margin: 0;
-      padding-left: 1.25rem;
+    .used-by-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #172033;
+    }
+
+    .group-stack {
+      display: grid;
+      gap: 0.7rem;
+    }
+
+    .group {
       display: grid;
       gap: 0.35rem;
     }
 
-    code {
-      font-family: var(--uui-font-family-monospace, monospace);
-      font-size: 0.95em;
+    .group-title {
+      color: #435066;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .group-title[hidden] {
+      display: none;
+    }
+
+    .relationship-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.3rem;
+    }
+
+    .relationship-item {
+      color: #172033;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .relationship-arrow {
+      color: #5f6876;
+      margin-right: 0.35rem;
     }
   `;
 
@@ -99,6 +142,7 @@ export class PrimitiveDeleteDialogElement extends LitElement {
 
     if (this.open && !dialog.open) {
       dialog.showModal();
+      this.updateComplete.then(() => this.focusCancelAction());
       return;
     }
 
@@ -120,6 +164,25 @@ export class PrimitiveDeleteDialogElement extends LitElement {
     this.close();
   }
 
+  private onKeyDown(event: KeyboardEvent) {
+    if (event.key !== "Enter" || this.isChecking) {
+      return;
+    }
+
+    const target = event.target as HTMLElement | null;
+    if (target && (target.tagName === "UUI-BUTTON" || target.closest("uui-button"))) {
+      return;
+    }
+
+    event.preventDefault();
+    if (this.check?.canDelete) {
+      this.confirmDelete();
+      return;
+    }
+
+    this.close();
+  }
+
   private confirmDelete() {
     if (this.deleteDisabled) {
       return;
@@ -133,21 +196,26 @@ export class PrimitiveDeleteDialogElement extends LitElement {
   }
 
   private get headline(): string {
-    const label = this.item?.label ?? this.check?.label ?? "primitive";
+    const label = this.item?.path ?? this.check?.tokenPath ?? "token";
     if (this.check && !this.check.canDelete) {
-      return `Cannot delete ${label}`;
+      return `Cannot delete "${label}"`;
     }
 
     return `Delete "${label}"?`;
   }
 
+  private get hasRelationships(): boolean {
+    return (this.relationshipModel?.totalCount ?? 0) > 0 || this.dependents.length > 0;
+  }
+
   private renderBody() {
-    const label = this.item?.label ?? this.check?.label ?? "this primitive";
+    const itemLabel = "token";
+    const relationshipSummary = this.getRelationshipSummary();
 
     if (this.isChecking) {
       return html`
         <div class="body">
-          <p>Checking references for <strong>"${label}"</strong>.</p>
+          <p>Checking usage.</p>
           <uui-loader-bar></uui-loader-bar>
         </div>
       `;
@@ -164,27 +232,19 @@ export class PrimitiveDeleteDialogElement extends LitElement {
     if (this.check.canDelete) {
       return html`
         <div class="body">
-          <p>This primitive will be permanently removed from the theme.</p>
-          <theme-token-relationships
-            heading="Used by"
-            .model=${this.relationshipModel}
-            emptyMessage="No references found.">
-          </theme-token-relationships>
+          <p>This ${itemLabel} will be permanently removed from the theme.</p>
         </div>
       `;
     }
 
-    if ((this.relationshipModel?.totalCount ?? 0) > 0 || this.dependents.length > 0) {
+    if (this.hasRelationships) {
       return html`
-        <div class="body">
+        <div class="body body--blocked">
           <p>
-            Delete is blocked because this primitive is still referenced. Reassign or remove these dependencies first.
+            This ${itemLabel} is still used by ${relationshipSummary}.
           </p>
-          <theme-token-relationships
-            heading="Used by"
-            .model=${this.relationshipModel}
-            emptyMessage="No references found.">
-          </theme-token-relationships>
+          ${this.renderUsedBy()}
+          <p>Update these tokens before you delete.</p>
         </div>
       `;
     }
@@ -202,25 +262,130 @@ export class PrimitiveDeleteDialogElement extends LitElement {
     }
 
     return html`
-      <dialog @cancel=${(event: Event) => this.onCancel(event)}>
+      <dialog @cancel=${(event: Event) => this.onCancel(event)} @keydown=${(event: KeyboardEvent) => this.onKeyDown(event)}>
         <uui-dialog-layout headline=${this.headline}>
           ${this.errorMessage
-            ? html`<uui-alert color="danger">${this.errorMessage}</uui-alert>`
-            : nothing}
+        ? html`<uui-alert color="danger">${this.errorMessage}</uui-alert>`
+        : nothing}
           ${this.renderBody()}
-          <uui-button slot="actions" look="secondary" @click=${() => this.close()}>Cancel</uui-button>
-          <uui-button
-            slot="actions"
-            look="primary"
-            color="danger"
-            label=${this.isDeleting ? "Deleting" : "Delete"}
-            ?disabled=${this.deleteDisabled}
-            @click=${() => this.confirmDelete()}>
-            ${this.isDeleting ? "Deleting..." : "Delete"}
+          <uui-button id="delete-dialog-cancel" slot="actions" look="secondary" @click=${() => this.close()}>
+            Cancel
           </uui-button>
+          ${this.check?.canDelete
+        ? html`
+                <uui-button
+                  slot="actions"
+                  look="primary"
+                  color="danger"
+                  label=${this.isDeleting ? "Deleting" : "Delete"}
+                  ?disabled=${this.deleteDisabled}
+                  @click=${() => this.confirmDelete()}>
+                  ${this.isDeleting ? "Deleting..." : "Delete"}
+                </uui-button>
+              `
+        : nothing}
         </uui-dialog-layout>
       </dialog>
     `;
+  }
+
+  private renderUsedBy() {
+    const groups = this.getGroupedRelationships();
+    if (groups.length === 0) {
+      return nothing;
+    }
+
+    const showGroupTitles = groups.length > 1;
+
+    return html`
+      <section class="used-by" aria-label="Used by">
+        <div class="group-stack">
+          ${groups.map((group) => html`
+            <div class="group">
+              <div class="group-title" ?hidden=${!showGroupTitles}>${group.label}</div>
+              <ul class="relationship-list">
+                ${group.nodes.map((node) => this.renderRelationshipItem(node))}
+              </ul>
+            </div>
+          `)}
+        </div>
+      </section>
+    `;
+  }
+
+  private renderRelationshipItem(node: TokenRelationshipNode) {
+    return html`
+      <li class="relationship-item">
+        <span class="relationship-arrow" aria-hidden="true">&#8594;</span> ${node.path}
+      </li>
+    `;
+  }
+
+  private getRelationshipSummary(): string {
+    const groups = this.getGroupedRelationships();
+    const totalCount = groups.reduce((count, group) => count + group.nodes.length, 0);
+    if (totalCount === 0) {
+      return "other tokens";
+    }
+
+    const firstGroup = groups[0];
+    if (groups.length === 1) {
+      const groupLabel = totalCount === 1
+        ? firstGroup.label.replace(/s$/u, "").toLowerCase()
+        : firstGroup.label.toLowerCase();
+      return `${totalCount} ${groupLabel}`;
+    }
+
+    return `${totalCount} tokens`;
+  }
+
+  private getGroupedRelationships(): TokenRelationshipGroup[] {
+    const groupMap = new Map<TokenRelationshipGroup["key"], TokenRelationshipGroup>();
+    const addNode = (group: TokenRelationshipGroup, node: TokenRelationshipNode) => {
+      const existingGroup = groupMap.get(group.key) ?? {
+        key: group.key,
+        label: group.label,
+        nodes: []
+      };
+
+      if (!existingGroup.nodes.some((existingNode) => existingNode.path === node.path)) {
+        existingGroup.nodes.push(node);
+      }
+
+      groupMap.set(group.key, existingGroup);
+    };
+
+    for (const group of this.relationshipModel?.directGroups ?? []) {
+      for (const node of group.nodes) {
+        addNode(group, node);
+      }
+    }
+
+    for (const group of this.relationshipModel?.indirectGroups ?? []) {
+      for (const node of group.nodes) {
+        addNode(group, node);
+      }
+    }
+
+    if (groupMap.size === 0 && this.dependents.length > 0) {
+      groupMap.set("semantic", {
+        key: "semantic",
+        label: "Semantic tokens",
+        nodes: this.dependents.map((path) => ({ path, label: path, category: "Semantic token" }))
+      });
+    }
+
+    return [...groupMap.values()].map((group) => ({
+      ...group,
+      nodes: [...group.nodes].sort((left, right) =>
+        left.path.localeCompare(right.path, undefined, { sensitivity: "base", numeric: true }),
+      )
+    }));
+  }
+
+  private focusCancelAction() {
+    const cancelButton = this.renderRoot.querySelector<HTMLElement>("#delete-dialog-cancel");
+    cancelButton?.focus();
   }
 }
 

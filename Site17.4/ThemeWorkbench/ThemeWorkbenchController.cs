@@ -53,6 +53,24 @@ public sealed class ThemeWorkbenchController : ManagementApiControllerBase
         }
     }
 
+    [HttpPost("semantic-tokens")]
+    public async Task<ActionResult<ThemeWorkbenchState>> SaveSemanticToken(
+        [FromBody] SemanticTokenEditorModel model,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var document = await _documentStore.GetAsync(cancellationToken);
+            _buildService.UpsertSemanticToken(document, model);
+            await _documentStore.SaveAsync(document, cancellationToken);
+            return Ok(_buildService.BuildState(document));
+        }
+        catch (InvalidOperationException exception)
+        {
+            return BadRequest(new { message = exception.Message });
+        }
+    }
+
     [HttpDelete("foundation-primitives")]
     public async Task<ActionResult<ThemeWorkbenchState>> DeleteFoundationPrimitive(
         [FromQuery] string path,

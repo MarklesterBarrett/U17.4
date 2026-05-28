@@ -129,45 +129,6 @@ public sealed class DesignTokenDocumentStore
                             }
                         }
                     }
-                },
-                ["componentTokens"] = new JsonObject
-                {
-                    ["button"] = new JsonObject
-                    {
-                        ["primary"] = new JsonObject
-                        {
-                            ["background"] = CreateReferenceToken(
-                                "{semantic.action.primary.background}",
-                                "Button Primary Background"),
-                            ["text"] = CreateReferenceToken(
-                                "{semantic.action.primary.foreground}",
-                                "Button Primary Text")
-                        },
-                        ["secondary"] = new JsonObject
-                        {
-                            ["border"] = CreateReferenceToken(
-                                "{semantic.action.primary.background}",
-                                "Button Secondary Border"),
-                            ["text"] = CreateReferenceToken(
-                                "{semantic.action.primary.background}",
-                                "Button Secondary Text")
-                        }
-                    },
-                    ["surface"] = new JsonObject
-                    {
-                        ["card"] = new JsonObject
-                        {
-                            ["background"] = CreateReferenceToken(
-                                "{semantic.surface.card.background}",
-                                "Surface Card Background")
-                        }
-                    },
-                    ["alert"] = new JsonObject
-                    {
-                        ["border"] = CreateReferenceToken(
-                            "{semantic.action.primary.background}",
-                            "Alert Border")
-                    }
                 }
             }
         };

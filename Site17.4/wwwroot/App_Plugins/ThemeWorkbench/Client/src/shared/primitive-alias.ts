@@ -30,6 +30,18 @@ const primitiveConfigs: Record<PrimitiveType, { label: string; pathPrefix: strin
   dimension: {
     label: "Dimension",
     pathPrefix: "dimension"
+  },
+  shadow: {
+    label: "Shadow",
+    pathPrefix: "shadow"
+  },
+  border: {
+    label: "Border",
+    pathPrefix: "border"
+  },
+  typography: {
+    label: "Typography",
+    pathPrefix: "typography"
   }
 };
 
