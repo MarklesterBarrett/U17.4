@@ -27,10 +27,25 @@ export class ThemeWorkbenchTokenEditorModalElement extends UmbLitElement {
 
   static styles = css`
     :host {
-      display: block;
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
       height: 100%;
       min-height: 0;
       background: #fff;
+    }
+
+    .editor-host {
+      display: flex;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    theme-primitive-editor,
+    theme-semantic-editor {
+      display: block;
+      flex: 1 1 auto;
+      min-height: 0;
     }
 
     .status {
@@ -206,39 +221,43 @@ export class ThemeWorkbenchTokenEditorModalElement extends UmbLitElement {
     return html`
       ${this.currentItem.kind === "primitive" && this.primitiveModel
         ? html`
-            <theme-primitive-editor
-              .open=${true}
-              .embedded=${true}
-              .title=${"Edit Primitive"}
-              .model=${this.primitiveModel}
-              .existingPaths=${(this.state?.foundationPrimitives ?? []).map((item) => item.path)}
-              .errorMessage=${this.editorErrorMessage}
-              .isSaving=${this.isSaving}
-              .relationshipModel=${this.relationshipModel}
-              .focusRelationships=${false}
-              @close-editor=${() => this.close()}
-              @save-primitive=${(event: CustomEvent<TokenEditorModel>) => void this.savePrimitive(event)}
-              @open-related-token=${(event: CustomEvent<{ path: string }>) => void this.openRelatedToken(event.detail.path)}>
-            </theme-primitive-editor>
+            <div class="editor-host">
+              <theme-primitive-editor
+                .open=${true}
+                .embedded=${true}
+                .title=${"Edit Primitive"}
+                .model=${this.primitiveModel}
+                .existingPaths=${(this.state?.foundationPrimitives ?? []).map((item) => item.path)}
+                .errorMessage=${this.editorErrorMessage}
+                .isSaving=${this.isSaving}
+                .relationshipModel=${this.relationshipModel}
+                .focusRelationships=${false}
+                @close-editor=${() => this.close()}
+                @save-primitive=${(event: CustomEvent<TokenEditorModel>) => void this.savePrimitive(event)}
+                @open-related-token=${(event: CustomEvent<{ path: string }>) => void this.openRelatedToken(event.detail.path)}>
+              </theme-primitive-editor>
+            </div>
           `
         : nothing}
       ${this.currentItem.kind === "semantic" && this.semanticModel
         ? html`
-            <theme-semantic-editor
-              .open=${true}
-              .embedded=${true}
-              .title=${"Edit Semantic Token"}
-              .model=${this.semanticModel}
-              .sourceItems=${getUnifiedTokenItems(this.state)}
-              .existingPaths=${(this.state?.semanticTokens ?? []).map((item) => item.path)}
-              .errorMessage=${this.editorErrorMessage}
-              .isSaving=${this.isSaving}
-              .relationshipModel=${this.relationshipModel}
-              .focusRelationships=${false}
-              @close-editor=${() => this.close()}
-              @save-semantic=${(event: CustomEvent<SemanticTokenEditorModel>) => void this.saveSemantic(event)}
-              @open-related-token=${(event: CustomEvent<{ path: string }>) => void this.openRelatedToken(event.detail.path)}>
-            </theme-semantic-editor>
+            <div class="editor-host">
+              <theme-semantic-editor
+                .open=${true}
+                .embedded=${true}
+                .title=${"Edit Semantic Token"}
+                .model=${this.semanticModel}
+                .sourceItems=${getUnifiedTokenItems(this.state)}
+                .existingPaths=${(this.state?.semanticTokens ?? []).map((item) => item.path)}
+                .errorMessage=${this.editorErrorMessage}
+                .isSaving=${this.isSaving}
+                .relationshipModel=${this.relationshipModel}
+                .focusRelationships=${false}
+                @close-editor=${() => this.close()}
+                @save-semantic=${(event: CustomEvent<SemanticTokenEditorModel>) => void this.saveSemantic(event)}
+                @open-related-token=${(event: CustomEvent<{ path: string }>) => void this.openRelatedToken(event.detail.path)}>
+              </theme-semantic-editor>
+            </div>
           `
         : nothing}
     `;

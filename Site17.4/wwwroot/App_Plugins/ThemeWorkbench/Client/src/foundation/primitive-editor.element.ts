@@ -11,6 +11,7 @@ import {
 import { primitiveFieldStyles, renderField } from "./primitive-field";
 import { renderPrimitiveNameField, primitiveNameFieldStyles } from "./primitive-name-field";
 import { primitiveEditorShellStyles, renderPrimitiveEditorPanel, renderPrimitiveEditorShell } from "./primitive-editor-shell";
+import { primitivePreviewStyles } from "./primitive-preview/primitive-preview.shared";
 import { createDefaultBorderValue, createDefaultShadowValue, createDefaultTypographyValue, createEmptyPrimitive, getDefaultPrimitiveUnit, getDefaultPrimitiveValue } from "../shared/token-document";
 import {
   colorPrimitiveEditorStyles,
@@ -92,6 +93,7 @@ export class PrimitiveEditorElement extends LitElement {
     primitiveEditorShellStyles,
     primitiveFieldStyles,
     primitiveNameFieldStyles,
+    primitivePreviewStyles,
     colorPrimitiveEditorStyles,
     fontWeightPrimitiveEditorStyles,
     fontFamilyPrimitiveEditorStyles,
@@ -699,7 +701,7 @@ export class PrimitiveEditorElement extends LitElement {
           .model=${this.relationshipModel}
           .interactive=${true}
           .autofocusSection=${this.focusRelationships}
-          emptyMessage="No semantic tokens use this token yet.">
+          emptyMessage="No other tokens">
         </theme-token-relationships>
       </div>
     `;

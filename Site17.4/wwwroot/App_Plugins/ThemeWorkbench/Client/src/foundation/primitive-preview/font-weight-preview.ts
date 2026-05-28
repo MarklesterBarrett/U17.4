@@ -1,13 +1,12 @@
 import { html, type TemplateResult } from "@umbraco-cms/backoffice/external/lit";
+import { renderPrimitivePreview } from "./primitive-preview.shared";
 
 export function renderFontWeightPreview(value: string): TemplateResult {
   const normalisedValue = normaliseFontWeight(value);
 
-  return html`
-    <span class="primitive-preview primitive-preview--stack" aria-hidden="true">
-      <span class="primitive-preview__sample primitive-preview__sample--weight" style=${`font-weight:${normalisedValue}`}>Aa</span>
-    </span>
-  `;
+  return renderPrimitivePreview(
+    html`<span class="primitive-preview__sample" style=${`font-weight:${normalisedValue}`}>Aa</span>`,
+  );
 }
 
 function normaliseFontWeight(value: string): string {

@@ -351,7 +351,7 @@ export class SemanticEditorElement extends LitElement {
           .model=${this.relationshipModel}
           .interactive=${true}
           .autofocusSection=${this.focusRelationships}
-          emptyMessage="No semantic tokens use this token yet.">
+          emptyMessage="No other tokens">
         </theme-token-relationships>
       </div>
     `;

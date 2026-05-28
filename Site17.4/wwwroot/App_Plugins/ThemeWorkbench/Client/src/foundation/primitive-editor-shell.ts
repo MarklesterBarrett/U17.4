@@ -32,7 +32,7 @@ export const primitiveEditorShellStyles = css`
   .panel {
     display: flex;
     flex-direction: column;
-    width: min(500px, calc(100vw - 32px));
+    width: min(540px, calc(100vw - 32px));
     height: 100%;
     max-height: 100%;
     min-height: 0;

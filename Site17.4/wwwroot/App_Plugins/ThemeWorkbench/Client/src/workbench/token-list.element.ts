@@ -1,6 +1,6 @@
 import { css, html, LitElement, nothing } from "@umbraco-cms/backoffice/external/lit";
 import "@umbraco-cms/backoffice/external/uui";
-import type { PrimitiveType, TokenListItem, UnifiedTokenListItem } from "../shared/token-types";
+import type { PrimitiveType, UnifiedTokenListItem } from "../shared/token-types";
 import { renderBorderPreview } from "../foundation/primitive-preview/border-preview";
 import { renderColorPreview } from "../foundation/primitive-preview/color-preview";
 import { renderDimensionPreview } from "../foundation/primitive-preview/dimension-preview";
@@ -8,11 +8,9 @@ import { renderDurationPreview } from "../foundation/primitive-preview/duration-
 import { renderFontFamilyPreview } from "../foundation/primitive-preview/font-family-preview";
 import { renderFontWeightPreview } from "../foundation/primitive-preview/font-weight-preview";
 import { renderNumberPreview } from "../foundation/primitive-preview/number-preview";
+import { primitivePreviewStyles } from "../foundation/primitive-preview/primitive-preview.shared";
 import { renderShadowPreview } from "../foundation/primitive-preview/shadow-preview";
 import { renderTypographyPreview } from "../foundation/primitive-preview/typography-preview";
-
-const PRIMITIVE_TOKEN_ICON = "/App_Plugins/ThemeWorkbench/assets/token-kind-primitive.svg";
-const SEMANTIC_TOKEN_ICON = "/App_Plugins/ThemeWorkbench/assets/token-kind-semantic.svg";
 
 type TokenListSortColumn = "name" | "type" | "value" | "relationships";
 type TokenListSortDirection = "asc" | "desc";
@@ -34,7 +32,9 @@ export class TokenListElement extends LitElement {
     createMenuFocusIndex: { state: true }
   };
 
-  static styles = css`
+  static styles = [
+    primitivePreviewStyles,
+    css`
     :host {
       display: block;
     }
@@ -169,12 +169,12 @@ export class TokenListElement extends LitElement {
 
     th,
     td {
-      padding: 0 1rem;
+      padding: 0 0.875rem;
       border-top: 1px solid #eceef2;
       vertical-align: middle;
       text-align: left;
       font-size: 1rem;
-      height: 52px;
+      height: 42px;
     }
 
     tbody tr:first-child td {
@@ -198,62 +198,67 @@ export class TokenListElement extends LitElement {
     th {
       color: #172033;
       background: #f6f7f9;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       letter-spacing: 0.01em;
       white-space: nowrap;
-      padding: 0 15px;
-    }
-
-    th.preview-column {
-      width: 4.25rem;
+      padding: 0 0.875rem;
     }
 
     th.name-column {
+      width: 34%;
+    }
+
+    th.value-column {
       width: 24%;
     }
 
     th.type-column {
-      width: 13rem;
-    }
-
-    th.value-column {
-      width: auto;
+      width: 12%;
     }
 
     th.usage-column {
-      width: 9.5rem;
+      width: 8%;
     }
 
     th.actions-column {
-      width: 4.75rem;
+      width: 22%;
       text-align: right;
     }
 
     .sort-button {
       display: flex;
       align-items: center;
-      gap: 0.4rem;
-      padding: 15px 3px;
+      gap: 0.35rem;
+      padding: 0.7rem 0;
       border: 0;
       background: none;
-      color: #060606;
-      font-size: 14px;
+      color: #172033;
+      font-size: 0.84rem;
       font-weight: 700;
-      font-family: arial, sans-serif;
+      font-family: inherit;
       cursor: pointer;
       width: 100%;
       justify-content: space-between;
     }
 
     .sort-indicator {
-      color: #060606;
-      width: 20px;
-      height: 20px;
+      color: #5f6876;
+      width: 0.9rem;
+      height: 0.9rem;
       flex: 0 0 auto;
+      opacity: 0.14;
+      transition: opacity 120ms ease, color 120ms ease;
     }
 
-    .preview-cell,
+    th:hover .sort-indicator,
+    th:focus-within .sort-indicator,
+    th[aria-sort="ascending"] .sort-indicator,
+    th[aria-sort="descending"] .sort-indicator {
+      opacity: 0.7;
+      color: #172033;
+    }
+
     .name-cell,
     .type-cell,
     .value-cell,
@@ -261,35 +266,23 @@ export class TokenListElement extends LitElement {
       min-width: 0;
     }
 
-    .token-name {
-      display: grid;
-      gap: 0;
-    }
-
     .token-name__path {
+      display: block;
       color: #060606;
       font-family: "Lato", "Helvetica Neue", Helvetica, Arial, sans-serif;
       font-size: 14px;
       line-height: 19px;
-      overflow-wrap: anywhere;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .type-inline {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      min-width: 0;
-    }
-
-    .type-icon {
-      width: 1rem;
-      height: 1rem;
-      flex: 0 0 auto;
-      display: block;
+    .token-name--semantic {
+      padding-left: 1rem;
     }
 
     .type-copy {
-      color: #172033;
+      color: #435066;
       font-size: 0.875rem;
       line-height: 1.2;
       white-space: nowrap;
@@ -300,18 +293,26 @@ export class TokenListElement extends LitElement {
     .value-wrap {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.5rem;
       min-width: 0;
       width: 100%;
     }
 
     .preview-wrap {
       flex: 0 0 auto;
-      width: 2.8125rem;
-      height: 2.8125rem;
+      width: 42px;
+      height: 42px;
       display: flex;
       align-items: center;
       justify-content: center;
+    }
+
+    .semantic-value-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+      width: 100%;
     }
 
     .value-copy {
@@ -325,130 +326,52 @@ export class TokenListElement extends LitElement {
       color: #060606;
       font-family: "Lato", "Helvetica Neue", Helvetica, Arial, sans-serif;
       font-size: 14px;
-      line-height: 21px;
+      line-height: 1;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       word-break: normal;
     }
-
+    .semantic-indicator{
+      padding-left:10px;
+    }
+    .semantic-indicator,
     .reference {
       color: #5f6876;
-    }
-
-    .primitive-preview {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .primitive-preview--color {
-      width: 36px;
-      height: 36px;
-      border-radius: 9999px;
-      border: 1px solid #c9ced8;
-      background: var(--swatch, transparent);
-    }
-
-    .primitive-preview--stack {
-      display: grid;
-      align-content: center;
-      justify-items: center;
-      gap: 0.1rem;
-      color: #172033;
-      text-align: center;
-      line-height: 1.15;
-    }
-
-    .primitive-preview__sample {
-      font-size: 1.5rem;
-      line-height: 1.15;
-    }
-
-    .primitive-preview__sample--number {
-      font-size: 1rem;
-      font-weight: 700;
-    }
-
-    .primitive-preview--duration {
-      gap: 0.3rem;
-      color: #172033;
-      justify-content: flex-start;
-      font-size: 0.9rem;
-      line-height: 1.15;
-      white-space: nowrap;
-    }
-
-    .primitive-preview__glyph {
-      width: 2.5rem;
-      height: 2.5rem;
-      color: #5f6876;
-    }
-
-    .primitive-preview--dimension,
-    .primitive-preview--shadow,
-    .primitive-preview--border,
-    .primitive-preview--typography {
-      justify-content: center;
-    }
-
-    .primitive-preview__shadow-tile,
-    .primitive-preview__border-tile {
-      width: 2rem;
-      height: 2rem;
-      border-radius: 0.5rem;
-      background: #ffffff;
-      box-sizing: border-box;
-    }
-
-    .primitive-preview__shadow-tile {
-      border: 1px solid #d8dbe1;
-    }
-
-    .primitive-preview__typography-sample {
-      font-size: 1.4rem;
-      line-height: 1.15;
-      color: #172033;
-    }
-
-    .semantic-indicator {
-      color: #5f6876;
-      font-size: 1rem;
-      line-height: 1;
     }
 
     .usage-wrap {
       display: inline-flex;
       align-items: center;
+      justify-content: flex-start;
       min-width: 0;
+      width: 100%;
     }
 
-    .relationship-chip {
+    .relationship-count {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-height: 1.75rem;
-      padding: 0.2rem 0.65rem;
-      border: 1px solid transparent;
+      min-width: 1.5rem;
+      min-height: 1.5rem;
+      padding: 0;
+      border: 1px solid #e1e6ed;
       border-radius: 999px;
-      background: #f3f5f8;
+      background: #f6f7f9;
       color: #435066;
-      font-size: 0.78rem;
+      font-size: 12px;
       font-weight: 700;
-      line-height: 1.2;
+      line-height: 1;
       white-space: nowrap;
     }
 
-    button.relationship-chip {
+    button.relationship-count {
       cursor: pointer;
-      font: inherit;
+      font-family: inherit;
     }
 
-    button.relationship-chip:hover,
-    button.relationship-chip:focus-visible {
+    button.relationship-count:hover,
+    button.relationship-count:focus-visible {
       border-color: #c9d2df;
       background: #edf2f8;
       color: #172033;
@@ -490,7 +413,8 @@ export class TokenListElement extends LitElement {
       display: flex;
       justify-content: end;
       align-items: center;
-      min-width: 4.75rem;
+      width: 90px;
+      margin-left:auto;
     }
 
     .state {
@@ -535,10 +459,10 @@ export class TokenListElement extends LitElement {
 
       th,
       td {
-        padding: 0.65rem 0.75rem;
+        padding: 0.55rem 0.75rem;
       }
     }
-  `;
+  `];
 
   declare items: UnifiedTokenListItem[];
   declare isLoading: boolean;
@@ -740,11 +664,7 @@ export class TokenListElement extends LitElement {
 
   private renderPreview(item: UnifiedTokenListItem) {
     if (item.kind === "semantic") {
-      if (isHexColor(item.resolvedValue)) {
-        return renderColorPreview(item.resolvedValue);
-      }
-
-      return html`<span class="semantic-indicator" aria-hidden="true">&#8599;</span>`;
+      return this.renderSemanticPreview(item);
     }
 
     const primitive = item.primitive;
@@ -787,39 +707,54 @@ export class TokenListElement extends LitElement {
     return renderColorPreview(primitive.value);
   }
 
-  private renderType(item: UnifiedTokenListItem) {
-    const iconSource = item.kind === "primitive" ? PRIMITIVE_TOKEN_ICON : SEMANTIC_TOKEN_ICON;
-    const kindLabel = item.kind === "primitive" ? "Primitive token" : "Semantic token";
+  private renderSemanticPreview(item: UnifiedTokenListItem) {
+    switch (item.tokenType) {
+      case "fontWeight":
+        return renderFontWeightPreview(item.resolvedValue);
+      case "fontFamily":
+        return renderFontFamilyPreview(item.resolvedValue);
+      case "number":
+        return renderNumberPreview(item.resolvedValue);
+      case "duration": {
+        const { value, unit } = splitMeasuredValue(item.resolvedValue, "ms");
+        return renderDurationPreview(value, unit);
+      }
+      case "dimension": {
+        return renderDimensionPreview();
+      }
+      case "shadow":
+        return renderShadowPreview();
+      case "border":
+        return renderBorderPreview(undefined, item.resolvedValue);
+      case "typography":
+        return renderTypographyPreview(undefined, item.resolvedValue);
+      case "color":
+      default:
+        return renderColorPreview(item.resolvedValue || item.value);
+    }
+  }
 
-    return html`
-      <div class="type-inline" title=${`${kindLabel}: ${item.tokenTypeLabel}`}>
-        <img class="type-icon" src=${iconSource} alt="" aria-hidden="true" />
-        <span class="type-copy">${item.tokenTypeLabel}</span>
-      </div>
-    `;
+  private renderType(item: UnifiedTokenListItem) {
+    return html`<span class="type-copy">${item.tokenTypeLabel}</span>`;
   }
 
   private renderStatus(item: UnifiedTokenListItem) {
     const usageCount = item.usageCount ?? 0;
 
     if (usageCount === 0) {
-      return html`
-        <div class="usage-wrap">
-          <span class="relationship-chip">Unused</span>
-        </div>
-      `;
+      return nothing;
     }
 
     return html`
       <div class="usage-wrap">
         <button
-          class="relationship-chip"
+          class="relationship-count"
           type="button"
           title=${`Show tokens that use ${item.path}`}
           aria-label=${`Show ${usageCount} token${usageCount === 1 ? "" : "s"} using ${item.path}`}
           @click=${(event: Event) => this.openRelationships(event, item)}
           @keydown=${(event: KeyboardEvent) => event.stopPropagation()}>
-          Used by ${usageCount}
+          ${usageCount}
         </button>
       </div>
     `;
@@ -840,9 +775,9 @@ export class TokenListElement extends LitElement {
           title="Edit"
           aria-label="Edit token"
           @click=${(event: Event) => {
-            event.stopPropagation();
-            this.openEdit(item);
-          }}
+        event.stopPropagation();
+        this.openEdit(item);
+      }}
           @keydown=${(event: KeyboardEvent) => event.stopPropagation()}>
           <uui-icon class="action-icon" name="icon-edit" aria-hidden="true"></uui-icon>
         </uui-button>
@@ -1031,11 +966,10 @@ export class TokenListElement extends LitElement {
           <table>
             <thead>
               <tr>
-                <th class="preview-column" scope="col"><span class="sr-only">Preview</span></th>
                 ${this.renderSortHeader("Name", "name", "name-column")}
-                ${this.renderSortHeader("Type", "type", "type-column")}
                 ${this.renderSortHeader("Value", "value", "value-column")}
-                ${this.renderSortHeader("Relationships", "relationships", "usage-column")}
+                ${this.renderSortHeader("Type", "type", "type-column")}
+                ${this.renderSortHeader("Used by", "relationships", "usage-column")}
                 <th class="actions-column" scope="col"><span class="sr-only">Actions</span></th>
               </tr>
             </thead>
@@ -1045,22 +979,30 @@ export class TokenListElement extends LitElement {
                   tabindex="0"
                   @click=${() => this.openEdit(item)}
                   @keydown=${(event: KeyboardEvent) => this.onRowKeyDown(event, item)}>
-                  <td class="preview-cell">
-                    <div class="preview-wrap">${this.renderPreview(item)}</div>
-                  </td>
                   <td class="name-cell">
-                    <div class="token-name">
-                      <div class="token-name__path">${item.path}</div>
-                    </div>
+                    <div class="token-name__path ${item.kind === "semantic" ? "token-name--semantic" : ""}">${item.path}</div>
+                  </td>
+                  <td class="value-cell">
+                    ${item.kind === "semantic"
+        ? html`
+                        <div class="semantic-value-wrap">
+                          <span class="semantic-indicator" aria-hidden="true">→</span>
+                          <div class="preview-wrap">${this.renderPreview(item)}</div>
+                          <div class="value-copy">
+                            <span class="value-text">${renderValueText(item)}</span>
+                          </div>
+                        </div>
+                      `
+        : html`
+                        <div class="value-wrap">
+                          <div class="preview-wrap">${this.renderPreview(item)}</div>
+                          <div class="value-copy">
+                            <span class="value-text">${renderValueText(item)}</span>
+                          </div>
+                        </div>
+                      `}
                   </td>
                   <td class="type-cell">${this.renderType(item)}</td>
-                  <td class="value-cell">
-                    <div class="value-wrap">
-                      <div class="value-copy">
-                        <span class="value-text">${renderValueText(item)}</span>
-                      </div>
-                    </div>
-                  </td>
                   <td class="usage-cell">${this.renderStatus(item)}</td>
                   <td><div class="actions">${this.renderActions(item)}</div></td>
                 </tr>
@@ -1077,14 +1019,14 @@ export class TokenListElement extends LitElement {
       <div class="stack">
         ${this.renderToolbar()}
         ${this.isLoading
-          ? this.renderLoadingState()
-          : this.errorMessage
-            ? this.renderErrorState()
-            : this.items.length === 0
-              ? this.renderEmptyState()
-              : this.visibleItems.length === 0
-                ? this.renderNoResultsState()
-                : this.renderTable()}
+        ? this.renderLoadingState()
+        : this.errorMessage
+          ? this.renderErrorState()
+          : this.items.length === 0
+            ? this.renderEmptyState()
+            : this.visibleItems.length === 0
+              ? this.renderNoResultsState()
+              : this.renderTable()}
       </div>
     `;
   }
@@ -1179,7 +1121,7 @@ customElements.define("theme-token-list", TokenListElement);
 
 function renderValueText(item: UnifiedTokenListItem) {
   if (item.kind === "semantic") {
-    return html`<span class="reference">&#8594;</span> ${formatReferenceValue(item.value)}`;
+    return html`${formatReferenceValue(item.value)}`;
   }
 
   return getDisplayValue(item);
@@ -1215,6 +1157,20 @@ function getDisplayValue(item: UnifiedTokenListItem): string {
   return (primitive.type === "duration" || primitive.type === "dimension") && primitive.unit
     ? `${primitive.value}${primitive.unit}`
     : primitive.value;
+}
+
+function splitMeasuredValue(rawValue: string, fallbackUnit: string): { value: string; unit: string } {
+  const trimmedValue = rawValue.trim();
+  const match = trimmedValue.match(/^(-?\d*\.?\d+)\s*([a-z%]+)$/i);
+
+  if (!match) {
+    return { value: trimmedValue || "0", unit: fallbackUnit };
+  }
+
+  return {
+    value: match[1],
+    unit: match[2]
+  };
 }
 
 function compareText(left: string, right: string, leftTieBreaker: string, rightTieBreaker: string): number {
@@ -1260,8 +1216,4 @@ function renderSortArrow(direction: TokenListSortDirection | null) {
       <path d="M4.5 8 6 9.5 7.5 8"></path>
     </svg>
   `;
-}
-
-function isHexColor(value: string): boolean {
-  return /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(value.trim());
 }

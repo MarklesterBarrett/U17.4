@@ -1,11 +1,8 @@
 import { html, type TemplateResult } from "@umbraco-cms/backoffice/external/lit";
+import { renderPrimitivePreview } from "./primitive-preview.shared";
 
 export function renderNumberPreview(value: string): TemplateResult {
-  return html`
-    <span class="primitive-preview primitive-preview--stack" aria-hidden="true">
-      <span class="primitive-preview__sample primitive-preview__sample--number">_</span>
-    </span>
-  `;
+  return renderPrimitivePreview(
+    html`<span class="primitive-preview__sample">𝑥</span>`,
+  );
 }
-
-

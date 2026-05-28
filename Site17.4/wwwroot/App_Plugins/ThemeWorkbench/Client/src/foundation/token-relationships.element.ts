@@ -42,22 +42,6 @@ export class TokenRelationshipsElement extends LitElement {
       line-height: 1.5;
     }
 
-    .group-stack {
-      display: grid;
-      gap: 0.65rem;
-    }
-
-    .group {
-      display: grid;
-      gap: 0.35rem;
-    }
-
-    .group-title {
-      color: #435066;
-      font-size: 0.84rem;
-      font-weight: 700;
-    }
-
     .relationship-list {
       list-style: none;
       margin: 0;
@@ -67,7 +51,9 @@ export class TokenRelationshipsElement extends LitElement {
     }
 
     .relationship-item {
-      display: block;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .relationship-label,
@@ -79,9 +65,7 @@ export class TokenRelationshipsElement extends LitElement {
     }
 
     .relationship-button {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 0.35rem;
+      display: inline;
       padding: 0;
       border: 0;
       background: transparent;
@@ -116,7 +100,7 @@ export class TokenRelationshipsElement extends LitElement {
     super();
     this.heading = "Relationships";
     this.model = undefined;
-    this.emptyMessage = "No references found.";
+    this.emptyMessage = "No other tokens";
     this.autofocusSection = false;
     this.interactive = false;
   }
@@ -132,39 +116,32 @@ export class TokenRelationshipsElement extends LitElement {
   }
 
   render() {
+    const totalCount = this.model?.totalCount ?? 0;
+
     return html`
       <section class="section" aria-label=${this.heading} tabindex="-1">
         <div class="section-header">
-          <h4 class="section-title">${this.heading}</h4>
-          <p class="section-copy">
-            ${this.model?.totalCount
-              ? `This token is still used by ${this.model.totalCount} semantic token${this.model.totalCount === 1 ? "" : "s"}.`
-              : this.emptyMessage}
-          </p>
+          <h4 class="section-title">
+            ${totalCount === 0
+              ? this.heading
+              : totalCount === 1
+                ? `${this.heading} another token:`
+                : `${this.heading} ${totalCount} tokens:`}
+          </h4>
+          ${totalCount === 0
+            ? html`<p class="section-copy">${this.emptyMessage}</p>`
+            : nothing}
         </div>
-        ${this.model?.totalCount ? this.renderSections(this.model) : nothing}
+        ${totalCount > 0 ? this.renderSections(this.model!) : nothing}
       </section>
     `;
   }
 
   private renderSections(model: TokenRelationshipModel) {
-    return html`${this.renderGroupStack(model.directGroups)}`;
-  }
-
-  private renderGroupStack(groups: TokenRelationshipGroup[]) {
-    const showGroupTitle = groups.length > 1;
-
     return html`
-      <div class="group-stack">
-        ${groups.map((group) => html`
-          <div class="group">
-            ${showGroupTitle ? html`<div class="group-title">${group.label}</div>` : nothing}
-            <ul class="relationship-list">
-              ${group.nodes.map((node) => this.renderRelationshipItem(node))}
-            </ul>
-          </div>
-        `)}
-      </div>
+      <ul class="relationship-list">
+        ${this.getRelationshipNodes(model.directGroups).map((node) => this.renderRelationshipItem(node))}
+      </ul>
     `;
   }
 
@@ -172,36 +149,22 @@ export class TokenRelationshipsElement extends LitElement {
     if (this.interactive) {
       return html`
         <li class="relationship-item">
+          <span class="relationship-arrow" aria-hidden="true">&#8594;</span>
           <button
             class="relationship-button"
             type="button"
             aria-label=${`Open ${node.path}`}
-            @click=${() => this.openRelationship(node.path)}
-            @keydown=${(event: KeyboardEvent) => this.onRelationshipKeyDown(event, node.path)}>
-            <span class="relationship-arrow" aria-hidden="true">&#8594;</span>
-            <span>${node.path}</span>
-          </button>
+            @click=${() => this.openRelationship(node.path)}>${node.path}</button>
         </li>
       `;
     }
 
     return html`
       <li class="relationship-item">
-        <div class="relationship-label">
-          <span class="relationship-arrow" aria-hidden="true">&#8594;</span>
-          <span> ${node.path}</span>
-        </div>
+        <span class="relationship-arrow" aria-hidden="true">&#8594;</span>
+        <div class="relationship-label">${node.path}</div>
       </li>
     `;
-  }
-
-  private onRelationshipKeyDown(event: KeyboardEvent, path: string) {
-    if (event.key !== " " && event.key !== "Spacebar") {
-      return;
-    }
-
-    event.preventDefault();
-    this.openRelationship(path);
   }
 
   private openRelationship(path: string) {
@@ -216,6 +179,10 @@ export class TokenRelationshipsElement extends LitElement {
     const section = this.renderRoot.querySelector<HTMLElement>(".section");
     section?.scrollIntoView({ block: "nearest" });
     section?.focus();
+  }
+
+  private getRelationshipNodes(groups: TokenRelationshipGroup[]): TokenRelationshipNode[] {
+    return groups.flatMap((group) => group.nodes);
   }
 }
 

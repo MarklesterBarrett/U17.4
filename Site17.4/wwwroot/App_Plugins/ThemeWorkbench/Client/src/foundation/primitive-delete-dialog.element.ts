@@ -69,26 +69,6 @@ export class PrimitiveDeleteDialogElement extends LitElement {
       color: #172033;
     }
 
-    .group-stack {
-      display: grid;
-      gap: 0.7rem;
-    }
-
-    .group {
-      display: grid;
-      gap: 0.35rem;
-    }
-
-    .group-title {
-      color: #435066;
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-
-    .group-title[hidden] {
-      display: none;
-    }
-
     .relationship-list {
       list-style: none;
       margin: 0;
@@ -209,8 +189,7 @@ export class PrimitiveDeleteDialogElement extends LitElement {
   }
 
   private renderBody() {
-    const itemLabel = "token";
-    const relationshipSummary = this.getRelationshipSummary();
+    const relationshipCount = this.getRelationshipCount();
 
     if (this.isChecking) {
       return html`
@@ -232,7 +211,7 @@ export class PrimitiveDeleteDialogElement extends LitElement {
     if (this.check.canDelete) {
       return html`
         <div class="body">
-          <p>This ${itemLabel} will be permanently removed from the theme.</p>
+          <p>This token will be permanently removed from the theme.</p>
         </div>
       `;
     }
@@ -240,11 +219,9 @@ export class PrimitiveDeleteDialogElement extends LitElement {
     if (this.hasRelationships) {
       return html`
         <div class="body body--blocked">
-          <p>
-            This ${itemLabel} is still used by ${relationshipSummary}.
-          </p>
+          <p>${this.getBlockedSummaryCopy(relationshipCount)}</p>
           ${this.renderUsedBy()}
-          <p>Update these tokens before you delete.</p>
+          <p>${this.getBlockedGuidanceCopy(relationshipCount)}</p>
         </div>
       `;
     }
@@ -290,25 +267,16 @@ export class PrimitiveDeleteDialogElement extends LitElement {
   }
 
   private renderUsedBy() {
-    const groups = this.getGroupedRelationships();
-    if (groups.length === 0) {
+    const nodes = this.getRelationshipNodes();
+    if (nodes.length === 0) {
       return nothing;
     }
 
-    const showGroupTitles = groups.length > 1;
-
     return html`
       <section class="used-by" aria-label="Used by">
-        <div class="group-stack">
-          ${groups.map((group) => html`
-            <div class="group">
-              <div class="group-title" ?hidden=${!showGroupTitles}>${group.label}</div>
-              <ul class="relationship-list">
-                ${group.nodes.map((node) => this.renderRelationshipItem(node))}
-              </ul>
-            </div>
-          `)}
-        </div>
+        <ul class="relationship-list">
+          ${nodes.map((node) => this.renderRelationshipItem(node))}
+        </ul>
       </section>
     `;
   }
@@ -321,22 +289,24 @@ export class PrimitiveDeleteDialogElement extends LitElement {
     `;
   }
 
-  private getRelationshipSummary(): string {
-    const groups = this.getGroupedRelationships();
-    const totalCount = groups.reduce((count, group) => count + group.nodes.length, 0);
-    if (totalCount === 0) {
-      return "other tokens";
+  private getRelationshipCount(): number {
+    return this.getRelationshipNodes().length;
+  }
+
+  private getBlockedSummaryCopy(count: number): string {
+    if (count === 1) {
+      return "This token is used by another token.";
     }
 
-    const firstGroup = groups[0];
-    if (groups.length === 1) {
-      const groupLabel = totalCount === 1
-        ? firstGroup.label.replace(/s$/u, "").toLowerCase()
-        : firstGroup.label.toLowerCase();
-      return `${totalCount} ${groupLabel}`;
+    return `This token is used by ${count} tokens:`;
+  }
+
+  private getBlockedGuidanceCopy(count: number): string {
+    if (count === 1) {
+      return "Remove or update the reference before deleting this token.";
     }
 
-    return `${totalCount} tokens`;
+    return "Remove or update these references before deleting this token.";
   }
 
   private getGroupedRelationships(): TokenRelationshipGroup[] {
@@ -381,6 +351,10 @@ export class PrimitiveDeleteDialogElement extends LitElement {
         left.path.localeCompare(right.path, undefined, { sensitivity: "base", numeric: true }),
       )
     }));
+  }
+
+  private getRelationshipNodes(): TokenRelationshipNode[] {
+    return this.getGroupedRelationships().flatMap((group) => group.nodes);
   }
 
   private focusCancelAction() {

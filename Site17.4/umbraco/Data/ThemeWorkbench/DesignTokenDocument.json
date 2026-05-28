@@ -110,6 +110,16 @@
                 "label": "surface default"
               }
             }
+          },
+          "warning": {
+            "$type": "color",
+            "$value": "{color.red}",
+            "$extensions": {
+              "themeWorkbench": {
+                "id": "semantic:semantic.warning",
+                "label": "warning"
+              }
+            }
           }
         }
       }
@@ -309,6 +319,6 @@
   },
   "status": "draft",
   "createdDateUtc": "2026-05-19T15:26:19.4424718Z",
-  "updatedDateUtc": "2026-05-27T16:07:31.586744Z",
+  "updatedDateUtc": "2026-05-28T14:01:14.2596759Z",
   "active": true
 }

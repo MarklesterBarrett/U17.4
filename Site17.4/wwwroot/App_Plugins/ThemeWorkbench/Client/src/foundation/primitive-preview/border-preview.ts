@@ -1,15 +1,15 @@
 import { html, type TemplateResult } from "@umbraco-cms/backoffice/external/lit";
 import type { BorderValueModel } from "../../shared/token-types";
 import { formatBorderDisplayValue } from "../primitive-types/border-primitive-editor";
+import { renderPrimitivePreview } from "./primitive-preview.shared";
 
 export function renderBorderPreview(value?: BorderValueModel, resolvedValue?: string): TemplateResult {
   const borderValue = resolvedValue?.trim() || buildBorderPreviewValue(value);
 
-  return html`
-    <span class="primitive-preview primitive-preview--border" aria-hidden="true">
-      <span class="primitive-preview__border-tile" style=${borderValue ? `border:${borderValue};` : ""}></span>
-    </span>
-  `;
+  return renderPrimitivePreview(
+    html`<span class="primitive-preview__border-tile" style=${borderValue ? `border:${borderValue};` : ""}></span>`,
+    "primitive-preview__inner primitive-preview__inner--expanded primitive-preview__inner--surface",
+  );
 }
 
 function buildBorderPreviewValue(value?: BorderValueModel): string {
