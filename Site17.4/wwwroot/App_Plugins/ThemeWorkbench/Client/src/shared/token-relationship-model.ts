@@ -9,13 +9,14 @@ import type {
 
 export function buildTokenRelationshipModel(
   tokenPath: string,
-  _items: TokenListItem[],
+  items: TokenListItem[],
   dependencyGraph: Record<string, string[]>,
   tokenJson?: string,
 ): TokenRelationshipModel {
   const labelMap = buildTokenLabelMap(tokenJson);
+  const primitivePaths = new Set(items.map((item) => item.path));
   const directPaths = getDirectDependants(tokenPath, dependencyGraph)
-    .filter((path) => path.startsWith("semantic."));
+    .filter((path) => !primitivePaths.has(path));
   const directGroups = groupPaths(directPaths, labelMap);
 
   return {

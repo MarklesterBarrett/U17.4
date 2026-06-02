@@ -6,44 +6,11 @@ const numberValuePattern = /^-?(?:\d+\.?\d*|\.\d+)$/;
 
 export const numberPrimitiveEditorStyles = css`
   .number-inputs {
-    display: flex;
-    gap: var(--uui-size-space-4);
-    align-items: center;
-  }
-
-  .number-preview {
-    width: 3rem;
-    height: 3rem;
-    flex: 0 0 auto;
-    display: grid;
-    align-content: center;
-    justify-items: center;
-    gap: 0.1rem;
-    color: #172033;
-    text-align: center;
-    line-height: 1.15;
-  }
-
-  .number-preview__value {
-    font-size: 1rem;
-    font-weight: 700;
-    line-height: 1.15;
-    max-width: 100%;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .number-preview__label {
-    color: #5f6876;
-    font-size: 10px;
-    line-height: 1.15;
-    white-space: nowrap;
+    display: block;
   }
 
   .number-value {
-    flex: 1;
-    min-width: 0;
+    width: 100%;
   }
 `;
 
@@ -66,15 +33,12 @@ export function renderNumberPrimitiveValueField(
     error: options.error,
     content: html`
       <div class="number-inputs">
-        <span class="number-preview" aria-hidden="true">
-          <span class="number-preview__value">${getNumberPreviewValue(options.value)}</span>
-          <span class="number-preview__label">Number</span>
-        </span>
         <uui-input
           id="primitive-value"
           class="number-value"
           type="number"
           step="any"
+          placeholder="Enter a number"
           .value=${options.value}
           aria-required="true"
           aria-invalid=${options.error ? "true" : "false"}

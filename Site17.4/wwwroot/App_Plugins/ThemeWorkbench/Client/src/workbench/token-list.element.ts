@@ -299,12 +299,24 @@ export class TokenListElement extends LitElement {
     }
 
     .preview-wrap {
+      --theme-workbench-preview-size: 36px;
+      --theme-workbench-preview-inner-size: 22px;
+      --theme-workbench-preview-expanded-size: 22px;
+      --theme-workbench-preview-sample-size: 1.3rem;
       flex: 0 0 auto;
       width: 42px;
       height: 42px;
       display: flex;
       align-items: center;
       justify-content: center;
+    }
+
+    .preview-wrap .primitive-preview--dimension {
+      width: 22px;
+      flex-basis: 22px;
+      --theme-workbench-preview-size: 22px;
+      --theme-workbench-preview-inner-size: 22px;
+      --theme-workbench-preview-expanded-size: 22px;
     }
 
     .semantic-value-wrap {
@@ -517,9 +529,7 @@ export class TokenListElement extends LitElement {
 
   private openDelete(event: Event, item: UnifiedTokenListItem) {
     event.stopPropagation();
-    if (item.kind === "primitive" && item.primitive) {
-      this.emit("delete-primitive", item.primitive);
-    }
+    this.emit("delete-token", item);
   }
 
   private openRelationships(event: Event, item: UnifiedTokenListItem) {
@@ -761,10 +771,6 @@ export class TokenListElement extends LitElement {
   }
 
   private renderActions(item: UnifiedTokenListItem) {
-    if (item.kind !== "primitive") {
-      return html`<div class="actions"></div>`;
-    }
-
     return html`
       <uui-action-bar class="action-bar">
         <uui-button
@@ -841,6 +847,7 @@ export class TokenListElement extends LitElement {
           <uui-button
             id="token-create-button"
             class="create-button"
+            label="Create token"
             look="outline"
             aria-haspopup="menu"
             aria-expanded=${this.createMenuOpen ? "true" : "false"}
@@ -928,7 +935,7 @@ export class TokenListElement extends LitElement {
       <uui-box class="collection-box">
         <div class="state">
           <p class="state-title">No tokens match your search.</p>
-          <uui-button look="secondary" @click=${() => this.clearSearch()}>
+          <uui-button label="Clear search" look="secondary" @click=${() => this.clearSearch()}>
             Clear search
           </uui-button>
         </div>
@@ -941,7 +948,7 @@ export class TokenListElement extends LitElement {
       <uui-box class="collection-box">
         <div class="state">
           <p class="state-title">Could not load tokens.</p>
-          <uui-button look="secondary" @click=${() => this.emit("retry-load")}>
+          <uui-button label="Retry load" look="secondary" @click=${() => this.emit("retry-load")}>
             Retry
           </uui-button>
         </div>

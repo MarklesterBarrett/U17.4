@@ -146,6 +146,45 @@ public sealed partial class DesignTokenBuildService
         };
     }
 
+    public DeleteTokenResult CanDeleteSemanticToken(DesignTokenDocument document, string tokenPath)
+    {
+        var token = FindToken(document.Json, tokenPath);
+        if (token is null)
+        {
+            return new DeleteTokenResult
+            {
+                CanDelete = false,
+                TokenPath = tokenPath,
+                Message = "Token not found."
+            };
+        }
+
+        var graph = BuildDependencyGraph(document.Json);
+        var reverseGraph = BuildReverseDependencyGraph(graph);
+        var dependents = reverseGraph.GetValueOrDefault(tokenPath, []);
+        var label = GetLabel(token, tokenPath);
+
+        if (dependents.Count > 0)
+        {
+            return new DeleteTokenResult
+            {
+                CanDelete = false,
+                TokenPath = tokenPath,
+                Label = label,
+                Dependents = dependents.Select(GetFriendlyLabelFromPath).ToList(),
+                Message = $"Cannot delete {label}."
+            };
+        }
+
+        return new DeleteTokenResult
+        {
+            CanDelete = true,
+            TokenPath = tokenPath,
+            Label = label,
+            Dependents = []
+        };
+    }
+
     public void UpsertFoundationPrimitive(DesignTokenDocument document, TokenEditorModel model)
     {
         ValidateFoundationPrimitiveEditor(model);
@@ -198,6 +237,17 @@ public sealed partial class DesignTokenBuildService
     public void DeleteFoundationPrimitive(DesignTokenDocument document, string tokenPath)
     {
         var deleteCheck = CanDeleteFoundationPrimitive(document, tokenPath);
+        if (!deleteCheck.CanDelete)
+        {
+            throw new InvalidOperationException(deleteCheck.Message);
+        }
+
+        RemoveToken(document.Json, tokenPath);
+    }
+
+    public void DeleteSemanticToken(DesignTokenDocument document, string tokenPath)
+    {
+        var deleteCheck = CanDeleteSemanticToken(document, tokenPath);
         if (!deleteCheck.CanDelete)
         {
             throw new InvalidOperationException(deleteCheck.Message);
@@ -769,13 +819,7 @@ public sealed partial class DesignTokenBuildService
         string tokenPath,
         string activeThemeKey)
     {
-        if (tokenPath.StartsWith("semantic.", StringComparison.Ordinal))
-        {
-            var relativePath = tokenPath["semantic.".Length..];
-            return (DesignTokenDocumentNormalizer.GetThemeSemanticRoot(root, activeThemeKey), relativePath);
-        }
-
-        return (root, tokenPath);
+        return (DesignTokenDocumentNormalizer.GetThemeSemanticRoot(root, activeThemeKey), tokenPath);
     }
 
     private static JsonObject EnsureTokenPath(JsonObject root, string tokenPath)
@@ -841,9 +885,9 @@ public sealed partial class DesignTokenBuildService
 
     private static void EnsureSemanticPath(string tokenPath)
     {
-        if (!tokenPath.StartsWith("semantic.", StringComparison.Ordinal))
+        if (string.IsNullOrWhiteSpace(tokenPath))
         {
-            throw new InvalidOperationException("Semantic tokens must live under the semantic namespace.");
+            throw new InvalidOperationException("Semantic token path is required.");
         }
     }
 
@@ -961,7 +1005,7 @@ public sealed partial class DesignTokenBuildService
     {
         var alias = BuildSemanticAlias(label);
         ValidateSemanticAlias(alias);
-        return $"semantic.{alias}";
+        return alias;
     }
 
     private static void ValidatePrimitiveAlias(string alias)
@@ -1007,7 +1051,25 @@ public sealed partial class DesignTokenBuildService
 
         foreach (var segment in segments)
         {
-            ValidatePrimitiveAlias(segment);
+            if (segment.Length < 2)
+            {
+                throw new InvalidOperationException("Each semantic segment must be at least 2 characters.");
+            }
+
+            if (!char.IsLetter(segment[0]))
+            {
+                throw new InvalidOperationException("Each semantic segment must start with a letter.");
+            }
+
+            if (!PathSegmentRegex().IsMatch(segment))
+            {
+                throw new InvalidOperationException("Semantic aliases can only use lowercase letters, numbers and dots.");
+            }
+
+            if (!char.IsLetterOrDigit(segment[^1]))
+            {
+                throw new InvalidOperationException("Each semantic segment must end with a letter or number.");
+            }
         }
     }
 
@@ -1018,13 +1080,10 @@ public sealed partial class DesignTokenBuildService
 
     private static string BuildSemanticAlias(string label)
     {
-        var segments = label
-            .Trim()
-            .ToLowerInvariant()
+        var segments = InvalidAliasCharactersRegex()
+            .Replace(label.Trim().ToLowerInvariant(), ".")
             .Split('.', StringSplitOptions.RemoveEmptyEntries)
-            .Select(segment => SeparatorRegex()
-                .Replace(InvalidAliasCharactersRegex().Replace(segment.Trim(), "-"), "-")
-                .Trim('-'))
+            .Select(segment => segment.Trim())
             .Where(segment => !string.IsNullOrWhiteSpace(segment))
             .ToList();
 

@@ -2,291 +2,117 @@
   "id": "2828172d-7f64-407b-bb76-623047936060",
   "name": "Default Theme",
   "json": {
-    "color": {
-      "brand": {
-        "primary": {
-          "$type": "color",
-          "$value": "#0055ff",
-          "$description": "Primary brand colour",
-          "$extensions": {
-            "themeWorkbench": {
-              "label": "Brand Primary"
-            }
-          }
-        },
-        "neutral": {
-          "white": {
-            "$type": "color",
-            "$value": "#ffffff",
-            "$description": "Neutral white",
-            "$extensions": {
-              "themeWorkbench": {
-                "label": "Neutral White"
-              }
-            }
-          },
-          "ink": {
-            "$type": "color",
-            "$value": "#172033",
-            "$description": "Dark neutral colour",
-            "$extensions": {
-              "themeWorkbench": {
-                "label": "Neutral Ink"
-              }
-            }
-          }
-        }
-      },
-      "blue": {},
-      "my": {},
-      "base": {},
-      "red": {
-        "$type": "color",
-        "$value": "#e16b6b",
-        "$description": "",
-        "$extensions": {
-          "themeWorkbench": {
-            "id": "primitive:color.red",
-            "label": "red"
-          }
-        }
-      }
-    },
     "themes": {
       "default": {
         "semantic": {
-          "action": {
-            "primary": {
-              "background": {
-                "$type": "color",
-                "$value": "{color.brand.primary}",
-                "$extensions": {
-                  "themeWorkbench": {
-                    "label": "Primary Button Background"
-                  }
-                }
-              },
-              "foreground": {
-                "$type": "color",
-                "$value": "{color.brand.neutral.white}",
-                "$extensions": {
-                  "themeWorkbench": {
-                    "label": "Primary Button Foreground"
-                  }
-                }
-              }
-            }
-          },
-          "surface": {
-            "card": {
-              "background": {
-                "$type": "color",
-                "$value": "{color.brand.neutral.white}",
-                "$extensions": {
-                  "themeWorkbench": {
-                    "label": "Card Background"
-                  }
-                }
-              }
-            }
-          },
-          "text": {
-            "default": {
-              "$type": "color",
-              "$value": "{color.brand.neutral.ink}",
-              "$extensions": {
-                "themeWorkbench": {
-                  "label": "Default Text"
-                }
-              }
-            }
-          },
-          "surface-default": {
+          "link-color": {
             "$type": "color",
-            "$value": "{color.brand.neutral.ink}",
+            "$value": "{color.blue-1001}",
             "$extensions": {
               "themeWorkbench": {
-                "id": "semantic:semantic.surface-default",
-                "label": "surface default"
+                "id": "semantic:semantic.link-color",
+                "label": "Link Color"
               }
             }
           },
-          "warning": {
-            "$type": "color",
-            "$value": "{color.red}",
+          "space": {
+            "$type": "dimension",
+            "$value": "{dimension.my-site}",
             "$extensions": {
               "themeWorkbench": {
-                "id": "semantic:semantic.warning",
-                "label": "warning"
+                "id": "semantic:space",
+                "label": "Space"
               }
             }
           }
         }
       }
     },
-    "componentTokens": {
-      "button": {
-        "primary": {
-          "background": {
-            "$type": "color",
-            "$value": "{semantic.action.primary.background}",
-            "$extensions": {
-              "themeWorkbench": {
-                "label": "Button Primary Background"
-              }
-            }
-          },
-          "text": {
-            "$type": "color",
-            "$value": "{semantic.action.primary.foreground}",
-            "$extensions": {
-              "themeWorkbench": {
-                "label": "Button Primary Text"
-              }
-            }
-          }
-        },
-        "secondary": {
-          "border": {
-            "$type": "color",
-            "$value": "{semantic.action.primary.background}",
-            "$extensions": {
-              "themeWorkbench": {
-                "label": "Button Secondary Border"
-              }
-            }
-          },
-          "text": {
-            "$type": "color",
-            "$value": "{semantic.action.primary.background}",
-            "$extensions": {
-              "themeWorkbench": {
-                "label": "Button Secondary Text"
-              }
-            }
-          }
-        }
+    "componentTokens": {},
+    "color": {
+      "brand": {
+        "neutral": {}
       },
-      "surface": {
-        "card": {
-          "background": {
-            "$type": "color",
-            "$value": "{semantic.surface.card.background}",
-            "$extensions": {
-              "themeWorkbench": {
-                "label": "Surface Card Background"
-              }
-            }
-          }
-        }
-      },
-      "alert": {
-        "border": {
-          "$type": "color",
-          "$value": "{semantic.action.primary.background}",
-          "$extensions": {
-            "themeWorkbench": {
-              "label": "Alert Border"
-            }
+      "blue-1001": {
+        "$type": "color",
+        "$value": "#95323c",
+        "$description": "",
+        "$extensions": {
+          "themeWorkbench": {
+            "id": "primitive:color.blue-100",
+            "label": "blue 1001"
           }
         }
       }
     },
     "font-weight": {
-      "components": {
+      "regular": {
         "$type": "fontWeight",
-        "$value": 400,
+        "$value": 800,
         "$description": "",
         "$extensions": {
           "themeWorkbench": {
-            "id": "primitive:font-weight.components",
-            "label": "Components"
-          }
-        }
-      },
-      "components1": {
-        "$type": "fontWeight",
-        "$value": 1,
-        "$description": "",
-        "$extensions": {
-          "themeWorkbench": {
-            "id": "primitive:font-weight.components1",
-            "label": "Components1"
+            "id": "primitive:font-weight.regular",
+            "label": "Regular"
           }
         }
       }
     },
     "font-family": {
-      "components": {
+      "body": {
         "$type": "fontFamily",
-        "$value": "arial",
+        "$value": "\u0022Times new Roman\u0022",
         "$description": "",
         "$extensions": {
           "themeWorkbench": {
-            "id": "primitive:font-family.components",
-            "label": "Components"
-          }
-        }
-      },
-      "my-site": {
-        "$type": "fontFamily",
-        "$value": "Settings",
-        "$description": "",
-        "$extensions": {
-          "themeWorkbench": {
-            "id": "primitive:font-family.my-site",
-            "label": "My Site"
+            "id": "primitive:font-family.body",
+            "label": "Body"
           }
         }
       }
     },
     "number": {
-      "disabled-opracity": {
+      "line-height": {
+        "$type": "number",
+        "$value": 1.2,
+        "$description": "",
+        "$extensions": {
+          "themeWorkbench": {
+            "id": "primitive:number.line-height",
+            "label": "line height"
+          }
+        }
+      },
+      "opacity": {
         "$type": "number",
         "$value": 1,
         "$description": "",
         "$extensions": {
           "themeWorkbench": {
-            "id": "primitive:number.disabled-opracity",
-            "label": "disabled opracity"
+            "id": "primitive:number.opacity",
+            "label": "opacity"
           }
         }
       }
     },
     "duration": {
-      "transistion": {
+      "components": {
         "$type": "duration",
         "$value": {
-          "value": 1,
+          "value": 11,
           "unit": "s"
         },
         "$description": "",
         "$extensions": {
           "themeWorkbench": {
-            "id": "primitive:duration.transistion",
-            "label": "transistion"
-          }
-        }
-      }
-    },
-    "dimension": {
-      "length": {
-        "$type": "dimension",
-        "$value": {
-          "value": 720,
-          "unit": "px"
-        },
-        "$description": "",
-        "$extensions": {
-          "themeWorkbench": {
-            "id": "primitive:dimension.length",
-            "label": "length"
+            "id": "primitive:duration.components",
+            "label": "Components"
           }
         }
       }
     },
     "shadow": {
-      "raised": {
+      "card-raised": {
         "$type": "shadow",
         "$value": {
           "offsetX": {
@@ -305,13 +131,49 @@
             "value": 0,
             "unit": "px"
           },
-          "color": "#525151"
+          "color": "#00000033"
         },
         "$description": "",
         "$extensions": {
           "themeWorkbench": {
-            "id": "primitive:shadow.raised",
-            "label": "raised"
+            "id": "primitive:shadow.card-raised",
+            "label": "card raised"
+          }
+        }
+      }
+    },
+    "dimension": {
+      "my-site": {
+        "$type": "dimension",
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        },
+        "$description": "",
+        "$extensions": {
+          "themeWorkbench": {
+            "id": "primitive:dimension.my-site",
+            "label": "My Site"
+          }
+        }
+      }
+    },
+    "border": {
+      "warning": {
+        "$type": "border",
+        "$value": {
+          "width": {
+            "value": 2,
+            "unit": "px"
+          },
+          "style": "solid",
+          "color": "#af0d15"
+        },
+        "$description": "",
+        "$extensions": {
+          "themeWorkbench": {
+            "id": "primitive:border.warning",
+            "label": "warning"
           }
         }
       }
@@ -319,6 +181,6 @@
   },
   "status": "draft",
   "createdDateUtc": "2026-05-19T15:26:19.4424718Z",
-  "updatedDateUtc": "2026-05-28T14:01:14.2596759Z",
+  "updatedDateUtc": "2026-06-02T07:58:16.7782412Z",
   "active": true
 }

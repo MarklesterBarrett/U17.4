@@ -11,10 +11,10 @@ export const dimensionPrimitiveEditorStyles = css`
     gap: var(--uui-size-space-4);
   }
 
-
   .dimension-value {
     flex: 1 1 auto;
     min-width: 0;
+    max-width: 160px;
   }
 
   .dimension-unit {

@@ -50,10 +50,10 @@ export class TokenJsonImportExportElement extends LitElement {
   render() {
     return html`
       <div class="actions">
-        <uui-button look="secondary" @click=${() => this.dispatchEvent(new CustomEvent("import-json"))}>
+        <uui-button label="Import JSON" look="secondary" @click=${() => this.dispatchEvent(new CustomEvent("import-json"))}>
           Import JSON
         </uui-button>
-        <uui-button look="secondary" @click=${() => this.dispatchEvent(new CustomEvent("export-json"))}>
+        <uui-button label="Export JSON" look="secondary" @click=${() => this.dispatchEvent(new CustomEvent("export-json"))}>
           Export JSON
         </uui-button>
       </div>

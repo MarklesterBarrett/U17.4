@@ -23,7 +23,7 @@ When rules conflict, prioritise:
 
 - Prefer simple, readable, deterministic solutions over abstraction
 - Default to server-rendered HTML with minimal JavaScript
-- Do not introduce React, Vue, Alpine, or other client-side frameworks unless explicitly requested sush as for extensions.
+- Do not introduce React, Vue, Alpine, or other client-side frameworks unless explicitly requested such as for extensions.
 - Do not add dependencies unless clearly justified
 - Preserve semantic, accessible HTML
 - Mobile-first always
@@ -56,7 +56,7 @@ When rules conflict, prioritise:
 - Avoid near-duplicate utility patterns across templates
 - Avoid custom CSS unless Tailwind or tokens cannot express the requirement clearly
 - All custom CSS must consume existing tokens
-- We will have an extension styles workbanch theta will create this tailwind
+- We will have an extension styles workbench that will create this Tailwind
 
 ## Reusable classes
 
@@ -146,7 +146,7 @@ For non-trivial work:
 
 ---
 
-# Theme Workbench — Project State
+# Theme Workbench - Project State
 
 See the concise project state summary: [THEME_WORKBENCH.md](THEME_WORKBENCH.md)
 
@@ -154,3 +154,108 @@ Quick notes:
 - Purpose: centralised design token management and build-time CSS generation for Site17.4.
 - Architecture: server-rendered Umbraco + Tailwind, minimal client JS, token document store, CSS generator.
 - Follow the repository guidelines when making changes to the workbench (accessibility, simplicity, deterministic rendering).
+
+## Theme Workbench - Current Product Decisions
+
+- Theme Workbench is an Umbraco backoffice extension for managing design tokens.
+- Current scope is token authoring, relationships, live previews, import/export, and generated CSS publishing.
+- It is not a Figma replacement.
+
+### Token model
+
+- Use a two-layer token architecture only:
+  - Primitive tokens store raw values
+  - Semantic tokens reference primitives
+- Do not introduce component tokens into the Theme Workbench UX unless explicitly requested.
+- Keep the token model DTCG-aligned where practical, but prefer editor clarity and deterministic implementation over abstract purity.
+
+### List view
+
+- Use a single unified token list for primitive and semantic tokens.
+- Keep columns focused on:
+  - Name
+  - Value
+  - Type
+  - Used by
+- Semantic tokens may be slightly indented in the Name column.
+- Do not add primitive/semantic badges unless explicitly required.
+- The Value column should contain preview plus value text.
+- The Used by column should stay compact:
+  - roundel only when used
+  - empty when unused
+  - no "Unused" label
+- Row actions should stay hidden until hover/focus interaction.
+
+### Relationships
+
+- Use the term `Used by`.
+- Relationships should be clickable and open related editing flows using Umbraco Infinite Editing patterns where possible.
+- Child dialog saves should update parent dialog state predictably.
+
+### Dialog structure
+
+- Keep dialog structure shallow and consistent:
+  - Header
+  - Editable fields
+  - Preview
+  - Relationships
+  - Actions
+- Prefer predictable save/cancel flows.
+- Footer actions should remain visible.
+- Avoid adding diagnostic or implementation detail into the primary editing flow.
+
+### Preview architecture
+
+- Use one shared outer preview wrapper: `primitive-preview`.
+- This shared wrapper owns:
+  - sizing
+  - alignment
+  - compact/list vs dialog variants
+  - shared preview behaviour
+- Add inner elements only when the preview type actually needs them.
+- Avoid wrapper elements used only for alignment or spacing.
+- Preview CSS should be split by responsibility:
+  - `primitive-preview`: shared sizing and alignment
+  - `primitive-preview--*`: token-type-specific layout
+  - `primitive-preview__*`: rendered visual elements
+- Dimension previews should stay CSS-driven:
+  - one wrapper plus one line element where possible
+  - arrow heads via pseudo-elements
+  - line width reflects value
+- Keep preview markup minimal and reusable across:
+  - list views
+  - edit dialogs
+  - create dialogs
+
+### Primitive editor decisions
+
+- Color:
+  - no Type field during edit when not needed
+  - palette affordance in the value field
+  - large live swatch preview
+- Font Weight:
+  - preview uses `Aa`
+  - dropdown first, custom numeric input only when needed
+- Font Family:
+  - preview uses readable sample text
+- Number:
+  - preview stays simple and typographic
+- Duration:
+  - compact number + unit input pattern
+- Dimension:
+  - use Duration-style input structure
+  - preview is a CSS-only double-headed arrow
+- Shadow:
+  - compact structured controls
+  - no raw CSS string in the main workflow
+- Border:
+  - width/style/color remain structured fields
+  - no raw CSS string in the main workflow
+
+### UX principles specific to Theme Workbench
+
+- Prefer preview-driven editing.
+- Keep visual noise low.
+- Reuse shared preview and field patterns instead of creating per-type bespoke layouts.
+- Prefer shallow workflows over feature-heavy screens.
+- Keep implementation maintainable for both backoffice developers and content editors.

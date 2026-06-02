@@ -14,6 +14,7 @@ export const durationPrimitiveEditorStyles = css`
   .duration-value {
     flex: 1 1 auto;
     min-width: 0;
+    max-width: 160px;
   }
 
   .duration-unit {
@@ -48,6 +49,7 @@ export function renderDurationPrimitiveValueField(
           type="number"
           step="any"
           min="0"
+          placeholder="Enter number"
           .value=${options.value}
           aria-required="true"
           aria-invalid=${options.error ? "true" : "false"}

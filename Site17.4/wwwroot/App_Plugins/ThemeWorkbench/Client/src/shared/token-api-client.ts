@@ -83,7 +83,10 @@ async function readJson<T>(
 }
 
 function getRequestKind(requestDetails: { url: string; method: string }): "save" | "delete" | "import" | "publish" | "load" {
-  if (requestDetails.method === "DELETE" && requestDetails.url.includes("/foundation-primitives")) {
+  if (
+    requestDetails.method === "DELETE" &&
+    (requestDetails.url.includes("/foundation-primitives") || requestDetails.url.includes("/semantic-tokens"))
+  ) {
     return "delete";
   }
 
@@ -240,10 +243,28 @@ export const tokenApiClient = {
     );
   },
 
+  async deleteSemantic(host: UmbLitElement, path: string): Promise<ThemeWorkbenchState> {
+    return requestJson<ThemeWorkbenchState>(
+      host,
+      `${baseUrl}/semantic-tokens?path=${encodeURIComponent(path)}`,
+      {
+        method: "DELETE",
+      },
+    );
+  },
+
   async getDeleteCheck(host: UmbLitElement, path: string): Promise<DeleteCheck> {
     return requestJson<DeleteCheck>(
       host,
       `${baseUrl}/foundation-primitives/delete-check?path=${encodeURIComponent(path)}`,
+      {},
+    );
+  },
+
+  async getSemanticDeleteCheck(host: UmbLitElement, path: string): Promise<DeleteCheck> {
+    return requestJson<DeleteCheck>(
+      host,
+      `${baseUrl}/semantic-tokens/delete-check?path=${encodeURIComponent(path)}`,
       {},
     );
   },

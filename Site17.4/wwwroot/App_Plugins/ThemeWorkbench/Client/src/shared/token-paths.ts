@@ -1,4 +1,4 @@
-const semanticThemePathPattern = /^themes\.[^.]+\.(semantic\..+)$/;
+const semanticThemePathPattern = /^themes\.[^.]+\.semantic\.(.+)$/;
 const componentTokenPathPattern = /^componentTokens\.(.+)$/;
 
 export function normalizeLogicalTokenPath(path: string): string {

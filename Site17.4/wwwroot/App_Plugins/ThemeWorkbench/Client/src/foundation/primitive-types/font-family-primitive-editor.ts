@@ -27,6 +27,7 @@ export function renderFontFamilyPrimitiveValueField(
       <div class="font-family-stack">
         <uui-input
           id="primitive-value"
+          placeholder="Inter, Arial, sans-serif"
           .value=${options.value}
           aria-required="true"
           aria-invalid=${options.error ? "true" : "false"}

@@ -89,6 +89,24 @@ public sealed class ThemeWorkbenchController : ManagementApiControllerBase
         }
     }
 
+    [HttpDelete("semantic-tokens")]
+    public async Task<ActionResult<ThemeWorkbenchState>> DeleteSemanticToken(
+        [FromQuery] string path,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var document = await _documentStore.GetAsync(cancellationToken);
+            _buildService.DeleteSemanticToken(document, path);
+            await _documentStore.SaveAsync(document, cancellationToken);
+            return Ok(_buildService.BuildState(document));
+        }
+        catch (InvalidOperationException exception)
+        {
+            return BadRequest(new { message = exception.Message });
+        }
+    }
+
     [HttpGet("foundation-primitives/delete-check")]
     public async Task<ActionResult<DeleteTokenResult>> GetDeleteCheck(
         [FromQuery] string path,
@@ -96,6 +114,15 @@ public sealed class ThemeWorkbenchController : ManagementApiControllerBase
     {
         var document = await _documentStore.GetAsync(cancellationToken);
         return Ok(_buildService.CanDeleteFoundationPrimitive(document, path));
+    }
+
+    [HttpGet("semantic-tokens/delete-check")]
+    public async Task<ActionResult<DeleteTokenResult>> GetSemanticDeleteCheck(
+        [FromQuery] string path,
+        CancellationToken cancellationToken)
+    {
+        var document = await _documentStore.GetAsync(cancellationToken);
+        return Ok(_buildService.CanDeleteSemanticToken(document, path));
     }
 
     [HttpPost("import")]

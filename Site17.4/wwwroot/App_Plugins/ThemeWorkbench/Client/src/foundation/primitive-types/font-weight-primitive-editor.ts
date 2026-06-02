@@ -3,15 +3,15 @@ import type { UUISelectEvent } from "@umbraco-cms/backoffice/external/uui";
 import { renderField } from "../primitive-field";
 
 const fontWeightOptions = [
-  { name: "100 Thin", value: "100" },
-  { name: "200 Extra Light", value: "200" },
-  { name: "300 Light", value: "300" },
-  { name: "400 Regular", value: "400" },
-  { name: "500 Medium", value: "500" },
-  { name: "600 Semi Bold", value: "600" },
-  { name: "700 Bold", value: "700" },
-  { name: "800 Extra Bold", value: "800" },
-  { name: "900 Black", value: "900" }
+  { name: "100 Thin", value: "100", label: "Thin" },
+  { name: "200 Extra Light", value: "200", label: "Extra Light" },
+  { name: "300 Light", value: "300", label: "Light" },
+  { name: "400 Regular", value: "400", label: "Regular" },
+  { name: "500 Medium", value: "500", label: "Medium" },
+  { name: "600 Semi Bold", value: "600", label: "Semi Bold" },
+  { name: "700 Bold", value: "700", label: "Bold" },
+  { name: "800 Extra Bold", value: "800", label: "Extra Bold" },
+  { name: "900 Black", value: "900", label: "Black" }
 ] as const;
 
 export const fontWeightPrimitiveEditorStyles = css`
@@ -19,6 +19,10 @@ export const fontWeightPrimitiveEditorStyles = css`
     display: flex;
     gap: var(--uui-size-space-4);
     align-items: center;
+  }
+
+  .value-inputs--single {
+    display: block;
   }
 
   .value-text {
@@ -30,6 +34,7 @@ export const fontWeightPrimitiveEditorStyles = css`
 interface RenderFontWeightPrimitiveValueFieldOptions {
   value: string;
   error: string;
+  selectedPreset: string;
   onInput: (event: Event) => void;
   onPresetChange: (event: UUISelectEvent) => void;
   onBlur: () => void;
@@ -43,12 +48,12 @@ export function renderFontWeightPrimitiveValueField(
   const weightOptions = [
     ...fontWeightOptions.map((option) => ({
       ...option,
-      selected: option.value === getFontWeightPresetValue(options.value)
+      selected: option.value === options.selectedPreset
     })),
     {
       name: "Custom",
       value: "__custom__",
-      selected: getFontWeightPresetValue(options.value) === "__custom__"
+      selected: options.selectedPreset === "__custom__"
     }
   ];
 
@@ -57,33 +62,37 @@ export function renderFontWeightPrimitiveValueField(
     forId: "primitive-value",
     required: true,
     error: options.error,
-    helpText: "Use a preset weight or enter a custom value between 1 and 1000.",
     content: html`
-      <div class="value-inputs">
+      <div class=${options.selectedPreset === "__custom__" ? "value-inputs" : "value-inputs value-inputs--single"}>
         <uui-select
           id="primitive-font-weight-preset"
           label="Font weight preset"
           .options=${weightOptions}
           @change=${options.onPresetChange}>
         </uui-select>
-        <uui-input
-          id="primitive-value"
-          class="value-text"
-          type="number"
-          min="1"
-          max="1000"
-          step="1"
-          inputmode="numeric"
-          pattern="[0-9]*"
-          .value=${options.value}
-          aria-required="true"
-          aria-invalid=${options.error ? "true" : "false"}
-          aria-describedby="primitive-value-error"
-          @beforeinput=${options.onBeforeInput}
-          @paste=${options.onPaste}
-          @input=${options.onInput}
-          @focusout=${options.onBlur}>
-        </uui-input>
+        ${options.selectedPreset === "__custom__"
+          ? html`
+              <uui-input
+                id="primitive-value"
+                class="value-text"
+                type="number"
+                min="1"
+                max="1000"
+                step="1"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                placeholder="A number between 1 - 1000"
+                .value=${options.value}
+                aria-required="true"
+                aria-invalid=${options.error ? "true" : "false"}
+                aria-describedby="primitive-value-error"
+                @beforeinput=${options.onBeforeInput}
+                @paste=${options.onPaste}
+                @input=${options.onInput}
+                @focusout=${options.onBlur}>
+              </uui-input>
+            `
+          : html``}
       </div>
     `
   });
@@ -92,7 +101,7 @@ export function renderFontWeightPrimitiveValueField(
 export function getFontWeightValueError(value: string): string {
   const trimmedValue = value.trim();
   if (!trimmedValue) {
-    return "Please enter a font weight.";
+    return "Please enter a font weight by entering a number between 1 and 1000.";
   }
 
   if (!/^\d+$/.test(trimmedValue)) {

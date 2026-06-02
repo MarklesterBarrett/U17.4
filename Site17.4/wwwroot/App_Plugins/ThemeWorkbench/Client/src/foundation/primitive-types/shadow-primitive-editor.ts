@@ -1,7 +1,6 @@
 import { css, html, type TemplateResult } from "@umbraco-cms/backoffice/external/lit";
 import type { UUISelectEvent } from "@umbraco-cms/backoffice/external/uui";
 import { renderField } from "../primitive-field";
-import { renderShadowPreview } from "../primitive-preview/shadow-preview";
 import type { ShadowValueModel, StructuredValueWithUnit } from "../../shared/token-types";
 
 const shadowUnits = ["px", "rem"] as const;
@@ -12,11 +11,11 @@ export const shadowPrimitiveEditorStyles = css`
     gap: var(--uui-size-space-4);
   }
 
-  .shadow-row {
+  .shadow-split {
     display: grid;
-    grid-template-columns: minmax(4.5rem, auto) minmax(0, 1fr) 5rem;
+    grid-template-columns: repeat(2, max-content);
     gap: var(--uui-size-space-4);
-    align-items: center;
+    align-items: start;
   }
 
   .shadow-label {
@@ -25,20 +24,54 @@ export const shadowPrimitiveEditorStyles = css`
     font-weight: 600;
   }
 
-  .shadow-preview-row {
-    display: flex;
-    align-items: center;
+  .shadow-row {
+    display: inline-grid;
+    grid-template-columns: max-content max-content;
     gap: var(--uui-size-space-4);
-    min-width: 0;
+    align-items: center;
   }
 
-  .shadow-preview-copy {
-    min-width: 0;
-    color: #5f6876;
-    font-size: 0.85rem;
-    white-space: nowrap;
+  .shadow-field {
+    display: grid;
+    gap: var(--uui-size-space-2);
+  }
+
+  .shadow-input {
+    width: 100%;
+    max-width: 60px;
+  }
+
+  .shadow-color-row {
+    position: relative;
+  }
+
+  .shadow-color-input {
+    width: 100%;
+  }
+
+  @media (max-width: 767px) {
+    .shadow-split {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .sr-only {
+    position: absolute;
+    top: 32px;
+    left: 1px;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
     overflow: hidden;
-    text-overflow: ellipsis;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .shadow-picker-label {
+    min-width: 0;
+    display: inline-flex;
   }
 `;
 
@@ -57,13 +90,6 @@ type ShadowValueKey = "offsetX" | "offsetY" | "blur" | "spread";
 export function renderShadowPrimitiveValueField(
   options: RenderShadowPrimitiveValueFieldOptions,
 ): TemplateResult {
-  const rows: Array<{ key: ShadowValueKey; label: string; value: StructuredValueWithUnit }> = [
-    { key: "offsetX", label: "Offset X", value: options.value.offsetX },
-    { key: "offsetY", label: "Offset Y", value: options.value.offsetY },
-    { key: "blur", label: "Blur", value: options.value.blur },
-    { key: "spread", label: "Spread", value: options.value.spread }
-  ];
-
   return renderField({
     label: "Value",
     forId: "primitive-value",
@@ -71,52 +97,39 @@ export function renderShadowPrimitiveValueField(
     error: options.error,
     content: html`
       <div class="shadow-stack">
-        ${rows.map((row) => html`
-          <div class="shadow-row">
-            <span class="shadow-label">${row.label}</span>
-            <uui-input
-              id=${row.key === "offsetX" ? "primitive-value" : `primitive-shadow-${row.key}`}
-              type="number"
-              step="any"
-              .value=${row.value.value}
-              aria-invalid=${options.error ? "true" : "false"}
-              aria-describedby="primitive-value-error"
-              @input=${(event: Event) => options.onNumberInput(row.key, event)}
-              @focusout=${options.onBlur}>
-            </uui-input>
-            <uui-select
-              label=${`${row.label} unit`}
-              .options=${shadowUnits.map((unit) => ({
-                name: unit,
-                value: unit,
-                selected: unit === row.value.unit
-              }))}
-              @change=${(event: UUISelectEvent) => options.onUnitChange(row.key, event)}>
-            </uui-select>
-          </div>
-        `)}
-
-        <div class="shadow-row">
-          <span class="shadow-label">Color</span>
-          <uui-input
-            id="primitive-shadow-color"
-            .value=${options.value.color}
-            aria-invalid=${options.error ? "true" : "false"}
-            aria-describedby="primitive-value-error"
-            @input=${options.onColorInput}
-            @focusout=${options.onBlur}>
-          </uui-input>
-          <input
-            type="color"
-            .value=${normaliseShadowColor(options.value.color)}
-            aria-label="Shadow colour picker"
-            @input=${options.onColorPickerInput}
-            @focusout=${options.onBlur} />
+        <div class="shadow-split">
+          ${renderShadowNumberField("offsetX", "Offset X", options.value.offsetX, options)}
+          ${renderShadowNumberField("offsetY", "Offset Y", options.value.offsetY, options)}
         </div>
 
-        <div class="shadow-preview-row">
-          ${renderShadowPreview(options.value)}
-          <span class="shadow-preview-copy">${formatShadowDisplayValue(options.value)}</span>
+        <div class="shadow-split">
+          ${renderShadowNumberField("blur", "Blur", options.value.blur, options)}
+          ${renderShadowNumberField("spread", "Spread", options.value.spread, options)}
+        </div>
+
+        <div class="shadow-field">
+            <span class="shadow-label">Color</span>
+          <div class="shadow-color-row">
+            <input
+              id="primitive-shadow-picker"
+              class="sr-only"
+              type="color"
+              .value=${normaliseShadowColor(options.value.color)}
+              aria-label="Shadow colour picker"
+              @input=${options.onColorPickerInput}
+              @focusout=${options.onBlur} />
+            <uui-input
+              id="primitive-shadow-color"
+              class="shadow-color-input"
+              .value=${options.value.color}
+              aria-invalid=${options.error ? "true" : "false"}
+              aria-describedby="primitive-value-error"
+              @click=${(event: Event) => openShadowColorPicker(event)}
+              @focus=${(event: Event) => openShadowColorPicker(event)}
+              @input=${options.onColorInput}
+              @focusout=${options.onBlur}>
+            </uui-input>
+          </div>
         </div>
       </div>
     `
@@ -218,4 +231,47 @@ function normaliseShadowColor(value: string): string {
   return /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(value.trim())
     ? value.trim()
     : "#000000";
+}
+
+function renderShadowNumberField(
+  key: ShadowValueKey,
+  label: string,
+  value: StructuredValueWithUnit,
+  options: RenderShadowPrimitiveValueFieldOptions,
+): TemplateResult {
+  return html`
+    <div class="shadow-field">
+      <span class="shadow-label">${label}</span>
+      <div class="shadow-row">
+        <uui-input
+          id=${key === "offsetX" ? "primitive-value" : `primitive-shadow-${key}`}
+          class="shadow-input"
+          type="number"
+          step="any"
+          .value=${value.value}
+          aria-invalid=${options.error ? "true" : "false"}
+          aria-describedby="primitive-value-error"
+          @input=${(event: Event) => options.onNumberInput(key, event)}
+          @focusout=${options.onBlur}>
+        </uui-input>
+        <uui-select
+          label=${`${label} unit`}
+          .options=${shadowUnits.map((unit) => ({
+            name: unit,
+            value: unit,
+            selected: unit === value.unit
+          }))}
+          @change=${(event: UUISelectEvent) => options.onUnitChange(key, event)}>
+        </uui-select>
+      </div>
+    </div>
+  `;
+}
+
+function openShadowColorPicker(event: Event) {
+  const root = (event.currentTarget as HTMLElement | null)?.getRootNode();
+  const picker = root instanceof ShadowRoot
+    ? root.querySelector<HTMLInputElement>("#primitive-shadow-picker")
+    : null;
+  picker?.click();
 }

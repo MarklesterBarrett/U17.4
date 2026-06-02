@@ -2,10 +2,10 @@ import { css, html, LitElement, nothing } from "@umbraco-cms/backoffice/external
 import "@umbraco-cms/backoffice/external/uui";
 import type {
   DeleteCheck,
-  TokenListItem,
   TokenRelationshipGroup,
   TokenRelationshipModel,
-  TokenRelationshipNode
+  TokenRelationshipNode,
+  UnifiedTokenListItem
 } from "../shared/token-types";
 
 export class PrimitiveDeleteDialogElement extends LitElement {
@@ -90,7 +90,7 @@ export class PrimitiveDeleteDialogElement extends LitElement {
   `;
 
   declare open: boolean;
-  declare item?: TokenListItem;
+  declare item?: UnifiedTokenListItem;
   declare check?: DeleteCheck;
   declare dependents: string[];
   declare relationshipModel?: TokenRelationshipModel;
@@ -245,7 +245,7 @@ export class PrimitiveDeleteDialogElement extends LitElement {
         ? html`<uui-alert color="danger">${this.errorMessage}</uui-alert>`
         : nothing}
           ${this.renderBody()}
-          <uui-button id="delete-dialog-cancel" slot="actions" look="secondary" @click=${() => this.close()}>
+          <uui-button id="delete-dialog-cancel" slot="actions" label="Cancel" look="secondary" @click=${() => this.close()}>
             Cancel
           </uui-button>
           ${this.check?.canDelete

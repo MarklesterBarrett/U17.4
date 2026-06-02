@@ -129,7 +129,7 @@ export class ThemeWorkbenchElement extends UmbLitElement {
   declare semanticEditorFocusRelationships: boolean;
   declare jsonDraft: string;
   declare deleteDialogOpen: boolean;
-  declare deleteDialogItem?: TokenListItem;
+  declare deleteDialogItem?: UnifiedTokenListItem;
   declare deleteDialogCheck?: DeleteCheck;
   declare deleteDialogErrorMessage: string;
   declare deleteDialogIsChecking: boolean;
@@ -334,7 +334,7 @@ export class ThemeWorkbenchElement extends UmbLitElement {
     }
   }
 
-  private async openDeleteDialog(item: TokenListItem) {
+  private async openDeleteDialog(item: UnifiedTokenListItem) {
     this.deleteDialogOpen = true;
     this.deleteDialogItem = item;
     this.deleteDialogCheck = undefined;
@@ -342,13 +342,15 @@ export class ThemeWorkbenchElement extends UmbLitElement {
     this.deleteDialogIsChecking = true;
 
     try {
-      this.deleteDialogCheck = await tokenApiClient.getDeleteCheck(this, item.path);
+      this.deleteDialogCheck = item.kind === "semantic"
+        ? await tokenApiClient.getSemanticDeleteCheck(this, item.path)
+        : await tokenApiClient.getDeleteCheck(this, item.path);
     } catch (error) {
       console.error("Theme Workbench delete check failed.", {
         path: item.path,
         error
       });
-      this.deleteDialogErrorMessage = "Could not check whether this primitive can be deleted.";
+      this.deleteDialogErrorMessage = "Could not check whether this token can be deleted.";
     } finally {
       this.deleteDialogIsChecking = false;
     }
@@ -407,7 +409,9 @@ export class ThemeWorkbenchElement extends UmbLitElement {
     this.deleteDialogErrorMessage = "";
 
     try {
-      this.state = await tokenApiClient.deletePrimitive(this, this.deleteDialogItem.path);
+      this.state = this.deleteDialogItem.kind === "semantic"
+        ? await tokenApiClient.deleteSemantic(this, this.deleteDialogItem.path)
+        : await tokenApiClient.deletePrimitive(this, this.deleteDialogItem.path);
       this.jsonDraft = this.state.tokenJson;
       this.loadErrorMessage = "";
       this.notice = { tone: "positive", message: `${this.deleteDialogItem.label} deleted.` };
@@ -514,6 +518,7 @@ export class ThemeWorkbenchElement extends UmbLitElement {
           ([tab, label]) => html`
             <uui-button
               class="tab"
+              .label=${label}
               ?active=${this.activeTab === tab}
               look=${this.activeTab === tab ? "primary" : "secondary"}
               @click=${() => {
@@ -589,7 +594,7 @@ export class ThemeWorkbenchElement extends UmbLitElement {
           this.relationshipReturnFocusTarget = event.detail.origin;
           this.openTokenEditor(event.detail.item, { focusRelationships: true });
         }}
-        @delete-primitive=${(event: CustomEvent<TokenListItem>) => void this.openDeleteDialog(event.detail)}>
+        @delete-token=${(event: CustomEvent<UnifiedTokenListItem>) => void this.openDeleteDialog(event.detail)}>
       </theme-token-list>
     `;
   }
@@ -676,7 +681,7 @@ export class ThemeWorkbenchElement extends UmbLitElement {
                 : "Loading"}
             </div>
           </div>
-          <uui-button look="primary" color="positive" @click=${() => void this.publish()}>
+          <uui-button label="Publish generated CSS" look="primary" color="positive" @click=${() => void this.publish()}>
             Publish generated CSS
           </uui-button>
         </div>

@@ -64,7 +64,7 @@ internal static class DesignTokenDocumentNormalizer
                 continue;
             }
 
-            foreach (var token in TraverseTokens(semanticRoot, SemanticRootKey))
+            foreach (var token in TraverseTokens(semanticRoot, null))
             {
                 yield return (themeEntry.Key, token.Path, token.Token);
             }

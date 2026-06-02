@@ -3,48 +3,32 @@ import { renderField } from "../primitive-field";
 
 export const colorPrimitiveEditorStyles = css`
   .value-inputs {
-    display: flex;
-    gap: var(--uui-size-space-4);
-    align-items: center;
+    position: relative;
   }
 
   .picker {
-    width: 3rem;
-    height: 3rem;
+    position: absolute;
+    bottom: 0;
+    left: 1px;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
     padding: 0;
-    border: 1px solid #d8dbe1;
-    border-radius: 0.5rem;
-    background: none;
-    cursor: pointer;
-  }
-
-  .picker::-webkit-color-swatch-wrapper {
-    padding: 0;
-  }
-
-  .picker::-webkit-color-swatch {
     border: 0;
-    border-radius: 0.4rem;
-  }
-
-  .picker--empty {
-    background-image:
-      linear-gradient(45deg, #e3e7ec 25%, transparent 25%),
-      linear-gradient(-45deg, #e3e7ec 25%, transparent 25%),
-      linear-gradient(45deg, transparent 75%, #e3e7ec 75%),
-      linear-gradient(-45deg, transparent 75%, #e3e7ec 75%);
-    background-size: 0.75rem 0.75rem;
-    background-position: 0 0, 0 0.375rem, 0.375rem -0.375rem, -0.375rem 0;
-    background-color: #fff;
-  }
-
-  .picker--empty::-webkit-color-swatch {
-    opacity: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(100%);
+    white-space: nowrap;
   }
 
   .value-text {
     flex: 1;
     min-width: 0;
+  }
+
+  .value-icon {
+    color: #5f6876;
+    margin-left: 9px;
   }
 `;
 
@@ -53,6 +37,7 @@ interface RenderColorPrimitiveValueFieldOptions {
   error: string;
   onInput: (event: Event) => void;
   onPickerInput: (event: Event) => void;
+  onValueClick: () => void;
   onBlur: () => void;
 }
 
@@ -66,7 +51,7 @@ export function renderColorPrimitiveValueField(options: RenderColorPrimitiveValu
       <div class="value-inputs">
         <input
           id="primitive-picker"
-          class=${options.value.trim() && isHexColour(options.value) ? "picker" : "picker picker--empty"}
+          class="picker"
           type="color"
           .value=${getPickerValue(options.value)}
           aria-label="Color"
@@ -78,8 +63,11 @@ export function renderColorPrimitiveValueField(options: RenderColorPrimitiveValu
           aria-required="true"
           aria-invalid=${options.error ? "true" : "false"}
           aria-describedby="primitive-value-error"
+          @click=${options.onValueClick}
           @input=${options.onInput}
-          @focusout=${options.onBlur}></uui-input>
+          @focusout=${options.onBlur}>
+          <uui-icon slot="prepend" class="value-icon" name="icon-palette" aria-hidden="true"></uui-icon>
+        </uui-input>
       </div>
     `
   });

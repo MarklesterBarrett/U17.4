@@ -12,6 +12,13 @@ import { primitiveFieldStyles, renderField } from "./primitive-field";
 import { renderPrimitiveNameField, primitiveNameFieldStyles } from "./primitive-name-field";
 import { primitiveEditorShellStyles, renderPrimitiveEditorPanel, renderPrimitiveEditorShell } from "./primitive-editor-shell";
 import { primitivePreviewStyles } from "./primitive-preview/primitive-preview.shared";
+import { renderColorPreview } from "./primitive-preview/color-preview";
+import { renderBorderPreview } from "./primitive-preview/border-preview";
+import { renderDimensionPreview } from "./primitive-preview/dimension-preview";
+import { renderFontFamilyPreview } from "./primitive-preview/font-family-preview";
+import { renderFontWeightPreview } from "./primitive-preview/font-weight-preview";
+import { renderNumberPreview } from "./primitive-preview/number-preview";
+import { renderShadowPreview } from "./primitive-preview/shadow-preview";
 import { createDefaultBorderValue, createDefaultShadowValue, createDefaultTypographyValue, createEmptyPrimitive, getDefaultPrimitiveUnit, getDefaultPrimitiveValue } from "../shared/token-document";
 import {
   colorPrimitiveEditorStyles,
@@ -21,12 +28,14 @@ import {
 } from "./primitive-types/color-primitive-editor";
 import {
   fontWeightPrimitiveEditorStyles,
+  getFontWeightPresetValue,
   getFontWeightValueError,
   isValidFontWeight,
   renderFontWeightPrimitiveValueField
 } from "./primitive-types/font-weight-primitive-editor";
 import {
   fontFamilyPrimitiveEditorStyles,
+  buildFontFamilyPreviewStyle,
   getFontFamilyValueError,
   isValidFontFamily,
   renderFontFamilyPrimitiveValueField
@@ -86,7 +95,9 @@ export class PrimitiveEditorElement extends LitElement {
     labelError: { state: true },
     valueError: { state: true },
     hasSubmitted: { state: true },
-    touchedFields: { state: true }
+    touchedFields: { state: true },
+    fontWeightPresetSelection: { state: true },
+    activeType: { state: true }
   };
 
   static styles = [
@@ -107,27 +118,32 @@ export class PrimitiveEditorElement extends LitElement {
       .relationship-stack {
         display: grid;
         gap: 1rem;
-        padding-top: 1rem;
-        border-top: 1px solid #eceef2;
       }
 
-      .relationship-summary {
+      .preview-field {
+        display: flex;
+        align-items: center;
+        min-height: 4.5rem;
+      }
+
+      .preview-field--stack {
         display: grid;
-        gap: 0.35rem;
+        justify-items: start;
+        width: 100%;
+        min-height: 0;
       }
 
-      .relationship-summary__title {
+      .preview-copy {
         margin: 0;
-        font-size: 0.88rem;
-        font-weight: 700;
         color: #172033;
+        font-size: 0.95rem;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
       }
 
-      .relationship-summary__value {
-        margin: 0;
-        color: #435066;
-        line-height: 1.5;
-        overflow-wrap: anywhere;
+      .preview-copy--font-family {
+        font-size: 1.5rem;
+        line-height: 1;
       }
     `
   ];
@@ -145,6 +161,8 @@ export class PrimitiveEditorElement extends LitElement {
   declare valueError: string;
   declare hasSubmitted: boolean;
   declare touchedFields: Record<"label" | "value", boolean>;
+  declare fontWeightPresetSelection: string;
+  declare activeType: PrimitiveType;
 
   constructor() {
     super();
@@ -161,6 +179,8 @@ export class PrimitiveEditorElement extends LitElement {
     this.hasSubmitted = false;
     this.touchedFields = createEmptyTouchedFields();
     this.model = createEmptyPrimitive("color");
+    this.fontWeightPresetSelection = getFontWeightPresetValue(this.model.value);
+    this.activeType = this.model.type;
   }
 
   override updated(changedProperties: Map<string, unknown>) {
@@ -169,6 +189,10 @@ export class PrimitiveEditorElement extends LitElement {
       this.valueError = "";
       this.hasSubmitted = false;
       this.touchedFields = createEmptyTouchedFields();
+      this.activeType = this.model.type;
+      this.fontWeightPresetSelection = this.activeType === "fontWeight"
+        ? getFontWeightPresetValue(this.model.value)
+        : "__custom__";
     }
   }
 
@@ -189,7 +213,13 @@ export class PrimitiveEditorElement extends LitElement {
       return;
     }
 
-    const nextType = event.target.value as PrimitiveType;
+    const resolvedEventValue = resolveSelectValue(event);
+    const renderedTypeValue = this.getRenderedTypeValue();
+    const nextType = (resolvedEventValue || renderedTypeValue) as PrimitiveType;
+    if (!nextType) {
+      return;
+    }
+
     const nextModel = {
       ...this.model,
       type: nextType,
@@ -202,18 +232,31 @@ export class PrimitiveEditorElement extends LitElement {
     };
 
     this.model = nextModel;
+    this.activeType = nextType;
+    this.fontWeightPresetSelection = nextType === "fontWeight"
+      ? getFontWeightPresetValue(nextModel.value)
+      : "__custom__";
+    this.requestUpdate();
     this.updateFieldValidation("label");
     this.updateFieldValidation("value");
   }
 
+  private getRenderedTypeValue(): string {
+    const select = this.renderRoot.querySelector<HTMLInputElement>("#primitive-type");
+    return select?.value ?? "";
+  }
+
   private onInput(event: Event, field: keyof TokenEditorModel) {
     const element = event.target as HTMLInputElement | HTMLTextAreaElement;
-    const nextValue = field === "value" && this.model.type === "fontWeight"
+    const nextValue = field === "value" && this.activeType === "fontWeight"
       ? sanitiseFontWeightInput(element.value)
       : element.value;
     const nextModel = { ...this.model, [field]: nextValue };
 
     this.model = nextModel;
+    if (field === "value" && this.activeType === "fontWeight") {
+      this.fontWeightPresetSelection = getFontWeightPresetValue(nextValue);
+    }
     this.updateFieldValidation(field);
   }
 
@@ -221,6 +264,11 @@ export class PrimitiveEditorElement extends LitElement {
     const element = event.target as HTMLInputElement;
     this.model = { ...this.model, value: element.value };
     this.updateFieldValidation("value");
+  }
+
+  private openColorPicker() {
+    const picker = this.renderRoot.querySelector<HTMLInputElement>("#primitive-picker");
+    picker?.click();
   }
 
   private onFieldBlur(field: "label" | "value") {
@@ -233,7 +281,7 @@ export class PrimitiveEditorElement extends LitElement {
 
   private validateField(field: keyof TokenEditorModel) {
     if (field === "label") {
-      const validation = validatePrimitiveLabel(this.model.label, this.model.type);
+      const validation = validatePrimitiveLabel(this.model.label, this.activeType);
       if (validation.errorMessage) {
         this.labelError = validation.errorMessage;
         return;
@@ -283,8 +331,9 @@ export class PrimitiveEditorElement extends LitElement {
   private save() {
     const nextModel = {
       ...this.model,
+      type: this.activeType,
       label: this.model.label.trim(),
-      path: buildPrimitivePath(this.model.label, this.model.type),
+      path: buildPrimitivePath(this.model.label, this.activeType),
       value: this.model.value.trim(),
       unit: this.model.unit?.trim(),
       shadow: this.model.shadow ? trimShadowValue(this.model.shadow) : undefined,
@@ -314,47 +363,47 @@ export class PrimitiveEditorElement extends LitElement {
       {
         name: "Color",
         value: "color",
-        selected: this.model.type === "color"
+        selected: this.activeType === "color"
       },
       {
         name: "Font Weight",
         value: "fontWeight",
-        selected: this.model.type === "fontWeight"
+        selected: this.activeType === "fontWeight"
       },
       {
         name: "Font Family",
         value: "fontFamily",
-        selected: this.model.type === "fontFamily"
+        selected: this.activeType === "fontFamily"
       },
       {
         name: "Number",
         value: "number",
-        selected: this.model.type === "number"
+        selected: this.activeType === "number"
       },
       {
         name: "Duration",
         value: "duration",
-        selected: this.model.type === "duration"
+        selected: this.activeType === "duration"
       },
       {
         name: "Dimension",
         value: "dimension",
-        selected: this.model.type === "dimension"
+        selected: this.activeType === "dimension"
       },
       {
         name: "Shadow",
         value: "shadow",
-        selected: this.model.type === "shadow"
+        selected: this.activeType === "shadow"
       },
       {
         name: "Border",
         value: "border",
-        selected: this.model.type === "border"
+        selected: this.activeType === "border"
       },
       {
         name: "Typography",
         value: "typography",
-        selected: this.model.type === "typography"
+        selected: this.activeType === "typography"
       }
     ];
   }
@@ -365,10 +414,21 @@ export class PrimitiveEditorElement extends LitElement {
 
   private onFontWeightPresetChange(event: UUISelectEvent) {
     const nextValue = event.target.value as string;
-    if (!nextValue || nextValue === "__custom__") {
+    if (!nextValue) {
       return;
     }
 
+    if (nextValue === "__custom__") {
+      this.fontWeightPresetSelection = "__custom__";
+      this.model = { ...this.model, value: "" };
+      this.updateFieldValidation("value");
+      queueMicrotask(() => {
+        this.renderRoot.querySelector<HTMLElement>("#primitive-value")?.focus();
+      });
+      return;
+    }
+
+    this.fontWeightPresetSelection = nextValue;
     this.model = { ...this.model, value: nextValue };
     this.updateFieldValidation("value");
   }
@@ -532,6 +592,14 @@ export class PrimitiveEditorElement extends LitElement {
     this.updateFieldValidation("value");
   }
 
+  private openBorderColorPicker(event: Event) {
+    const root = (event.currentTarget as HTMLElement | null)?.getRootNode();
+    const picker = root instanceof ShadowRoot
+      ? root.querySelector<HTMLInputElement>("#primitive-border-picker")
+      : null;
+    picker?.click();
+  }
+
   private onTypographyInput<K extends keyof TypographyValueModel>(key: K, value: TypographyValueModel[K]) {
     this.model = {
       ...this.model,
@@ -544,12 +612,16 @@ export class PrimitiveEditorElement extends LitElement {
   }
 
   private renderTypeField() {
+    if (this.isEditMode && this.activeType === "color") {
+      return html``;
+    }
+
     if (this.isEditMode) {
       return renderField({
         label: "Type",
         forId: "primitive-type",
         required: true,
-        content: html`<uui-input id="primitive-type" .value=${getPrimitiveDisplayLabel(this.model.type)} disabled></uui-input>`
+        content: html`<uui-input id="primitive-type" .value=${getPrimitiveDisplayLabel(this.activeType)} disabled></uui-input>`
       });
     }
 
@@ -561,7 +633,9 @@ export class PrimitiveEditorElement extends LitElement {
         <uui-select
           id="primitive-type"
           label="Primitive type"
+          .value=${this.activeType}
           .options=${this.typeOptions}
+          @input=${(event: UUISelectEvent) => this.onTypeChange(event)}
           @change=${(event: UUISelectEvent) => this.onTypeChange(event)}>
         </uui-select>
       `
@@ -574,6 +648,7 @@ export class PrimitiveEditorElement extends LitElement {
       error: this.valueError,
       onInput: (event: Event) => this.onInput(event, "value"),
       onPickerInput: (event: Event) => this.onPickerInput(event),
+      onValueClick: () => this.openColorPicker(),
       onBlur: () => this.onFieldBlur("value")
     });
   }
@@ -582,6 +657,7 @@ export class PrimitiveEditorElement extends LitElement {
     return renderFontWeightPrimitiveValueField({
       value: this.model.value,
       error: this.valueError,
+      selectedPreset: this.fontWeightPresetSelection,
       onInput: (event: Event) => this.onInput(event, "value"),
       onPresetChange: (event: UUISelectEvent) => this.onFontWeightPresetChange(event),
       onBlur: () => this.onFieldBlur("value"),
@@ -656,6 +732,7 @@ export class PrimitiveEditorElement extends LitElement {
       onWidthUnitChange: (event: UUISelectEvent) => this.onBorderWidthUnitChange(event),
       onStyleChange: (event: UUISelectEvent) => this.onBorderStyleChange(event),
       onColorInput: (event: Event) => this.onBorderColorInput(event),
+      onColorValueClick: (event: Event) => this.openBorderColorPicker(event),
       onBlur: () => this.onFieldBlur("value")
     });
   }
@@ -692,10 +769,6 @@ export class PrimitiveEditorElement extends LitElement {
   private renderRelationshipSummary() {
     return html`
       <div class="relationship-stack">
-        <div class="relationship-summary">
-          <p class="relationship-summary__title">Value</p>
-          <p class="relationship-summary__value">${this.getRelationshipValue()}</p>
-        </div>
         <theme-token-relationships
           heading="Used by"
           .model=${this.relationshipModel}
@@ -707,13 +780,172 @@ export class PrimitiveEditorElement extends LitElement {
     `;
   }
 
+  private renderColorPreviewField() {
+    return renderField({
+      label: "Preview",
+      forId: "primitive-preview",
+      content: html`
+        <div id="primitive-preview" class="preview-field">
+          ${renderColorPreview(this.model.value, { size: "large" })}
+        </div>
+      `
+    });
+  }
+
+  private renderFontWeightPreviewField() {
+    return renderField({
+      label: "Preview",
+      forId: "primitive-preview",
+      content: html`
+        <div id="primitive-preview" class="preview-field preview-field--stack">
+          ${renderFontWeightPreview(this.model.value, { size: "large" })}
+        </div>
+      `
+    });
+  }
+
+  private renderFontFamilyPreviewField() {
+    return renderField({
+      label: "Preview",
+      forId: "primitive-preview",
+      content: html`
+        <div id="primitive-preview" class="preview-field preview-field--stack">
+          <p class="preview-copy preview-copy--font-family" style=${buildFontFamilyPreviewStyle(this.model.value)}>
+            A Quick brown fox jumps over the lazy dog
+          </p>
+        </div>
+      `
+    });
+  }
+
+  private renderNumberPreviewField() {
+    return renderField({
+      label: "Preview",
+      forId: "primitive-preview",
+      content: html`
+        <div id="primitive-preview" class="preview-field">
+          ${renderNumberPreview(this.model.value, { size: "large" })}
+        </div>
+      `
+    });
+  }
+
+  private renderShadowPreviewField() {
+    return renderField({
+      label: "Preview",
+      forId: "primitive-preview",
+      content: html`
+        <div id="primitive-preview" class="preview-field">
+          ${renderShadowPreview(this.model.shadow ?? createDefaultShadowValue(), { size: "large" })}
+        </div>
+      `
+    });
+  }
+
+  private renderDimensionPreviewField() {
+    return renderField({
+      label: "Preview",
+      forId: "primitive-preview",
+      content: html`
+        <div id="primitive-preview" class="preview-field preview-field--stack">
+          ${renderDimensionPreview({
+            layout: "full",
+            value: this.model.value,
+            unit: this.model.unit ?? "px"
+          })}
+        </div>
+      `
+    });
+  }
+
+  private renderBorderPreviewField() {
+    return renderField({
+      label: "Preview",
+      forId: "primitive-preview",
+      content: html`
+        <div id="primitive-preview" class="preview-field">
+          ${renderBorderPreview(this.model.border ?? createDefaultBorderValue(), undefined, { fill: true })}
+        </div>
+      `
+    });
+  }
+
+  private getDialogTitle(): string {
+    const action = this.isEditMode ? "Edit Primitive" : "Add Primitive";
+    return `${action} ${getPrimitiveDisplayLabel(this.activeType)}`;
+  }
+
+  private renderValueField() {
+    if (this.activeType === "fontWeight") {
+      return this.renderFontWeightValueField();
+    }
+
+    if (this.activeType === "fontFamily") {
+      return this.renderFontFamilyValueField();
+    }
+
+    if (this.activeType === "number") {
+      return this.renderNumberValueField();
+    }
+
+    if (this.activeType === "duration") {
+      return this.renderDurationValueField();
+    }
+
+    if (this.activeType === "dimension") {
+      return this.renderDimensionValueField();
+    }
+
+    if (this.activeType === "shadow") {
+      return this.renderShadowValueField();
+    }
+
+    if (this.activeType === "border") {
+      return this.renderBorderValueField();
+    }
+
+    if (this.activeType === "typography") {
+      return this.renderTypographyValueField();
+    }
+
+    return this.renderColorValueField();
+  }
+
+  private renderPreviewField() {
+    if (this.activeType === "color") {
+      return this.renderColorPreviewField();
+    }
+
+    if (this.activeType === "fontFamily") {
+      return this.renderFontFamilyPreviewField();
+    }
+
+    if (this.activeType === "fontWeight") {
+      return this.renderFontWeightPreviewField();
+    }
+
+    if (this.activeType === "shadow") {
+      return this.renderShadowPreviewField();
+    }
+
+    if (this.activeType === "dimension") {
+      return this.renderDimensionPreviewField();
+    }
+
+    if (this.activeType === "border") {
+      return this.renderBorderPreviewField();
+    }
+
+    return html``;
+  }
+
   render() {
     if (!this.open) {
       return html``;
     }
 
     const shellOptions = {
-      title: this.title,
+      title: this.getDialogTitle(),
       errorMessage: this.errorMessage,
       isSaving: this.isSaving,
       onClose: () => this.close(),
@@ -728,23 +960,8 @@ export class PrimitiveEditorElement extends LitElement {
         onInput: (event: Event) => this.onLabelInput(event),
         onBlur: () => this.onFieldBlur("label")
       })}
-        ${this.model.type === "fontWeight"
-          ? this.renderFontWeightValueField()
-          : this.model.type === "fontFamily"
-            ? this.renderFontFamilyValueField()
-            : this.model.type === "number"
-              ? this.renderNumberValueField()
-              : this.model.type === "duration"
-                ? this.renderDurationValueField()
-                : this.model.type === "dimension"
-                  ? this.renderDimensionValueField()
-                  : this.model.type === "shadow"
-                    ? this.renderShadowValueField()
-                    : this.model.type === "border"
-                      ? this.renderBorderValueField()
-                      : this.model.type === "typography"
-                        ? this.renderTypographyValueField()
-                        : this.renderColorValueField()}
+        ${this.renderValueField()}
+        ${this.renderPreviewField()}
         ${this.isEditMode
           ? this.renderRelationshipSummary()
           : html``}
@@ -1023,4 +1240,19 @@ function trimTypographyValue(typography: TypographyValueModel): TypographyValueM
     lineHeight: typography.lineHeight.trim(),
     textTransform: typography.textTransform
   };
+}
+
+function resolveSelectValue(event: Event): string {
+  const currentTargetValue = (event.currentTarget as HTMLInputElement | null)?.value;
+  if (currentTargetValue) {
+    return currentTargetValue;
+  }
+
+  const targetValue = (event.target as HTMLInputElement | null)?.value;
+  if (targetValue) {
+    return targetValue;
+  }
+
+  const composedTarget = event.composedPath()[0] as HTMLInputElement | undefined;
+  return composedTarget?.value ?? "";
 }

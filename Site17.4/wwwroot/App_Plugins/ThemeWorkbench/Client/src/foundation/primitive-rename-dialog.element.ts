@@ -108,6 +108,7 @@ export class PrimitiveRenameDialogElement extends LitElement {
           </div>
           <uui-button
             slot="actions"
+            label="Cancel"
             look="secondary"
             ?disabled=${this.isSaving}
             @click=${() => this.close()}>
@@ -115,6 +116,7 @@ export class PrimitiveRenameDialogElement extends LitElement {
           </uui-button>
           <uui-button
             slot="actions"
+            .label=${this.isSaving ? "Saving rename" : "Rename and update references"}
             look="primary"
             color="positive"
             ?disabled=${this.isSaving}
