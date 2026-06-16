@@ -111,6 +111,7 @@ export interface ThemeWorkbenchState {
   updatedDateUtc: string;
   foundationPrimitives: TokenListItem[];
   semanticTokens: SemanticTokenItem[];
+  tokenOrder: string[];
   tokenJson: string;
   draftCss: string;
   publishedCss: string;

@@ -30,9 +30,7 @@ export class TokenRelationshipsElement extends LitElement {
     }
 
     .section-title {
-      margin: 0;
-      font-size: 1rem;
-      font-weight: 700;
+      display: block;
       color: #172033;
     }
 
@@ -121,13 +119,13 @@ export class TokenRelationshipsElement extends LitElement {
     return html`
       <section class="section" aria-label=${this.heading} tabindex="-1">
         <div class="section-header">
-          <h4 class="section-title">
+          <uui-label class="section-title">
             ${totalCount === 0
               ? this.heading
               : totalCount === 1
                 ? `${this.heading} another token:`
                 : `${this.heading} ${totalCount} tokens:`}
-          </h4>
+          </uui-label>
           ${totalCount === 0
             ? html`<p class="section-copy">${this.emptyMessage}</p>`
             : nothing}

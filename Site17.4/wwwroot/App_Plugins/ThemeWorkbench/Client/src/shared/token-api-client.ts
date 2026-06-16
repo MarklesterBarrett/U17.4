@@ -233,6 +233,16 @@ export const tokenApiClient = {
     });
   },
 
+  async reorderTokens(host: UmbLitElement, orderedPaths: string[]): Promise<ThemeWorkbenchState> {
+    return requestJson<ThemeWorkbenchState>(host, `${baseUrl}/reorder`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ orderedPaths })
+    });
+  },
+
   async deletePrimitive(host: UmbLitElement, path: string): Promise<ThemeWorkbenchState> {
     return requestJson<ThemeWorkbenchState>(
       host,

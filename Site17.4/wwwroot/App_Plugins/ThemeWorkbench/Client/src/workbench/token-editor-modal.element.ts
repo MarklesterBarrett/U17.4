@@ -282,7 +282,24 @@ function getUnifiedTokenItems(state?: ThemeWorkbenchState): UnifiedTokenListItem
   }));
 
   const semanticItems = (state?.semanticTokens ?? []).map((item) => mapSemanticToken(item));
-  return [...primitiveItems, ...semanticItems];
+  const itemMap = new Map<string, UnifiedTokenListItem>();
+
+  for (const item of [...primitiveItems, ...semanticItems]) {
+    itemMap.set(item.path, item);
+  }
+
+  const orderedItems: UnifiedTokenListItem[] = [];
+  for (const path of state?.tokenOrder ?? []) {
+    const item = itemMap.get(path);
+    if (!item) {
+      continue;
+    }
+
+    orderedItems.push(item);
+    itemMap.delete(path);
+  }
+
+  return [...orderedItems, ...itemMap.values()];
 }
 
 function mapSemanticToken(item: SemanticTokenItem): UnifiedTokenListItem {

@@ -29,7 +29,12 @@ export class TokenListElement extends LitElement {
     sortDirection: { state: true },
     hasActiveSort: { state: true },
     createMenuOpen: { state: true },
-    createMenuFocusIndex: { state: true }
+    createMenuFocusIndex: { state: true },
+    reorderMode: { state: true },
+    reorderItems: { state: true },
+    draggedItemPath: { state: true },
+    orderSaveErrorMessage: { state: true },
+    isSavingReorder: { state: true }
   };
 
   static styles = [
@@ -46,7 +51,7 @@ export class TokenListElement extends LitElement {
 
     .toolbar {
       display: grid;
-      grid-template-columns: auto minmax(0, 1fr) 9rem 12rem;
+      grid-template-columns: auto auto minmax(0, 1fr) 9rem 12rem;
       gap: 1rem;
       align-items: center;
     }
@@ -59,6 +64,11 @@ export class TokenListElement extends LitElement {
 
     .create-button {
       min-width: 8rem;
+    }
+
+    .reorder-button {
+      justify-self: start;
+      white-space: nowrap;
     }
 
     .create-button__content {
@@ -195,6 +205,14 @@ export class TokenListElement extends LitElement {
       outline-offset: -2px;
     }
 
+    tbody tr[data-reorder-mode="true"] {
+      cursor: grab;
+    }
+
+    tbody tr[data-reorder-mode="true"][data-dragging="true"] {
+      opacity: 0.65;
+    }
+
     th {
       color: #172033;
       background: #f6f7f9;
@@ -205,12 +223,18 @@ export class TokenListElement extends LitElement {
       padding: 0 0.875rem;
     }
 
+    th.reorder-column {
+      width: 1rem;
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+    }
+
     th.name-column {
-      width: 34%;
+      width: 31%;
     }
 
     th.value-column {
-      width: 24%;
+      width: 23%;
     }
 
     th.type-column {
@@ -242,6 +266,11 @@ export class TokenListElement extends LitElement {
       justify-content: space-between;
     }
 
+    .sort-button[disabled] {
+      cursor: default;
+      opacity: 0.6;
+    }
+
     .sort-indicator {
       color: #5f6876;
       width: 0.9rem;
@@ -257,6 +286,42 @@ export class TokenListElement extends LitElement {
     th[aria-sort="descending"] .sort-indicator {
       opacity: 0.7;
       color: #172033;
+    }
+
+    .reorder-cell {
+      width: 3.25rem;
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+    }
+
+    .reorder-handle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2rem;
+      height: 2rem;
+      padding: 0;
+      border: 0;
+      border-radius: 0.35rem;
+      background: transparent;
+      color: #435066;
+      cursor: grab;
+    }
+
+    .reorder-handle:hover,
+    .reorder-handle:focus-visible {
+      background: #edf2f8;
+      color: #172033;
+      outline: none;
+    }
+
+    .reorder-handle:active {
+      cursor: grabbing;
+    }
+
+    .reorder-handle svg {
+      width: 1rem;
+      height: 1rem;
     }
 
     .name-cell,
@@ -344,9 +409,20 @@ export class TokenListElement extends LitElement {
       text-overflow: ellipsis;
       word-break: normal;
     }
-    .semantic-indicator{
-      padding-left:10px;
+
+    .semantic-indicator {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding-left: 10px;
+      flex: 0 0 auto;
     }
+
+    .semantic-indicator svg {
+      width: 24px;
+      height: 12px;
+    }
+
     .semantic-indicator,
     .reference {
       color: #5f6876;
@@ -409,6 +485,12 @@ export class TokenListElement extends LitElement {
       pointer-events: auto;
     }
 
+    tbody tr[data-reorder-mode="true"] .action-bar {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
     .action-button {
       --uui-button-padding-left-factor: 0.5;
       --uui-button-padding-right-factor: 0.5;
@@ -426,7 +508,7 @@ export class TokenListElement extends LitElement {
       justify-content: end;
       align-items: center;
       width: 90px;
-      margin-left:auto;
+      margin-left: auto;
     }
 
     .state {
@@ -473,6 +555,12 @@ export class TokenListElement extends LitElement {
       td {
         padding: 0.55rem 0.75rem;
       }
+
+      th.reorder-column,
+      .reorder-cell {
+        padding-left: 0.35rem;
+        padding-right: 0.35rem;
+      }
     }
   `];
 
@@ -487,6 +575,11 @@ export class TokenListElement extends LitElement {
   declare hasActiveSort: boolean;
   declare createMenuOpen: boolean;
   declare createMenuFocusIndex: number;
+  declare reorderMode: boolean;
+  declare reorderItems: UnifiedTokenListItem[];
+  declare draggedItemPath: string;
+  declare orderSaveErrorMessage: string;
+  declare isSavingReorder: boolean;
 
   constructor() {
     super();
@@ -501,6 +594,11 @@ export class TokenListElement extends LitElement {
     this.hasActiveSort = false;
     this.createMenuOpen = false;
     this.createMenuFocusIndex = -1;
+    this.reorderMode = false;
+    this.reorderItems = [];
+    this.draggedItemPath = "";
+    this.orderSaveErrorMessage = "";
+    this.isSavingReorder = false;
   }
 
   override connectedCallback(): void {
@@ -524,6 +622,10 @@ export class TokenListElement extends LitElement {
   }
 
   private openEdit(item: UnifiedTokenListItem) {
+    if (this.reorderMode) {
+      return;
+    }
+
     this.emit("edit-token", item);
   }
 
@@ -540,8 +642,12 @@ export class TokenListElement extends LitElement {
     });
   }
 
+  private onRowClick(item: UnifiedTokenListItem) {
+    this.openEdit(item);
+  }
+
   private onRowKeyDown(event: KeyboardEvent, item: UnifiedTokenListItem) {
-    if (event.target !== event.currentTarget) {
+    if (this.reorderMode || event.target !== event.currentTarget) {
       return;
     }
 
@@ -572,6 +678,10 @@ export class TokenListElement extends LitElement {
   }
 
   private toggleSort(column: TokenListSortColumn) {
+    if (this.reorderMode || this.isSavingReorder) {
+      return;
+    }
+
     if (this.sortColumn === column) {
       this.sortDirection = this.hasActiveSort && this.sortDirection === "asc" ? "desc" : "asc";
       this.hasActiveSort = true;
@@ -612,6 +722,10 @@ export class TokenListElement extends LitElement {
     this.closeCreateMenu();
     this.emit("add-semantic");
     this.focusCreateButton();
+  }
+
+  private get isFiltered(): boolean {
+    return this.searchTerm.trim().length > 0 || this.kindFilter !== "all" || this.categoryFilter !== "all";
   }
 
   private get filteredItems(): UnifiedTokenListItem[] {
@@ -656,6 +770,10 @@ export class TokenListElement extends LitElement {
     return items;
   }
 
+  private get displayItems(): UnifiedTokenListItem[] {
+    return this.reorderMode ? this.reorderItems : this.visibleItems;
+  }
+
   private compareItems(left: UnifiedTokenListItem, right: UnifiedTokenListItem): number {
     const direction = this.sortDirection === "asc" ? 1 : -1;
 
@@ -669,6 +787,141 @@ export class TokenListElement extends LitElement {
       case "name":
       default:
         return direction * compareText(left.path, right.path, left.label, right.label);
+    }
+  }
+
+  private enterReorderMode() {
+    if (this.isFiltered || this.isSavingReorder) {
+      return;
+    }
+
+    this.closeCreateMenu();
+    this.hasActiveSort = false;
+    this.reorderItems = [...this.filteredItems];
+    this.orderSaveErrorMessage = "";
+    this.draggedItemPath = "";
+    this.reorderMode = true;
+  }
+
+  private requestReorderSave() {
+    if (!this.reorderMode || this.isSavingReorder) {
+      return;
+    }
+
+    this.isSavingReorder = true;
+    this.orderSaveErrorMessage = "";
+
+    this.emit("save-token-order", {
+      orderedPaths: this.reorderItems.map((item) => item.path),
+      complete: (result: { success: boolean; message?: string }) => {
+        this.isSavingReorder = false;
+        this.draggedItemPath = "";
+
+        if (result.success) {
+          this.items = [...this.reorderItems];
+          this.reorderMode = false;
+          this.reorderItems = [];
+          this.orderSaveErrorMessage = "";
+          return;
+        }
+
+        this.orderSaveErrorMessage = result.message ?? "Could not save token order.";
+      }
+    });
+  }
+
+  private moveItemByOffset(path: string, offset: -1 | 1) {
+    const currentIndex = this.reorderItems.findIndex((item) => item.path === path);
+    if (currentIndex < 0) {
+      return;
+    }
+
+    const nextIndex = currentIndex + offset;
+    if (nextIndex < 0 || nextIndex >= this.reorderItems.length) {
+      return;
+    }
+
+    const nextItems = [...this.reorderItems];
+    const [movedItem] = nextItems.splice(currentIndex, 1);
+    nextItems.splice(nextIndex, 0, movedItem);
+    this.reorderItems = nextItems;
+  }
+
+  private reorderDraggedItem(targetPath: string, placeAfter: boolean) {
+    if (!this.draggedItemPath || this.draggedItemPath === targetPath) {
+      return;
+    }
+
+    const sourceIndex = this.reorderItems.findIndex((item) => item.path === this.draggedItemPath);
+    const targetIndex = this.reorderItems.findIndex((item) => item.path === targetPath);
+    if (sourceIndex < 0 || targetIndex < 0) {
+      return;
+    }
+
+    const nextItems = [...this.reorderItems];
+    const [movedItem] = nextItems.splice(sourceIndex, 1);
+    const adjustedTargetIndex = nextItems.findIndex((item) => item.path === targetPath);
+    const insertionIndex = placeAfter ? adjustedTargetIndex + 1 : adjustedTargetIndex;
+    nextItems.splice(insertionIndex, 0, movedItem);
+    this.reorderItems = nextItems;
+  }
+
+  private onRowDragStart(event: DragEvent, item: UnifiedTokenListItem) {
+    if (!this.reorderMode) {
+      event.preventDefault();
+      return;
+    }
+
+    this.draggedItemPath = item.path;
+    event.dataTransfer?.setData("text/plain", item.path);
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = "move";
+    }
+  }
+
+  private onRowDragOver(event: DragEvent) {
+    if (!this.reorderMode || !this.draggedItemPath) {
+      return;
+    }
+
+    event.preventDefault();
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = "move";
+    }
+  }
+
+  private onRowDrop(event: DragEvent, item: UnifiedTokenListItem) {
+    if (!this.reorderMode || !this.draggedItemPath) {
+      return;
+    }
+
+    event.preventDefault();
+    const row = event.currentTarget as HTMLElement;
+    const bounds = row.getBoundingClientRect();
+    const placeAfter = event.clientY > bounds.top + bounds.height / 2;
+    this.reorderDraggedItem(item.path, placeAfter);
+  }
+
+  private onRowDragEnd() {
+    this.draggedItemPath = "";
+  }
+
+  private onHandleKeyDown(event: KeyboardEvent, item: UnifiedTokenListItem) {
+    if (!this.reorderMode || this.isSavingReorder) {
+      return;
+    }
+
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      event.stopPropagation();
+      this.moveItemByOffset(item.path, -1);
+      return;
+    }
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      event.stopPropagation();
+      this.moveItemByOffset(item.path, 1);
     }
   }
 
@@ -729,9 +982,8 @@ export class TokenListElement extends LitElement {
         const { value, unit } = splitMeasuredValue(item.resolvedValue, "ms");
         return renderDurationPreview(value, unit);
       }
-      case "dimension": {
+      case "dimension":
         return renderDimensionPreview();
-      }
       case "shadow":
         return renderShadowPreview();
       case "border":
@@ -781,9 +1033,9 @@ export class TokenListElement extends LitElement {
           title="Edit"
           aria-label="Edit token"
           @click=${(event: Event) => {
-        event.stopPropagation();
-        this.openEdit(item);
-      }}
+            event.stopPropagation();
+            this.openEdit(item);
+          }}
           @keydown=${(event: KeyboardEvent) => event.stopPropagation()}>
           <uui-icon class="action-icon" name="icon-edit" aria-hidden="true"></uui-icon>
         </uui-button>
@@ -802,6 +1054,26 @@ export class TokenListElement extends LitElement {
     `;
   }
 
+  private renderReorderHandle(item: UnifiedTokenListItem) {
+    if (!this.reorderMode) {
+      return nothing;
+    }
+
+    return html`
+      <td class="reorder-cell">
+        <button
+          class="reorder-handle"
+          type="button"
+          aria-label=${`Reorder ${item.path}. Use drag and drop or arrow keys.`}
+          title="Drag to reorder"
+          @click=${(event: Event) => event.stopPropagation()}
+          @keydown=${(event: KeyboardEvent) => this.onHandleKeyDown(event, item)}>
+          ${renderGripIcon()}
+        </button>
+      </td>
+    `;
+  }
+
   private renderSortHeader(label: string, column: TokenListSortColumn, className: string) {
     const isActive = this.hasActiveSort && this.sortColumn === column;
     const ariaSort = isActive
@@ -812,7 +1084,7 @@ export class TokenListElement extends LitElement {
 
     return html`
       <th class=${className} scope="col" aria-sort=${ariaSort}>
-        <button class="sort-button" type="button" @click=${() => this.toggleSort(column)}>
+        <button class="sort-button" type="button" ?disabled=${this.reorderMode || this.isSavingReorder} @click=${() => this.toggleSort(column)}>
           <span>${label}</span>
           <span class="sort-indicator" aria-hidden="true">${renderSortArrow(isActive ? this.sortDirection : null)}</span>
           <span class="sr-only">Sort by ${label}. Current order ${ariaSort}.</span>
@@ -887,6 +1159,19 @@ export class TokenListElement extends LitElement {
             </div>
           ` : nothing}
         </div>
+        <uui-button
+          data-mark="toggle-sort-mode"
+          class="reorder-button"
+          look="outline"
+          compact
+          label=${this.reorderMode ? "I'm done reordering" : "Reorder"}
+          type="button"
+          color="default"
+          ?disabled=${this.isFiltered || this.isSavingReorder}
+          @click=${() => this.reorderMode ? this.requestReorderSave() : this.enterReorderMode()}>
+          <uui-icon name="icon-height" aria-hidden="true"></uui-icon>
+          ${this.reorderMode ? "I'm done reordering" : "Reorder"}
+        </uui-button>
         <div class="filter-group">
           <div class="control">
             <uui-input
@@ -895,6 +1180,7 @@ export class TokenListElement extends LitElement {
               label="Filter tokens"
               placeholder="Type to filter..."
               .value=${this.searchTerm}
+              ?disabled=${this.reorderMode || this.isSavingReorder}
               @input=${(event: Event) => this.onSearchInput(event)}>
             </uui-input>
           </div>
@@ -904,6 +1190,7 @@ export class TokenListElement extends LitElement {
             id="token-kind-filter"
             label="Filter by token type"
             .options=${kindOptions}
+            ?disabled=${this.reorderMode || this.isSavingReorder}
             @change=${(event: Event) => this.onTypeFilterChange(event)}>
           </uui-select>
         </div>
@@ -912,6 +1199,7 @@ export class TokenListElement extends LitElement {
             id="token-category-filter"
             label="Filter by category"
             .options=${categoryOptions}
+            ?disabled=${this.reorderMode || this.isSavingReorder}
             @change=${(event: Event) => this.onCategoryFilterChange(event)}>
           </uui-select>
         </div>
@@ -973,6 +1261,7 @@ export class TokenListElement extends LitElement {
           <table>
             <thead>
               <tr>
+                ${this.reorderMode ? html`<th class="reorder-column" scope="col"><span class="sr-only">Reorder</span></th>` : nothing}
                 ${this.renderSortHeader("Name", "name", "name-column")}
                 ${this.renderSortHeader("Value", "value", "value-column")}
                 ${this.renderSortHeader("Type", "type", "type-column")}
@@ -981,33 +1270,41 @@ export class TokenListElement extends LitElement {
               </tr>
             </thead>
             <tbody>
-              ${this.visibleItems.map((item) => html`
+              ${this.displayItems.map((item) => html`
                 <tr
-                  tabindex="0"
-                  @click=${() => this.openEdit(item)}
-                  @keydown=${(event: KeyboardEvent) => this.onRowKeyDown(event, item)}>
+                  tabindex=${this.reorderMode ? "-1" : "0"}
+                  draggable=${this.reorderMode ? "true" : "false"}
+                  data-reorder-mode=${this.reorderMode ? "true" : "false"}
+                  data-dragging=${this.draggedItemPath === item.path ? "true" : "false"}
+                  @click=${() => this.onRowClick(item)}
+                  @keydown=${(event: KeyboardEvent) => this.onRowKeyDown(event, item)}
+                  @dragstart=${(event: DragEvent) => this.onRowDragStart(event, item)}
+                  @dragover=${(event: DragEvent) => this.onRowDragOver(event)}
+                  @drop=${(event: DragEvent) => this.onRowDrop(event, item)}
+                  @dragend=${() => this.onRowDragEnd()}>
+                  ${this.renderReorderHandle(item)}
                   <td class="name-cell">
                     <div class="token-name__path ${item.kind === "semantic" ? "token-name--semantic" : ""}">${item.path}</div>
                   </td>
                   <td class="value-cell">
                     ${item.kind === "semantic"
-        ? html`
-                        <div class="semantic-value-wrap">
-                          <span class="semantic-indicator" aria-hidden="true">→</span>
-                          <div class="preview-wrap">${this.renderPreview(item)}</div>
-                          <div class="value-copy">
-                            <span class="value-text">${renderValueText(item)}</span>
+                      ? html`
+                          <div class="semantic-value-wrap">
+                            <span class="semantic-indicator" aria-hidden="true">${renderSemanticIndicator()}</span>
+                            <div class="preview-wrap">${this.renderPreview(item)}</div>
+                            <div class="value-copy">
+                              <span class="value-text">${renderValueText(item)}</span>
+                            </div>
                           </div>
-                        </div>
-                      `
-        : html`
-                        <div class="value-wrap">
-                          <div class="preview-wrap">${this.renderPreview(item)}</div>
-                          <div class="value-copy">
-                            <span class="value-text">${renderValueText(item)}</span>
+                        `
+                      : html`
+                          <div class="value-wrap">
+                            <div class="preview-wrap">${this.renderPreview(item)}</div>
+                            <div class="value-copy">
+                              <span class="value-text">${renderValueText(item)}</span>
+                            </div>
                           </div>
-                        </div>
-                      `}
+                        `}
                   </td>
                   <td class="type-cell">${this.renderType(item)}</td>
                   <td class="usage-cell">${this.renderStatus(item)}</td>
@@ -1025,15 +1322,18 @@ export class TokenListElement extends LitElement {
     return html`
       <div class="stack">
         ${this.renderToolbar()}
+        ${this.orderSaveErrorMessage
+          ? html`<uui-alert color="danger">${this.orderSaveErrorMessage}</uui-alert>`
+          : nothing}
         ${this.isLoading
-        ? this.renderLoadingState()
-        : this.errorMessage
-          ? this.renderErrorState()
-          : this.items.length === 0
-            ? this.renderEmptyState()
-            : this.visibleItems.length === 0
-              ? this.renderNoResultsState()
-              : this.renderTable()}
+          ? this.renderLoadingState()
+          : this.errorMessage
+            ? this.renderErrorState()
+            : this.items.length === 0
+              ? this.renderEmptyState()
+              : this.visibleItems.length === 0
+                ? this.renderNoResultsState()
+                : this.renderTable()}
       </div>
     `;
   }
@@ -1221,6 +1521,29 @@ function renderSortArrow(direction: TokenListSortDirection | null) {
     <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.4">
       <path d="M4.5 4 6 2.5 7.5 4"></path>
       <path d="M4.5 8 6 9.5 7.5 8"></path>
+    </svg>
+  `;
+}
+
+function renderGripIcon() {
+  return html`
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="9" cy="12" r="1"></circle>
+      <circle cx="9" cy="5" r="1"></circle>
+      <circle cx="9" cy="19" r="1"></circle>
+      <circle cx="15" cy="12" r="1"></circle>
+      <circle cx="15" cy="5" r="1"></circle>
+      <circle cx="15" cy="19" r="1"></circle>
+    </svg>
+  `;
+}
+
+function renderSemanticIndicator() {
+  return html`
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="12" viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 2H6a4 4 0 0 0 0 8h4"></path>
+      <path d="M9 6h6"></path>
+      <path d="M14 2h4a4 4 0 0 1 0 8h-4"></path>
     </svg>
   `;
 }

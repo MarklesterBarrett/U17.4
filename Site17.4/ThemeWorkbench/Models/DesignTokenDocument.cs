@@ -17,4 +17,6 @@ public sealed class DesignTokenDocument
     public DateTime UpdatedDateUtc { get; set; }
 
     public bool Active { get; set; } = true;
+
+    public List<string> TokenOrder { get; set; } = [];
 }

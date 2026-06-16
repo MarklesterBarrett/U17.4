@@ -1,20 +1,22 @@
-:root {
-  --color-blue-1: #0e2d77;
-  --color-brand-primary: #0055ff;
-  --color-brand-neutral-ink: #172033;
-  --color-brand-neutral-white: #ffffff;
-  --color-red: #e16b6b;
-  --font-weight-body: 900;
-  --font-weight-components: 400;
-  --font-weight-components1: 1;
-  --semantic-action-primary-background: var(--color-brand-primary);
-  --semantic-action-primary-foreground: var(--color-brand-neutral-white);
-  --semantic-surface-card-background: var(--color-brand-neutral-white);
-  --semantic-text-default: var(--color-brand-neutral-ink);
-  --alert-border: var(--semantic-action-primary-background);
-  --button-primary-background: var(--semantic-action-primary-background);
-  --button-primary-text: var(--semantic-action-primary-foreground);
-  --button-secondary-border: var(--semantic-action-primary-background);
-  --button-secondary-text: var(--semantic-action-primary-background);
-  --surface-card-background: var(--semantic-surface-card-background);
+:root
+{
+  --border-warning: 2px solid #af0d15;
+  --color-blue-1001: #95323c;
+  --dimension-my-site: 24px;
+  --duration-components: 11s;
+  --font-family-body: "Times new Roman";
+  --font-weight-regular: 800;
+  --number-line-height: 1.2;
+  --number-opacity: 1;
+  --shadow-card-raised: 0 4px 12px 0 #00000033;
+  --typography-default: normal 400 1.3rem/1.1 Arial, sans-serif;
+  --typography-default-font-family: Arial, sans-serif;
+  --typography-default-font-size: 1.3rem;
+  --typography-default-font-style: normal;
+  --typography-default-font-weight: 400;
+  --typography-default-letter-spacing: 0.3px;
+  --typography-default-line-height: 1.1;
+  --typography-default-text-transform: none;
+  --link-color: var(--color-blue-1001);
+  --space: var(--dimension-my-site);
 }

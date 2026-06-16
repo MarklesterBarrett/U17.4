@@ -504,6 +504,21 @@ export class ThemeWorkbenchElement extends UmbLitElement {
     }
   }
 
+  private async saveTokenOrder(event: CustomEvent<{ orderedPaths: string[]; complete: (result: { success: boolean; message?: string }) => void }>) {
+    try {
+      const nextState = await tokenApiClient.reorderTokens(this, event.detail.orderedPaths);
+      this.state = applyTokenOrderToState(nextState, event.detail.orderedPaths);
+      this.jsonDraft = this.state.tokenJson;
+      this.loadErrorMessage = "";
+      this.notice = { tone: "positive", message: "Token order saved." };
+      event.detail.complete({ success: true });
+    } catch (error) {
+      const message = (error as Error).message;
+      this.notice = { tone: "danger", message };
+      event.detail.complete({ success: false, message });
+    }
+  }
+
   private renderTabs() {
     const tabs: Array<[WorkbenchTab, string]> = [
       ["tokens", "Tokens"],
@@ -548,8 +563,24 @@ export class ThemeWorkbenchElement extends UmbLitElement {
     }));
 
     const semanticItems = (this.state?.semanticTokens ?? []).map((item) => this.mapSemanticToken(item));
+    const itemMap = new Map<string, UnifiedTokenListItem>();
 
-    return [...primitiveItems, ...semanticItems];
+    for (const item of [...primitiveItems, ...semanticItems]) {
+      itemMap.set(item.path, item);
+    }
+
+    const orderedItems: UnifiedTokenListItem[] = [];
+    for (const path of this.state?.tokenOrder ?? []) {
+      const item = itemMap.get(path);
+      if (!item) {
+        continue;
+      }
+
+      orderedItems.push(item);
+      itemMap.delete(path);
+    }
+
+    return [...orderedItems, ...itemMap.values()];
   }
 
   private async openRelatedTokenModal(path: string) {
@@ -589,6 +620,7 @@ export class ThemeWorkbenchElement extends UmbLitElement {
         @add-primitive=${() => this.openAddEditor()}
         @add-semantic=${() => this.openAddSemanticEditor()}
         @retry-load=${() => void this.loadState()}
+        @save-token-order=${(event: CustomEvent<{ orderedPaths: string[]; complete: (result: { success: boolean; message?: string }) => void }>) => void this.saveTokenOrder(event)}
         @edit-token=${(event: CustomEvent<UnifiedTokenListItem>) => this.openTokenEditor(event.detail)}
         @open-token-relationships=${(event: CustomEvent<{ item: UnifiedTokenListItem; origin: HTMLElement | null }>) => {
           this.relationshipReturnFocusTarget = event.detail.origin;
@@ -782,6 +814,21 @@ export class ThemeWorkbenchElement extends UmbLitElement {
 }
 
 customElements.define("theme-workbench-section-view", ThemeWorkbenchElement);
+
+function applyTokenOrderToState(state: ThemeWorkbenchState, orderedPaths: string[]): ThemeWorkbenchState {
+  const positionMap = new Map<string, number>();
+  orderedPaths.forEach((path, index) => positionMap.set(path, index));
+
+  const compareByRequestedOrder = (leftPath: string, rightPath: string) =>
+    (positionMap.get(leftPath) ?? Number.MAX_SAFE_INTEGER) - (positionMap.get(rightPath) ?? Number.MAX_SAFE_INTEGER);
+
+  return {
+    ...state,
+    tokenOrder: orderedPaths,
+    foundationPrimitives: [...state.foundationPrimitives].sort((left, right) => compareByRequestedOrder(left.path, right.path)),
+    semanticTokens: [...state.semanticTokens].sort((left, right) => compareByRequestedOrder(left.path, right.path))
+  };
+}
 
 function stringEqualsIgnoreCase(left: string, right: string): boolean {
   return left.localeCompare(right, undefined, { sensitivity: "accent" }) === 0;

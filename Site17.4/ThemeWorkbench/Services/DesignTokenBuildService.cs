@@ -63,19 +63,19 @@ public sealed partial class DesignTokenBuildService
         DesignTokenDocumentNormalizer.Normalize(document.Json);
         var activeThemeKey = DesignTokenDocumentNormalizer.GetActiveThemeKey(document.Json);
         var logicalTokens = BuildLogicalTokens(document.Json, activeThemeKey);
+        var orderedLogicalTokens = OrderLogicalTokens(logicalTokens, document.TokenOrder);
         var graph = BuildDependencyGraph(logicalTokens);
         var reverseGraph = BuildReverseDependencyGraph(graph);
         var resolvedTokens = ResolveAllTokens(logicalTokens, graph);
         var validationMessages = Validate(logicalTokens, resolvedTokens.Errors);
         var publishedCss = ReadPublishedCss();
 
-        var foundationPrimitives = logicalTokens
+        var foundationPrimitives = orderedLogicalTokens
             .Where(x => x.Kind == LogicalTokenKind.Primitive && IsFoundationPrimitive(x.Path, x.Token))
             .Select(x => BuildTokenListItem(x.Path, x.Token, reverseGraph, resolvedTokens.Values))
-            .OrderBy(x => x.Label, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        var semanticTokens = logicalTokens
+        var semanticTokens = orderedLogicalTokens
             .Where(x => x.Kind == LogicalTokenKind.Semantic)
             .Select(x => new SemanticTokenItem
             {
@@ -87,7 +87,6 @@ public sealed partial class DesignTokenBuildService
                 UsageCount = reverseGraph.GetValueOrDefault(x.Path, []).Count,
                 Dependencies = graph.GetValueOrDefault(x.Path, [])
             })
-            .OrderBy(x => x.Label, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
         return new ThemeWorkbenchState
@@ -99,6 +98,7 @@ public sealed partial class DesignTokenBuildService
             UpdatedDateUtc = document.UpdatedDateUtc,
             FoundationPrimitives = foundationPrimitives,
             SemanticTokens = semanticTokens,
+            TokenOrder = orderedLogicalTokens.Select(x => x.Path).ToList(),
             TokenJson = document.Json.ToJsonString(JsonSerializerOptions),
             DraftCss = _cssGenerator.Generate(BuildCssModel(activeThemeKey, logicalTokens, resolvedTokens.Values)),
             PublishedCss = publishedCss,
@@ -207,6 +207,11 @@ public sealed partial class DesignTokenBuildService
 
         ValidateDocumentOrThrow(workingJson);
         document.Json = workingJson;
+        document.TokenOrder = SyncTokenOrderAfterUpsert(
+            document.TokenOrder,
+            BuildLogicalTokens(workingJson, DesignTokenDocumentNormalizer.GetActiveThemeKey(workingJson)),
+            tokenPath,
+            originalPath);
     }
 
     public void UpsertSemanticToken(DesignTokenDocument document, SemanticTokenEditorModel model)
@@ -232,6 +237,7 @@ public sealed partial class DesignTokenBuildService
 
         ValidateDocumentOrThrow(workingJson);
         document.Json = workingJson;
+        document.TokenOrder = SyncTokenOrderAfterUpsert(document.TokenOrder, BuildLogicalTokens(workingJson, activeThemeKey), tokenPath, originalPath);
     }
 
     public void DeleteFoundationPrimitive(DesignTokenDocument document, string tokenPath)
@@ -243,6 +249,7 @@ public sealed partial class DesignTokenBuildService
         }
 
         RemoveToken(document.Json, tokenPath);
+        document.TokenOrder = RemoveTokenPathFromOrder(document.TokenOrder, tokenPath);
     }
 
     public void DeleteSemanticToken(DesignTokenDocument document, string tokenPath)
@@ -254,6 +261,33 @@ public sealed partial class DesignTokenBuildService
         }
 
         RemoveToken(document.Json, tokenPath);
+        document.TokenOrder = RemoveTokenPathFromOrder(document.TokenOrder, tokenPath);
+    }
+
+    public void ReorderTokens(DesignTokenDocument document, IReadOnlyList<string> orderedPaths)
+    {
+        DesignTokenDocumentNormalizer.Normalize(document.Json);
+        var activeThemeKey = DesignTokenDocumentNormalizer.GetActiveThemeKey(document.Json);
+        var logicalTokens = BuildLogicalTokens(document.Json, activeThemeKey);
+        var currentPaths = logicalTokens.Select(x => x.Path).ToList();
+        var requestedPaths = (orderedPaths ?? [])
+            .Where(path => !string.IsNullOrWhiteSpace(path))
+            .Select(path => path.Trim())
+            .ToList();
+
+        if (requestedPaths.Count != currentPaths.Count)
+        {
+            throw new InvalidOperationException("Reorder request must include every token path.");
+        }
+
+        var requestedSet = new HashSet<string>(requestedPaths, StringComparer.Ordinal);
+        if (requestedSet.Count != currentPaths.Count ||
+            currentPaths.Any(path => !requestedSet.Contains(path)))
+        {
+            throw new InvalidOperationException("Reorder request does not match the current token set.");
+        }
+
+        document.TokenOrder = requestedPaths;
     }
 
     public JsonObject ParseImportJson(string json)
@@ -290,6 +324,13 @@ public sealed partial class DesignTokenBuildService
         }
 
         return jsonObject;
+    }
+
+    public void SyncTokenOrder(DesignTokenDocument document)
+    {
+        DesignTokenDocumentNormalizer.Normalize(document.Json);
+        var activeThemeKey = DesignTokenDocumentNormalizer.GetActiveThemeKey(document.Json);
+        document.TokenOrder = GetNormalizedTokenOrder(document.TokenOrder, BuildLogicalTokens(document.Json, activeThemeKey));
     }
 
     public async Task PublishAsync(DesignTokenDocument document, CancellationToken cancellationToken = default)
@@ -437,6 +478,27 @@ public sealed partial class DesignTokenBuildService
             .Select(x => new LogicalTokenEntry(x.Path, x.Token, LogicalTokenKind.Semantic)));
 
         return tokens;
+    }
+
+    private static IReadOnlyList<LogicalTokenEntry> OrderLogicalTokens(
+        IReadOnlyList<LogicalTokenEntry> logicalTokens,
+        IReadOnlyList<string>? tokenOrder)
+    {
+        var orderMap = (tokenOrder ?? [])
+            .Select((path, index) => new { path, index })
+            .ToDictionary(x => x.path, x => x.index, StringComparer.Ordinal);
+
+        return logicalTokens
+            .Select((token, index) => new
+            {
+                Token = token,
+                Order = orderMap.GetValueOrDefault(token.Path, int.MaxValue),
+                FallbackIndex = index
+            })
+            .OrderBy(x => x.Order)
+            .ThenBy(x => x.FallbackIndex)
+            .Select(x => x.Token)
+            .ToList();
     }
 
     private static DesignTokenCssModel BuildCssModel(
@@ -2262,6 +2324,64 @@ public sealed partial class DesignTokenBuildService
 
     private static string GetFriendlyNameFromPath(string path)
         => string.Join(' ', GetDisplaySegments(path).Select(GetFriendlySegment));
+
+    private static List<string> SyncTokenOrderAfterUpsert(
+        IReadOnlyList<string>? existingOrder,
+        IReadOnlyList<LogicalTokenEntry> logicalTokens,
+        string tokenPath,
+        string? originalPath)
+    {
+        var normalized = GetNormalizedTokenOrder(existingOrder, logicalTokens);
+        var originalIndex = !string.IsNullOrWhiteSpace(originalPath)
+            ? normalized.FindIndex(path => string.Equals(path, originalPath, StringComparison.Ordinal))
+            : -1;
+
+        if (originalIndex >= 0)
+        {
+            normalized[originalIndex] = tokenPath;
+        }
+        else if (!normalized.Contains(tokenPath, StringComparer.Ordinal))
+        {
+            normalized.Add(tokenPath);
+        }
+
+        return GetNormalizedTokenOrder(normalized, logicalTokens);
+    }
+
+    private static List<string> RemoveTokenPathFromOrder(IReadOnlyList<string>? existingOrder, string tokenPath)
+        => (existingOrder ?? [])
+            .Where(path => !string.Equals(path, tokenPath, StringComparison.Ordinal))
+            .ToList();
+
+    private static List<string> GetNormalizedTokenOrder(
+        IReadOnlyList<string>? existingOrder,
+        IReadOnlyList<LogicalTokenEntry> logicalTokens)
+    {
+        var tokenPaths = logicalTokens.Select(x => x.Path).ToList();
+        var pathSet = new HashSet<string>(tokenPaths, StringComparer.Ordinal);
+        var normalized = new List<string>(tokenPaths.Count);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var path in existingOrder ?? [])
+        {
+            if (string.IsNullOrWhiteSpace(path) || !pathSet.Contains(path) || !seen.Add(path))
+            {
+                continue;
+            }
+
+            normalized.Add(path);
+        }
+
+        foreach (var path in tokenPaths)
+        {
+            if (seen.Add(path))
+            {
+                normalized.Add(path);
+            }
+        }
+
+        return normalized;
+    }
 
     private static string GetFriendlyLabelFromPath(string path)
         => string.Join(' ', GetDisplaySegments(path).Select(GetFriendlySegment));

@@ -1,7 +1,6 @@
 import { css, html, type TemplateResult } from "@umbraco-cms/backoffice/external/lit";
 import type { UUISelectEvent } from "@umbraco-cms/backoffice/external/uui";
 import { renderField } from "../primitive-field";
-import { renderTypographyPreview } from "../primitive-preview/typography-preview";
 import type { TypographyValueModel } from "../../shared/token-types";
 
 const dimensionUnits = ["px", "rem"] as const;
@@ -11,23 +10,18 @@ const textTransforms = ["none", "uppercase", "lowercase", "capitalize"] as const
 export const typographyPrimitiveEditorStyles = css`
   .typography-stack {
     display: grid;
-    gap: var(--uui-size-space-5);
-  }
-
-  .typography-group {
-    display: grid;
     gap: var(--uui-size-space-4);
   }
 
   .typography-row {
     display: grid;
-    grid-template-columns: minmax(5rem, auto) minmax(0, 1fr) 5rem;
+    grid-template-columns: minmax(6rem, auto) minmax(0, 1fr) 5rem;
     gap: var(--uui-size-space-4);
     align-items: center;
   }
 
   .typography-row--wide {
-    grid-template-columns: minmax(5rem, auto) minmax(0, 1fr);
+    grid-template-columns: minmax(6rem, auto) minmax(0, 1fr);
   }
 
   .typography-label {
@@ -36,26 +30,11 @@ export const typographyPrimitiveEditorStyles = css`
     font-weight: 600;
   }
 
-  .typography-split {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--uui-size-space-4);
-  }
-
-  .typography-preview-row {
-    display: flex;
-    align-items: center;
-    gap: var(--uui-size-space-4);
-    min-width: 0;
-  }
-
-  .typography-preview-copy {
-    min-width: 0;
-    color: #5f6876;
-    font-size: 0.85rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  @media (max-width: 640px) {
+    .typography-row,
+    .typography-row--wide {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 `;
 
@@ -65,7 +44,6 @@ interface RenderTypographyPrimitiveValueFieldOptions {
   onFontFamilyInput: (event: Event) => void;
   onFontSizeInput: (event: Event) => void;
   onFontSizeUnitChange: (event: UUISelectEvent) => void;
-  onFontStyleChange: (event: UUISelectEvent) => void;
   onFontWeightInput: (event: Event) => void;
   onLetterSpacingInput: (event: Event) => void;
   onLetterSpacingUnitChange: (event: UUISelectEvent) => void;
@@ -84,127 +62,104 @@ export function renderTypographyPrimitiveValueField(
     error: options.error,
     content: html`
       <div class="typography-stack">
-        <div class="typography-group">
-          <div class="typography-row typography-row--wide">
-            <span class="typography-label">Family</span>
-            <uui-input
-              id="primitive-value"
-              .value=${options.value.fontFamily}
-              aria-invalid=${options.error ? "true" : "false"}
-              aria-describedby="primitive-value-error"
-              @input=${options.onFontFamilyInput}
-              @focusout=${options.onBlur}>
-            </uui-input>
-          </div>
-
-          <div class="typography-row">
-            <span class="typography-label">Size</span>
-            <uui-input
-              id="primitive-typography-font-size"
-              type="number"
-              step="any"
-              .value=${options.value.fontSize.value}
-              aria-invalid=${options.error ? "true" : "false"}
-              aria-describedby="primitive-value-error"
-              @input=${options.onFontSizeInput}
-              @focusout=${options.onBlur}>
-            </uui-input>
-            <uui-select
-              label="Font size unit"
-              .options=${dimensionUnits.map((unit) => ({
-                name: unit,
-                value: unit,
-                selected: unit === options.value.fontSize.unit
-              }))}
-              @change=${options.onFontSizeUnitChange}>
-            </uui-select>
-          </div>
+        <div class="typography-row typography-row--wide">
+          <span class="typography-label">Font Family</span>
+          <uui-input
+            id="primitive-value"
+            placeholder="Inter, Arial, sans-serif"
+            .value=${options.value.fontFamily}
+            aria-invalid=${options.error ? "true" : "false"}
+            aria-describedby="primitive-value-error"
+            @input=${options.onFontFamilyInput}
+            @focusout=${options.onBlur}>
+          </uui-input>
         </div>
 
-        <div class="typography-group typography-split">
-          <div class="typography-row typography-row--wide">
-            <span class="typography-label">Style</span>
-            <uui-select
-              label="Font style"
-              .options=${fontStyles.map((style) => ({
-                name: style,
-                value: style,
-                selected: style === options.value.fontStyle
-              }))}
-              @change=${options.onFontStyleChange}>
-            </uui-select>
-          </div>
-
-          <div class="typography-row typography-row--wide">
-            <span class="typography-label">Weight</span>
-            <uui-input
-              id="primitive-typography-font-weight"
-              .value=${options.value.fontWeight}
-              aria-invalid=${options.error ? "true" : "false"}
-              aria-describedby="primitive-value-error"
-              @input=${options.onFontWeightInput}
-              @focusout=${options.onBlur}>
-            </uui-input>
-          </div>
+        <div class="typography-row typography-row--wide">
+          <span class="typography-label">Font Weight</span>
+          <uui-input
+            id="primitive-typography-font-weight"
+            type="number"
+            step="100"
+            .value=${options.value.fontWeight}
+            aria-invalid=${options.error ? "true" : "false"}
+            aria-describedby="primitive-value-error"
+            @input=${options.onFontWeightInput}
+            @focusout=${options.onBlur}>
+          </uui-input>
         </div>
 
-        <div class="typography-group typography-split">
-          <div class="typography-row">
-            <span class="typography-label">Spacing</span>
-            <uui-input
-              id="primitive-typography-letter-spacing"
-              type="number"
-              step="any"
-              .value=${options.value.letterSpacing.value}
-              aria-invalid=${options.error ? "true" : "false"}
-              aria-describedby="primitive-value-error"
-              @input=${options.onLetterSpacingInput}
-              @focusout=${options.onBlur}>
-            </uui-input>
-            <uui-select
-              label="Letter spacing unit"
-              .options=${dimensionUnits.map((unit) => ({
-                name: unit,
-                value: unit,
-                selected: unit === options.value.letterSpacing.unit
-              }))}
-              @change=${options.onLetterSpacingUnitChange}>
-            </uui-select>
-          </div>
-
-          <div class="typography-row typography-row--wide">
-            <span class="typography-label">Line height</span>
-            <uui-input
-              id="primitive-typography-line-height"
-              type="number"
-              step="any"
-              .value=${options.value.lineHeight}
-              aria-invalid=${options.error ? "true" : "false"}
-              aria-describedby="primitive-value-error"
-              @input=${options.onLineHeightInput}
-              @focusout=${options.onBlur}>
-            </uui-input>
-          </div>
+        <div class="typography-row">
+          <span class="typography-label">Font Size</span>
+          <uui-input
+            id="primitive-typography-font-size"
+            type="number"
+            step="0.1"
+            .value=${options.value.fontSize.value}
+            aria-invalid=${options.error ? "true" : "false"}
+            aria-describedby="primitive-value-error"
+            @input=${options.onFontSizeInput}
+            @focusout=${options.onBlur}>
+          </uui-input>
+          <uui-select
+            label="Font size unit"
+            .options=${dimensionUnits.map((unit) => ({
+              name: unit,
+              value: unit,
+              selected: unit === options.value.fontSize.unit
+            }))}
+            @change=${options.onFontSizeUnitChange}>
+          </uui-select>
         </div>
 
-        <div class="typography-group">
-          <div class="typography-row typography-row--wide">
-            <span class="typography-label">Transform</span>
-            <uui-select
-              label="Text transform"
-              .options=${textTransforms.map((transform) => ({
-                name: transform,
-                value: transform,
-                selected: transform === options.value.textTransform
-              }))}
-              @change=${options.onTextTransformChange}>
-            </uui-select>
-          </div>
+        <div class="typography-row typography-row--wide">
+          <span class="typography-label">Line Height</span>
+          <uui-input
+            id="primitive-typography-line-height"
+            type="number"
+            step="0.1"
+            .value=${options.value.lineHeight}
+            aria-invalid=${options.error ? "true" : "false"}
+            aria-describedby="primitive-value-error"
+            @input=${options.onLineHeightInput}
+            @focusout=${options.onBlur}>
+          </uui-input>
         </div>
 
-        <div class="typography-preview-row">
-          ${renderTypographyPreview(options.value)}
-          <span class="typography-preview-copy">${formatTypographyDisplayValue(options.value)}</span>
+        <div class="typography-row">
+          <span class="typography-label">Letter Spacing</span>
+          <uui-input
+            id="primitive-typography-letter-spacing"
+            type="number"
+            step="0.1"
+            .value=${options.value.letterSpacing.value}
+            aria-invalid=${options.error ? "true" : "false"}
+            aria-describedby="primitive-value-error"
+            @input=${options.onLetterSpacingInput}
+            @focusout=${options.onBlur}>
+          </uui-input>
+          <uui-select
+            label="Letter spacing unit"
+            .options=${dimensionUnits.map((unit) => ({
+              name: unit,
+              value: unit,
+              selected: unit === options.value.letterSpacing.unit
+            }))}
+            @change=${options.onLetterSpacingUnitChange}>
+          </uui-select>
+        </div>
+
+        <div class="typography-row typography-row--wide">
+          <span class="typography-label">Text Transform</span>
+          <uui-select
+            label="Text transform"
+            .options=${textTransforms.map((transform) => ({
+              name: transform,
+              value: transform,
+              selected: transform === options.value.textTransform
+            }))}
+            @change=${options.onTextTransformChange}>
+          </uui-select>
         </div>
       </div>
     `
@@ -265,14 +220,6 @@ export function isValidTypography(value?: TypographyValueModel): boolean {
   return getTypographyValueError(value) === "";
 }
 
-export function formatTypographyDisplayValue(value?: TypographyValueModel): string {
-  if (!value) {
-    return "";
-  }
-
-  return `${formatTypographyFamily(value.fontFamily)} · ${Number(value.fontSize.value)}${value.fontSize.unit} / ${value.lineHeight.trim()} · ${value.fontWeight.trim()}`;
-}
-
 export function buildTypographyPreviewStyle(value?: TypographyValueModel, resolvedShorthand?: string): string {
   if (!value) {
     return "";
@@ -296,28 +243,12 @@ export function buildTypographyPreviewStyle(value?: TypographyValueModel, resolv
   ].join(" ");
 }
 
-function formatTypographyFamily(value: string): string {
-  const trimmedValue = value.trim();
-  if (isReference(trimmedValue)) {
-    const reference = trimmedValue.slice(1, -1);
-    const alias = reference.split(".").at(-1) ?? reference;
-    return alias.replace(/-/g, " ");
-  }
-
-  return buildFontFamilyLabel(trimmedValue);
-}
-
 function buildFontFamilyCssValue(value: string): string {
   return value
     .split(",")
     .map((segment) => segment.trim())
     .filter(Boolean)
     .join(", ");
-}
-
-function buildFontFamilyLabel(value: string): string {
-  const firstSegment = value.split(",")[0]?.trim().replace(/^['"]+|['"]+$/g, "");
-  return firstSegment || "Font";
 }
 
 function isReference(value: string): boolean {

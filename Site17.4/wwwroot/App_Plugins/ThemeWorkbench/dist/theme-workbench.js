@@ -1,4 +1,4 @@
-import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoffice/external/lit";import{UmbLitElement as ne}from"@umbraco-cms/backoffice/lit-element";import"@umbraco-cms/backoffice/external/uui";import{UmbModalToken as Le,UMB_MODAL_MANAGER_CONTEXT as oe}from"@umbraco-cms/backoffice/modal";import{UMB_AUTH_CONTEXT as je}from"@umbraco-cms/backoffice/auth";const se={color:{label:"Color",pathPrefix:"color"},fontWeight:{label:"Font Weight",pathPrefix:"font-weight"},fontFamily:{label:"Font Family",pathPrefix:"font-family"},number:{label:"Number",pathPrefix:"number"},duration:{label:"Duration",pathPrefix:"duration"},dimension:{label:"Dimension",pathPrefix:"dimension"},shadow:{label:"Shadow",pathPrefix:"shadow"},border:{label:"Border",pathPrefix:"border"},typography:{label:"Typography",pathPrefix:"typography"}};function le(t){return t.trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/-+/g,"-").replace(/^-|-$/g,"")}function z(t,e="color"){const i=le(t);return i?`${de(e)}.${i}`:""}function Ue(t){const e=t.indexOf(".");return e>=0?t.slice(e+1):t}function G(t){return se[t].label}function de(t){return se[t].pathPrefix}function qe(t){return t.length<2?"Alias must be at least 2 characters.":/^[a-z]/.test(t)?/^[a-z0-9-]+$/.test(t)?/--/.test(t)?"Alias cannot contain repeated hyphens.":/[a-z0-9]$/.test(t)?"":"Alias must end with a letter or number.":"Alias can only use lowercase letters, numbers and hyphens.":"Alias must start with a letter."}function Je(t,e="color"){const i=le(t),r=i?`${de(e)}.${i}`:"";return t.trim()?{alias:i,path:r,errorMessage:qe(i)}:{alias:i,path:r,errorMessage:"Name is required."}}const ue=s`
+import{css as d,nothing as h,html as a,LitElement as $}from"@umbraco-cms/backoffice/external/lit";import{UmbLitElement as ne}from"@umbraco-cms/backoffice/lit-element";import"@umbraco-cms/backoffice/external/uui";import{UmbModalToken as Le,UMB_MODAL_MANAGER_CONTEXT as oe}from"@umbraco-cms/backoffice/modal";import{UMB_AUTH_CONTEXT as je}from"@umbraco-cms/backoffice/auth";const se={color:{label:"Color",pathPrefix:"color"},fontWeight:{label:"Font Weight",pathPrefix:"font-weight"},fontFamily:{label:"Font Family",pathPrefix:"font-family"},number:{label:"Number",pathPrefix:"number"},duration:{label:"Duration",pathPrefix:"duration"},dimension:{label:"Dimension",pathPrefix:"dimension"},shadow:{label:"Shadow",pathPrefix:"shadow"},border:{label:"Border",pathPrefix:"border"},typography:{label:"Typography",pathPrefix:"typography"}};function le(t){return t.trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/-+/g,"-").replace(/^-|-$/g,"")}function B(t,e="color"){const i=le(t);return i?`${de(e)}.${i}`:""}function Ue(t){const e=t.indexOf(".");return e>=0?t.slice(e+1):t}function J(t){return se[t].label}function de(t){return se[t].pathPrefix}function qe(t){return t.length<2?"Alias must be at least 2 characters.":/^[a-z]/.test(t)?/^[a-z0-9-]+$/.test(t)?/--/.test(t)?"Alias cannot contain repeated hyphens.":/[a-z0-9]$/.test(t)?"":"Alias must end with a letter or number.":"Alias can only use lowercase letters, numbers and hyphens.":"Alias must start with a letter."}function He(t,e="color"){const i=le(t),r=i?`${de(e)}.${i}`:"";return t.trim()?{alias:i,path:r,errorMessage:qe(i)}:{alias:i,path:r,errorMessage:"Name is required."}}const ue=d`
   .field {
     display: grid;
     gap: 0.5rem;
@@ -20,15 +20,15 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
       <div class="field">
         <uui-label for=${t.forId}>${t.label}${t.required?" *":""}</uui-label>
         ${t.content}
-        ${t.error?a`<p id=${`${t.forId}-error`} class="validation">${t.error}</p>`:u}
-        ${t.helpText?a`<p class="hint">${t.helpText}</p>`:u}
+        ${t.error?a`<p id=${`${t.forId}-error`} class="validation">${t.error}</p>`:h}
+        ${t.helpText?a`<p class="hint">${t.helpText}</p>`:h}
       </div>
     </uui-form-layout-item>
-  `}const ce=s`
+  `}const he=d`
   .label-input {
     width: 100%;
   }
-`;function He(t){return l({label:"Name",forId:"primitive-label",required:!0,error:t.error,content:a`
+`;function Je(t){return l({label:"Name",forId:"primitive-label",required:!0,error:t.error,content:a`
       <uui-input
         class="label-input"
         id="primitive-label"
@@ -49,7 +49,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
           readonly>
         </uui-input-lock>
       </uui-input>
-    `})}function Ge(t){return t?a`<uui-alert color="danger">${t}</uui-alert>`:u}const he=s`
+    `})}function Ge(t){return t?a`<uui-alert color="danger">${t}</uui-alert>`:h}const ce=d`
   :host {
     display: block;
     min-height: 0;
@@ -149,10 +149,10 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
       @click=${t.onClose}
       @keydown=${e=>{e.key==="Escape"&&(e.preventDefault(),t.onClose())}}>
       <div class="frame" @click=${e=>e.stopPropagation()}>
-        ${U(t)}
+        ${j(t)}
       </div>
     </div>
-  `}function U(t,e=!1){return a`
+  `}function j(t,e=!1){return a`
     <div class=${e?"panel panel--embedded":"panel"}>
       <div id="header">
         <h3 id="headline">${t.title}</h3>
@@ -188,7 +188,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
         </uui-button>
       </umb-footer-layout>
     </div>
-  `}const me=s`
+  `}const me=d`
   :host {
     --theme-workbench-preview-size: 42px;
     --theme-workbench-preview-inner-size: 26px;
@@ -276,10 +276,28 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
   }
 
   .primitive-preview__typography-sample {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--theme-workbench-preview-inner-size);
+    height: var(--theme-workbench-preview-inner-size);
     color: var(--theme-workbench-preview-foreground);
-    font-size: 0.95rem;
+    font-size: 0.8rem;
     line-height: 1;
+    overflow: hidden;
+    text-align: center;
+  }
+
+  .primitive-preview--typography {
+    --theme-workbench-preview-inner-size: 20px;
+  }
+
+  .primitive-preview--large.primitive-preview--typography {
+    --theme-workbench-preview-inner-size: 56px;
+  }
+
+  .primitive-preview--large .primitive-preview__typography-sample {
+    font-size: 1.4rem;
   }
 
   .primitive-preview--dimension {
@@ -333,7 +351,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
     right: 0;
     transform: translateY(-50%) rotate(135deg);
   }
-`;function g(t,e={}){const i=Xe(e),r=e.style??u;return e.tagName==="div"?a`
+`;function b(t,e={}){const i=Xe(e),r=e.style??h;return e.tagName==="div"?a`
       <div class=${i} style=${r} aria-hidden="true">
         ${t}
       </div>
@@ -341,11 +359,11 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
     <span class=${i} style=${r} aria-hidden="true">
       ${t}
     </span>
-  `}function Xe(t){const e=["primitive-preview"];return t.size==="large"&&e.push("primitive-preview--large"),t.size==="compact"&&e.push("primitive-preview--compact"),t.className&&e.push(t.className),e.join(" ")}function R(t,e={}){return g(a`<span class="primitive-preview__swatch" style=${`--swatch:${t}`}></span>`,{size:e.size})}function _(t,e,i={}){const r=e?.trim()||Ye(t);return g(a`
+  `}function Xe(t){const e=["primitive-preview"];return t.size==="large"&&e.push("primitive-preview--large"),t.size==="compact"&&e.push("primitive-preview--compact"),t.className&&e.push(t.className),e.join(" ")}function V(t,e={}){return b(a`<span class="primitive-preview__swatch" style=${`--swatch:${t}`}></span>`,{size:e.size})}function z(t,e,i={}){const r=e?.trim()||Ke(t);return b(a`
       <span
         class=${i.fill?"primitive-preview__tile primitive-preview__tile--fill primitive-preview__border-tile":"primitive-preview__tile primitive-preview__border-tile"}
         style=${r?`border:${r};`:""}></span>
-    `)}function Ye(t){return t?`${Number(t.width.value.trim())}${t.width.unit} ${t.style} ${Ke(t.color)}`.trim():""}function Ke(t){const e=t.trim(),i=e.match(/^\{([^}]+)\}$/);return i?`var(--${i[1].replaceAll(".","-")})`:e}function N(t={}){const e=Ze(t.value,t.unit),i=e>0,r=i&&e<10;return t.layout==="full"?g(a`<span class="dimension-preview__line"></span>`,{tagName:"div",className:["primitive-preview--dimension","primitive-preview--dimension-full",r?"primitive-preview--dimension-small":"",i?"":"primitive-preview--dimension-hidden"].filter(Boolean).join(" "),style:`--dimension-preview-width:${e}px;`}):g(a`<span class="primitive-preview__sample" style="--theme-workbench-preview-sample-size:1rem">↔</span>`,{size:t.size,className:"",style:void 0})}function Ze(t,e){const i=t?.trim()??"";if(!i)return 0;const r=Number(i);return!Number.isFinite(r)||r<=0?0:Math.min(180,r*(e==="rem"?16:1))}function O(t,e={}){const i=Qe(t);return g(a`<span class="primitive-preview__sample" style=${`font-weight:${i}`}>${e.sampleText??"Aa"}</span>`,{size:e.size,className:"primitive-preview--font-weight"})}function Qe(t){const e=Number.parseInt(t,10);return Number.isInteger(e)&&e>=1&&e<=1e3?String(e):"400"}function A(t,e={}){return e.size,g(a`<span>𝑥</span>`)}const ve=["px","rem"],et=s`
+    `)}function Ke(t){return t?`${Number(t.width.value.trim())}${t.width.unit} ${t.style} ${Ye(t.color)}`.trim():""}function Ye(t){const e=t.trim(),i=e.match(/^\{([^}]+)\}$/);return i?`var(--${i[1].replaceAll(".","-")})`:e}function _(t={}){const e=Ze(t.value,t.unit),i=e>0,r=i&&e<10;return t.layout==="full"?b(a`<span class="dimension-preview__line"></span>`,{tagName:"div",className:["primitive-preview--dimension","primitive-preview--dimension-full",r?"primitive-preview--dimension-small":"",i?"":"primitive-preview--dimension-hidden"].filter(Boolean).join(" "),style:`--dimension-preview-width:${e}px;`}):b(a`<span class="primitive-preview__sample" style="--theme-workbench-preview-sample-size:1.1rem">↔</span>`,{size:t.size,className:"",style:void 0})}function Ze(t,e){const i=t?.trim()??"";if(!i)return 0;const r=Number(i);return!Number.isFinite(r)||r<=0?0:Math.min(180,r*(e==="rem"?16:1))}function N(t,e={}){const i=Qe(t);return b(a`<span class="primitive-preview__sample" style=${`font-weight:${i}`}>${e.sampleText??"Aa"}</span>`,{size:e.size,className:"primitive-preview--font-weight"})}function Qe(t){const e=Number.parseInt(t,10);return Number.isInteger(e)&&e>=1&&e<=1e3?String(e):"400"}function O(t,e={}){return e.size,b(a`<span>𝑥</span>`)}const ve=["px","rem"],et=d`
   .shadow-stack {
     display: grid;
     gap: var(--uui-size-space-4);
@@ -416,13 +434,13 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
 `;function tt(t){return l({label:"Value",forId:"primitive-value",required:!0,error:t.error,content:a`
       <div class="shadow-stack">
         <div class="shadow-split">
-          ${P("offsetX","Offset X",t.value.offsetX,t)}
-          ${P("offsetY","Offset Y",t.value.offsetY,t)}
+          ${T("offsetX","Offset X",t.value.offsetX,t)}
+          ${T("offsetY","Offset Y",t.value.offsetY,t)}
         </div>
 
         <div class="shadow-split">
-          ${P("blur","Blur",t.value.blur,t)}
-          ${P("spread","Spread",t.value.spread,t)}
+          ${T("blur","Blur",t.value.blur,t)}
+          ${T("spread","Spread",t.value.spread,t)}
         </div>
 
         <div class="shadow-field">
@@ -442,15 +460,15 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
               .value=${t.value.color}
               aria-invalid=${t.error?"true":"false"}
               aria-describedby="primitive-value-error"
-              @click=${e=>X(e)}
-              @focus=${e=>X(e)}
+              @click=${e=>G(e)}
+              @focus=${e=>G(e)}
               @input=${t.onColorInput}
               @focusout=${t.onBlur}>
             </uui-input>
           </div>
         </div>
       </div>
-    `})}function fe(t){if(!t)return"Offset X must be a valid number.";const e=E(t.offsetX.value,!0,"Offset X must be a valid number.");if(e)return e;const i=E(t.offsetY.value,!0,"Offset Y must be a valid number.");if(i)return i;const r=E(t.blur.value,!1,"Blur must be zero or greater.");if(r)return r;const n=E(t.spread.value,!0,"Spread must be a valid number.");if(n)return n;if(![t.offsetX.unit,t.offsetY.unit,t.blur.unit,t.spread.unit].every(at))return"Shadow unit must be px or rem.";const o=t.color.trim();return!o||!/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(o)?"Shadow colour is required.":""}function it(t){return fe(t)===""}function rt(t){return t?[C(t.offsetX),C(t.offsetY),C(t.blur),C(t.spread),t.color.trim()].filter(Boolean).join(" "):""}function E(t,e,i){const r=t.trim();if(!r)return i;const n=Number(r);return!Number.isFinite(n)||!e&&n<0?i:""}function at(t){return ve.includes(t)}function C(t){const e=Number(t.value.trim());return Number.isFinite(e)?e===0?"0":`${nt(t.value)}${t.unit}`:""}function nt(t){const e=Number(t.trim());return Number.isFinite(e)?String(e):t.trim()}function ot(t){return/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(t.trim())?t.trim():"#000000"}function P(t,e,i,r){return a`
+    `})}function fe(t){if(!t)return"Offset X must be a valid number.";const e=C(t.offsetX.value,!0,"Offset X must be a valid number.");if(e)return e;const i=C(t.offsetY.value,!0,"Offset Y must be a valid number.");if(i)return i;const r=C(t.blur.value,!1,"Blur must be zero or greater.");if(r)return r;const n=C(t.spread.value,!0,"Spread must be a valid number.");if(n)return n;if(![t.offsetX.unit,t.offsetY.unit,t.blur.unit,t.spread.unit].every(at))return"Shadow unit must be px or rem.";const o=t.color.trim();return!o||!/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(o)?"Shadow colour is required.":""}function it(t){return fe(t)===""}function rt(t){return t?[P(t.offsetX),P(t.offsetY),P(t.blur),P(t.spread),t.color.trim()].filter(Boolean).join(" "):""}function C(t,e,i){const r=t.trim();if(!r)return i;const n=Number(r);return!Number.isFinite(n)||!e&&n<0?i:""}function at(t){return ve.includes(t)}function P(t){const e=Number(t.value.trim());return Number.isFinite(e)?e===0?"0":`${nt(t.value)}${t.unit}`:""}function nt(t){const e=Number(t.trim());return Number.isFinite(e)?String(e):t.trim()}function ot(t){return/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(t.trim())?t.trim():"#000000"}function T(t,e,i,r){return a`
     <div class="shadow-field">
       <span class="shadow-label">${e}</span>
       <div class="shadow-row">
@@ -472,9 +490,9 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
         </uui-select>
       </div>
     </div>
-  `}function X(t){const e=t.currentTarget?.getRootNode();(e instanceof ShadowRoot?e.querySelector("#primitive-shadow-picker"):null)?.click()}function W(t,e={}){const i=rt(t);return g(a`
+  `}function G(t){const e=t.currentTarget?.getRootNode();(e instanceof ShadowRoot?e.querySelector("#primitive-shadow-picker"):null)?.click()}function A(t,e={}){const i=rt(t);return b(a`
       <span class="primitive-preview__tile primitive-preview__shadow-tile" style=${i?`box-shadow:${i};`:""}></span>
-    `,{size:e.size})}function F(t="color"){return{type:t,label:"",path:"",originalPath:"",value:p(t),unit:ge(t),shadow:t==="shadow"?x():void 0,border:t==="border"?f():void 0,typography:t==="typography"?w():void 0,description:""}}function p(t){switch(t){case"dimension":case"duration":case"number":case"fontFamily":case"shadow":case"border":case"typography":return"";case"fontWeight":return"400";default:return""}}function ge(t){return t==="duration"?"ms":t==="dimension"?"px":""}function x(){return{offsetX:{value:"0",unit:"px"},offsetY:{value:"4",unit:"px"},blur:{value:"12",unit:"px"},spread:{value:"0",unit:"px"},color:"#00000033"}}function f(){return{width:{value:"1",unit:"px"},style:"solid",color:"#d0d5dd"}}function w(){return{fontFamily:"Arial, sans-serif",fontSize:{value:"1",unit:"rem"},fontStyle:"normal",fontWeight:"400",letterSpacing:{value:"0",unit:"px"},lineHeight:"1.5",textTransform:"none"}}const st=s`
+    `,{size:e.size})}function F(t="color"){return{type:t,label:"",path:"",originalPath:"",value:v(t),unit:ge(t),shadow:t==="shadow"?S():void 0,border:t==="border"?g():void 0,typography:t==="typography"?k():void 0,description:""}}function v(t){switch(t){case"dimension":case"duration":case"number":case"fontFamily":case"shadow":case"border":case"typography":return"";case"fontWeight":return"400";default:return""}}function ge(t){return t==="duration"?"ms":t==="dimension"?"px":""}function S(){return{offsetX:{value:"0",unit:"px"},offsetY:{value:"4",unit:"px"},blur:{value:"12",unit:"px"},spread:{value:"0",unit:"px"},color:"#00000033"}}function g(){return{width:{value:"1",unit:"px"},style:"solid",color:"#d0d5dd"}}function k(){return{fontFamily:"Arial, sans-serif",fontSize:{value:"1",unit:"rem"},fontStyle:"normal",fontWeight:"400",letterSpacing:{value:"0",unit:"px"},lineHeight:"1.5",textTransform:"none"}}const st=d`
   .value-inputs {
     position: relative;
   }
@@ -525,7 +543,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
           <uui-icon slot="prepend" class="value-icon" name="icon-palette" aria-hidden="true"></uui-icon>
         </uui-input>
       </div>
-    `})}function dt(t){const e=t.trim();return e?q(e)?"":"Enter a valid hex colour, for example #0055ff.":"Value cannot be empty."}function q(t){return/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(t.trim())}function ut(t){return q(t)?ct(t.trim()):"#000000"}function ct(t){if(t.length===4){const[,e,i,r]=t;return`#${e}${e}${i}${i}${r}${r}`.toLowerCase()}return t.slice(0,7).toLowerCase()}const be=[{name:"100 Thin",value:"100",label:"Thin"},{name:"200 Extra Light",value:"200",label:"Extra Light"},{name:"300 Light",value:"300",label:"Light"},{name:"400 Regular",value:"400",label:"Regular"},{name:"500 Medium",value:"500",label:"Medium"},{name:"600 Semi Bold",value:"600",label:"Semi Bold"},{name:"700 Bold",value:"700",label:"Bold"},{name:"800 Extra Bold",value:"800",label:"Extra Bold"},{name:"900 Black",value:"900",label:"Black"}],ht=s`
+    `})}function dt(t){const e=t.trim();return e?U(e)?"":"Enter a valid hex colour, for example #0055ff.":"Value cannot be empty."}function U(t){return/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(t.trim())}function ut(t){return U(t)?ht(t.trim()):"#000000"}function ht(t){if(t.length===4){const[,e,i,r]=t;return`#${e}${e}${i}${i}${r}${r}`.toLowerCase()}return t.slice(0,7).toLowerCase()}const be=[{name:"100 Thin",value:"100",label:"Thin"},{name:"200 Extra Light",value:"200",label:"Extra Light"},{name:"300 Light",value:"300",label:"Light"},{name:"400 Regular",value:"400",label:"Regular"},{name:"500 Medium",value:"500",label:"Medium"},{name:"600 Semi Bold",value:"600",label:"Semi Bold"},{name:"700 Bold",value:"700",label:"Bold"},{name:"800 Extra Bold",value:"800",label:"Extra Bold"},{name:"900 Black",value:"900",label:"Black"}],ct=d`
   .value-inputs {
     display: flex;
     gap: var(--uui-size-space-4);
@@ -570,7 +588,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
               </uui-input>
             `:a``}
       </div>
-    `})}function mt(t){const e=t.trim();if(!e)return"Please enter a font weight by entering a number between 1 and 1000.";if(!/^\d+$/.test(e))return"Font weight must be a number.";const i=Number.parseInt(e,10);return i>=1&&i<=1e3?"":"Font weight must be between 1 and 1000."}function vt(t){if(!/^\d+$/.test(t))return!1;const e=Number.parseInt(t,10);return e>=1&&e<=1e3}function T(t){return be.some(e=>e.value===t.trim())?t.trim():"__custom__"}const ft=s`
+    `})}function mt(t){const e=t.trim();if(!e)return"Please enter a font weight by entering a number between 1 and 1000.";if(!/^\d+$/.test(e))return"Font weight must be a number.";const i=Number.parseInt(e,10);return i>=1&&i<=1e3?"":"Font weight must be between 1 and 1000."}function vt(t){if(!/^\d+$/.test(t))return!1;const e=Number.parseInt(t,10);return e>=1&&e<=1e3}function D(t){return be.some(e=>e.value===t.trim())?t.trim():"__custom__"}const ft=d`
   .font-family-stack {
     display: grid;
     gap: var(--uui-size-space-4);
@@ -588,7 +606,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
           @focusout=${t.onBlur}>
         </uui-input>
       </div>
-    `})}function ye(t){const e=t.trim();return e?e.length<2?"Font family must be at least 2 characters.":$e(e)?"":"Font family contains unsupported characters.":"Please enter a font family."}function bt(t){return ye(t)===""}function we(t){const e=t.trim();return $e(e)?`font-family: ${e};`:""}function $e(t){return!t||/[<>{};]/.test(t)?!1:!/script/i.test(t)}const yt=/(px|rem|em|%|vh|vw|ms|s)\s*$/i,wt=/^-?(?:\d+\.?\d*|\.\d+)$/,$t=s`
+    `})}function ye(t){const e=t.trim();return e?e.length<2?"Font family must be at least 2 characters.":ke(e)?"":"Font family contains unsupported characters.":"Please enter a font family."}function bt(t){return ye(t)===""}function we(t){const e=t.trim();return ke(e)?`font-family: ${e};`:""}function ke(t){return!t||/[<>{};]/.test(t)?!1:!/script/i.test(t)}const yt=/(px|rem|em|%|vh|vw|ms|s)\s*$/i,wt=/^-?(?:\d+\.?\d*|\.\d+)$/,kt=d`
   .number-inputs {
     display: block;
   }
@@ -596,7 +614,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
   .number-value {
     width: 100%;
   }
-`;function kt(t){return l({label:"Value",forId:"primitive-value",required:!0,error:t.error,content:a`
+`;function $t(t){return l({label:"Value",forId:"primitive-value",required:!0,error:t.error,content:a`
       <div class="number-inputs">
         <uui-input
           id="primitive-value"
@@ -614,7 +632,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
           @focusout=${t.onBlur}>
         </uui-input>
       </div>
-    `})}function xt(t){const e=t.trim();return e?J(e)?"Number primitives cannot contain CSS units.":ke(e)?"":"Value must be a valid number.":"Please enter a number."}function ke(t){const e=t.trim();if(!e||J(e)||!wt.test(e))return!1;const i=Number(e);return Number.isFinite(i)}function St(t){const e=t.trim();return!e||!J(e)&&/^-?(?:\d*\.?\d*)$/.test(e)}function J(t){return yt.test(t)}const xe=["ms","s"],Ft=s`
+    `})}function xt(t){const e=t.trim();return e?q(e)?"Number primitives cannot contain CSS units.":$e(e)?"":"Value must be a valid number.":"Please enter a number."}function $e(t){const e=t.trim();if(!e||q(e)||!wt.test(e))return!1;const i=Number(e);return Number.isFinite(i)}function St(t){const e=t.trim();return!e||!q(e)&&/^-?(?:\d*\.?\d*)$/.test(e)}function q(t){return yt.test(t)}const xe=["ms","s"],Et=d`
   .duration-inputs {
     display: flex;
     align-items: center;
@@ -630,7 +648,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
   .duration-unit {
     flex: 0 0 5rem;
   }
-`;function Et(t){return l({label:"Value",forId:"primitive-value",required:!0,error:t.error,content:a`
+`;function Ft(t){return l({label:"Value",forId:"primitive-value",required:!0,error:t.error,content:a`
       <div class="duration-inputs">
         <uui-input
           id="primitive-value"
@@ -656,7 +674,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
           @change=${t.onUnitChange}>
         </uui-select>
       </div>
-    `})}function Se(t,e){const i=t.trim();if(!i)return"Please enter a duration value.";if(!Dt(i))return"Duration must be a valid number.";const r=Number(i);return Number.isFinite(r)?r<0?"Duration cannot be negative.":Pt(e)?"":"Duration unit must be ms or s.":"Duration must be a valid number."}function Ct(t,e){return Se(t,e)===""}function Pt(t){return xe.includes(t)}function Tt(t){const e=t.trim();return!e||/^(?:\d*\.?\d*)$/.test(e)}function Dt(t){return/^(?:\d+\.?\d*|\.\d+)$/.test(t)}const Fe=["px","rem"],Mt=s`
+    `})}function Se(t,e){const i=t.trim();if(!i)return"Please enter a duration value.";if(!Dt(i))return"Duration must be a valid number.";const r=Number(i);return Number.isFinite(r)?r<0?"Duration cannot be negative.":Pt(e)?"":"Duration unit must be ms or s.":"Duration must be a valid number."}function Ct(t,e){return Se(t,e)===""}function Pt(t){return xe.includes(t)}function Tt(t){const e=t.trim();return!e||/^(?:\d*\.?\d*)$/.test(e)}function Dt(t){return/^(?:\d+\.?\d*|\.\d+)$/.test(t)}const Ee=["px","rem"],Mt=d`
   .dimension-inputs {
     display: flex;
     align-items: center;
@@ -692,11 +710,11 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
           id="primitive-dimension-unit"
           class="dimension-unit"
           label="Dimension unit"
-          .options=${Fe.map(e=>({name:e,value:e,selected:e===t.unit}))}
+          .options=${Ee.map(e=>({name:e,value:e,selected:e===t.unit}))}
           @change=${t.onUnitChange}>
         </uui-select>
       </div>
-    `})}function Ee(t,e){const i=t.trim();if(!i)return"Please enter a dimension value.";if(!Rt(i))return"Dimension must be a valid number.";const r=Number(i);return Number.isFinite(r)?r!==0&&!e.trim()?"Non-zero dimensions require a unit.":Bt(e)?"":"Dimension unit must be px or rem.":"Dimension must be a valid number."}function Vt(t,e){return Ee(t,e)===""}function Bt(t){return Fe.includes(t)}function zt(t){const e=t.trim();return!e||/^(?:\d*\.?\d*)$/.test(e)}function Rt(t){return/^(?:\d+\.?\d*|\.\d+)$/.test(t)}const Ce=["px","rem"],Pe=["solid","dashed","dotted","double","none"],_t=s`
+    `})}function Fe(t,e){const i=t.trim();if(!i)return"Please enter a dimension value.";if(!zt(i))return"Dimension must be a valid number.";const r=Number(i);return Number.isFinite(r)?r!==0&&!e.trim()?"Non-zero dimensions require a unit.":Bt(e)?"":"Dimension unit must be px or rem.":"Dimension must be a valid number."}function Rt(t,e){return Fe(t,e)===""}function Bt(t){return Ee.includes(t)}function Vt(t){const e=t.trim();return!e||/^(?:\d*\.?\d*)$/.test(e)}function zt(t){return/^(?:\d+\.?\d*|\.\d+)$/.test(t)}const Ce=["px","rem"],Pe=["solid","dashed","dotted","double","none"],_t=d`
   .border-stack {
     display: grid;
     gap: var(--uui-size-space-4);
@@ -816,26 +834,21 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
           </div>
         </div>
       </div>
-    `})}function Te(t){if(!t)return"Border width must be a valid positive number.";const e=t.width.value.trim();if(!e)return"Border width must be a valid positive number.";const i=Number(e);if(!Number.isFinite(i)||i<=0)return"Border width must be a valid positive number.";if(!Ce.includes(t.width.unit))return"Border width unit must be px or rem.";if(!Pe.includes(t.style))return"Border style is invalid.";const r=t.color.trim();return r?At(r)?"":"Border colour must be a hex value or token reference.":"Border colour is required."}function Ot(t){return Te(t)===""}function At(t){return/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(t)||/^\{[^}]+\}$/.test(t)}function Wt(t){return/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(t.trim())?t.trim():"#000000"}function L(t,e){return g(a`<span class="primitive-preview__typography-sample" style=${Jt(t,e)}>Ag</span>`)}const I=["px","rem"],De=["normal","italic"],Me=["none","uppercase","lowercase","capitalize"],Lt=s`
+    `})}function Te(t){if(!t)return"Border width must be a valid positive number.";const e=t.width.value.trim();if(!e)return"Border width must be a valid positive number.";const i=Number(e);if(!Number.isFinite(i)||i<=0)return"Border width must be a valid positive number.";if(!Ce.includes(t.width.unit))return"Border width unit must be px or rem.";if(!Pe.includes(t.style))return"Border style is invalid.";const r=t.color.trim();return r?At(r)?"":"Border colour must be a hex value or token reference.":"Border colour is required."}function Ot(t){return Te(t)===""}function At(t){return/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(t)||/^\{[^}]+\}$/.test(t)}function Wt(t){return/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(t.trim())?t.trim():"#000000"}const R=["px","rem"],Lt=["normal","italic"],De=["none","uppercase","lowercase","capitalize"],jt=d`
   .typography-stack {
-    display: grid;
-    gap: var(--uui-size-space-5);
-  }
-
-  .typography-group {
     display: grid;
     gap: var(--uui-size-space-4);
   }
 
   .typography-row {
     display: grid;
-    grid-template-columns: minmax(5rem, auto) minmax(0, 1fr) 5rem;
+    grid-template-columns: minmax(6rem, auto) minmax(0, 1fr) 5rem;
     gap: var(--uui-size-space-4);
     align-items: center;
   }
 
   .typography-row--wide {
-    grid-template-columns: minmax(5rem, auto) minmax(0, 1fr);
+    grid-template-columns: minmax(6rem, auto) minmax(0, 1fr);
   }
 
   .typography-label {
@@ -844,137 +857,103 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
     font-weight: 600;
   }
 
-  .typography-split {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--uui-size-space-4);
+  @media (max-width: 640px) {
+    .typography-row,
+    .typography-row--wide {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
-
-  .typography-preview-row {
-    display: flex;
-    align-items: center;
-    gap: var(--uui-size-space-4);
-    min-width: 0;
-  }
-
-  .typography-preview-copy {
-    min-width: 0;
-    color: #5f6876;
-    font-size: 0.85rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-`;function jt(t){return l({label:"Value",forId:"primitive-value",required:!0,error:t.error,content:a`
+`;function Ut(t){return l({label:"Value",forId:"primitive-value",required:!0,error:t.error,content:a`
       <div class="typography-stack">
-        <div class="typography-group">
-          <div class="typography-row typography-row--wide">
-            <span class="typography-label">Family</span>
-            <uui-input
-              id="primitive-value"
-              .value=${t.value.fontFamily}
-              aria-invalid=${t.error?"true":"false"}
-              aria-describedby="primitive-value-error"
-              @input=${t.onFontFamilyInput}
-              @focusout=${t.onBlur}>
-            </uui-input>
-          </div>
-
-          <div class="typography-row">
-            <span class="typography-label">Size</span>
-            <uui-input
-              id="primitive-typography-font-size"
-              type="number"
-              step="any"
-              .value=${t.value.fontSize.value}
-              aria-invalid=${t.error?"true":"false"}
-              aria-describedby="primitive-value-error"
-              @input=${t.onFontSizeInput}
-              @focusout=${t.onBlur}>
-            </uui-input>
-            <uui-select
-              label="Font size unit"
-              .options=${I.map(e=>({name:e,value:e,selected:e===t.value.fontSize.unit}))}
-              @change=${t.onFontSizeUnitChange}>
-            </uui-select>
-          </div>
+        <div class="typography-row typography-row--wide">
+          <span class="typography-label">Font Family</span>
+          <uui-input
+            id="primitive-value"
+            placeholder="Inter, Arial, sans-serif"
+            .value=${t.value.fontFamily}
+            aria-invalid=${t.error?"true":"false"}
+            aria-describedby="primitive-value-error"
+            @input=${t.onFontFamilyInput}
+            @focusout=${t.onBlur}>
+          </uui-input>
         </div>
 
-        <div class="typography-group typography-split">
-          <div class="typography-row typography-row--wide">
-            <span class="typography-label">Style</span>
-            <uui-select
-              label="Font style"
-              .options=${De.map(e=>({name:e,value:e,selected:e===t.value.fontStyle}))}
-              @change=${t.onFontStyleChange}>
-            </uui-select>
-          </div>
-
-          <div class="typography-row typography-row--wide">
-            <span class="typography-label">Weight</span>
-            <uui-input
-              id="primitive-typography-font-weight"
-              .value=${t.value.fontWeight}
-              aria-invalid=${t.error?"true":"false"}
-              aria-describedby="primitive-value-error"
-              @input=${t.onFontWeightInput}
-              @focusout=${t.onBlur}>
-            </uui-input>
-          </div>
+        <div class="typography-row typography-row--wide">
+          <span class="typography-label">Font Weight</span>
+          <uui-input
+            id="primitive-typography-font-weight"
+            type="number"
+            step="100"
+            .value=${t.value.fontWeight}
+            aria-invalid=${t.error?"true":"false"}
+            aria-describedby="primitive-value-error"
+            @input=${t.onFontWeightInput}
+            @focusout=${t.onBlur}>
+          </uui-input>
         </div>
 
-        <div class="typography-group typography-split">
-          <div class="typography-row">
-            <span class="typography-label">Spacing</span>
-            <uui-input
-              id="primitive-typography-letter-spacing"
-              type="number"
-              step="any"
-              .value=${t.value.letterSpacing.value}
-              aria-invalid=${t.error?"true":"false"}
-              aria-describedby="primitive-value-error"
-              @input=${t.onLetterSpacingInput}
-              @focusout=${t.onBlur}>
-            </uui-input>
-            <uui-select
-              label="Letter spacing unit"
-              .options=${I.map(e=>({name:e,value:e,selected:e===t.value.letterSpacing.unit}))}
-              @change=${t.onLetterSpacingUnitChange}>
-            </uui-select>
-          </div>
-
-          <div class="typography-row typography-row--wide">
-            <span class="typography-label">Line height</span>
-            <uui-input
-              id="primitive-typography-line-height"
-              type="number"
-              step="any"
-              .value=${t.value.lineHeight}
-              aria-invalid=${t.error?"true":"false"}
-              aria-describedby="primitive-value-error"
-              @input=${t.onLineHeightInput}
-              @focusout=${t.onBlur}>
-            </uui-input>
-          </div>
+        <div class="typography-row">
+          <span class="typography-label">Font Size</span>
+          <uui-input
+            id="primitive-typography-font-size"
+            type="number"
+            step="0.1"
+            .value=${t.value.fontSize.value}
+            aria-invalid=${t.error?"true":"false"}
+            aria-describedby="primitive-value-error"
+            @input=${t.onFontSizeInput}
+            @focusout=${t.onBlur}>
+          </uui-input>
+          <uui-select
+            label="Font size unit"
+            .options=${R.map(e=>({name:e,value:e,selected:e===t.value.fontSize.unit}))}
+            @change=${t.onFontSizeUnitChange}>
+          </uui-select>
         </div>
 
-        <div class="typography-group">
-          <div class="typography-row typography-row--wide">
-            <span class="typography-label">Transform</span>
-            <uui-select
-              label="Text transform"
-              .options=${Me.map(e=>({name:e,value:e,selected:e===t.value.textTransform}))}
-              @change=${t.onTextTransformChange}>
-            </uui-select>
-          </div>
+        <div class="typography-row typography-row--wide">
+          <span class="typography-label">Line Height</span>
+          <uui-input
+            id="primitive-typography-line-height"
+            type="number"
+            step="0.1"
+            .value=${t.value.lineHeight}
+            aria-invalid=${t.error?"true":"false"}
+            aria-describedby="primitive-value-error"
+            @input=${t.onLineHeightInput}
+            @focusout=${t.onBlur}>
+          </uui-input>
         </div>
 
-        <div class="typography-preview-row">
-          ${L(t.value)}
-          <span class="typography-preview-copy">${qt(t.value)}</span>
+        <div class="typography-row">
+          <span class="typography-label">Letter Spacing</span>
+          <uui-input
+            id="primitive-typography-letter-spacing"
+            type="number"
+            step="0.1"
+            .value=${t.value.letterSpacing.value}
+            aria-invalid=${t.error?"true":"false"}
+            aria-describedby="primitive-value-error"
+            @input=${t.onLetterSpacingInput}
+            @focusout=${t.onBlur}>
+          </uui-input>
+          <uui-select
+            label="Letter spacing unit"
+            .options=${R.map(e=>({name:e,value:e,selected:e===t.value.letterSpacing.unit}))}
+            @change=${t.onLetterSpacingUnitChange}>
+          </uui-select>
+        </div>
+
+        <div class="typography-row typography-row--wide">
+          <span class="typography-label">Text Transform</span>
+          <uui-select
+            label="Text transform"
+            .options=${De.map(e=>({name:e,value:e,selected:e===t.value.textTransform}))}
+            @change=${t.onTextTransformChange}>
+          </uui-select>
         </div>
       </div>
-    `})}function Ie(t){if(!t||!t.fontFamily.trim())return"Font family is required.";const e=Number(t.fontSize.value.trim());if(!Number.isFinite(e)||e<=0)return"Font size must be a valid positive number.";if(!I.includes(t.fontSize.unit))return"Font size unit must be px or rem.";if(!De.includes(t.fontStyle))return"Font style is invalid.";if(!V(t.fontWeight)){const n=Number.parseInt(t.fontWeight.trim(),10);if(!Number.isInteger(n)||n<1||n>1e3)return"Font weight must be a number between 1 and 1000 or a token reference."}const i=Number(t.letterSpacing.value.trim());if(!Number.isFinite(i))return"Letter spacing must be a valid number.";if(!I.includes(t.letterSpacing.unit))return"Letter spacing unit must be px or rem.";const r=Number(t.lineHeight.trim());return!Number.isFinite(r)||r<=0?"Line height must be a valid unitless number.":Me.includes(t.textTransform)?"":"Text transform is invalid."}function Ut(t){return Ie(t)===""}function qt(t){return t?`${Ht(t.fontFamily)} · ${Number(t.fontSize.value)}${t.fontSize.unit} / ${t.lineHeight.trim()} · ${t.fontWeight.trim()}`:""}function Jt(t,e){if(!t)return"";if(e?.trim())return`font:${e.trim()}; letter-spacing:${Number(t.letterSpacing.value)}${t.letterSpacing.unit}; text-transform:${t.textTransform};`;const i=V(t.fontFamily)?"":Gt(t.fontFamily),r=V(t.fontWeight)?"":t.fontWeight.trim();return[i?`font-family:${i};`:"",`font-size:${Number(t.fontSize.value)}${t.fontSize.unit};`,`font-style:${t.fontStyle};`,r?`font-weight:${r};`:"",`letter-spacing:${Number(t.letterSpacing.value)}${t.letterSpacing.unit};`,`line-height:${t.lineHeight.trim()};`,`text-transform:${t.textTransform};`].join(" ")}function Ht(t){const e=t.trim();if(V(e)){const i=e.slice(1,-1);return(i.split(".").at(-1)??i).replace(/-/g," ")}return Xt(e)}function Gt(t){return t.split(",").map(e=>e.trim()).filter(Boolean).join(", ")}function Xt(t){return t.split(",")[0]?.trim().replace(/^['"]+|['"]+$/g,"")||"Font"}function V(t){return/^\{[^}]+\}$/.test(t.trim())}class Yt extends ${static{this.properties={heading:{type:String},model:{attribute:!1},emptyMessage:{type:String},autofocusSection:{type:Boolean},interactive:{type:Boolean}}}static{this.styles=s`
+    `})}function Me(t){if(!t||!t.fontFamily.trim())return"Font family is required.";const e=Number(t.fontSize.value.trim());if(!Number.isFinite(e)||e<=0)return"Font size must be a valid positive number.";if(!R.includes(t.fontSize.unit))return"Font size unit must be px or rem.";if(!Lt.includes(t.fontStyle))return"Font style is invalid.";if(!W(t.fontWeight)){const n=Number.parseInt(t.fontWeight.trim(),10);if(!Number.isInteger(n)||n<1||n>1e3)return"Font weight must be a number between 1 and 1000 or a token reference."}const i=Number(t.letterSpacing.value.trim());if(!Number.isFinite(i))return"Letter spacing must be a valid number.";if(!R.includes(t.letterSpacing.unit))return"Letter spacing unit must be px or rem.";const r=Number(t.lineHeight.trim());return!Number.isFinite(r)||r<=0?"Line height must be a valid unitless number.":De.includes(t.textTransform)?"":"Text transform is invalid."}function qt(t){return Me(t)===""}function Ie(t,e){if(!t)return"";if(e?.trim())return`font:${e.trim()}; letter-spacing:${Number(t.letterSpacing.value)}${t.letterSpacing.unit}; text-transform:${t.textTransform};`;const i=W(t.fontFamily)?"":Ht(t.fontFamily),r=W(t.fontWeight)?"":t.fontWeight.trim();return[i?`font-family:${i};`:"",`font-size:${Number(t.fontSize.value)}${t.fontSize.unit};`,`font-style:${t.fontStyle};`,r?`font-weight:${r};`:"",`letter-spacing:${Number(t.letterSpacing.value)}${t.letterSpacing.unit};`,`line-height:${t.lineHeight.trim()};`,`text-transform:${t.textTransform};`].join(" ")}function Ht(t){return t.split(",").map(e=>e.trim()).filter(Boolean).join(", ")}function W(t){return/^\{[^}]+\}$/.test(t.trim())}class Jt extends ${static{this.properties={heading:{type:String},model:{attribute:!1},emptyMessage:{type:String},autofocusSection:{type:Boolean},interactive:{type:Boolean}}}static{this.styles=d`
     :host {
       display: block;
     }
@@ -993,9 +972,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
     }
 
     .section-title {
-      margin: 0;
-      font-size: 1rem;
-      font-weight: 700;
+      display: block;
       color: #172033;
     }
 
@@ -1054,12 +1031,12 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
   `}constructor(){super(),this.heading="Relationships",this.model=void 0,this.emptyMessage="No other tokens",this.autofocusSection=!1,this.interactive=!1}updated(e){this.autofocusSection&&e.has("autofocusSection")&&this.updateComplete.then(()=>this.focusSection())}render(){const e=this.model?.totalCount??0;return a`
       <section class="section" aria-label=${this.heading} tabindex="-1">
         <div class="section-header">
-          <h4 class="section-title">
+          <uui-label class="section-title">
             ${e===0?this.heading:e===1?`${this.heading} another token:`:`${this.heading} ${e} tokens:`}
-          </h4>
-          ${e===0?a`<p class="section-copy">${this.emptyMessage}</p>`:u}
+          </uui-label>
+          ${e===0?a`<p class="section-copy">${this.emptyMessage}</p>`:h}
         </div>
-        ${e>0?this.renderSections(this.model):u}
+        ${e>0?this.renderSections(this.model):h}
       </section>
     `}renderSections(e){return a`
       <ul class="relationship-list">
@@ -1079,7 +1056,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
         <span class="relationship-arrow" aria-hidden="true">&#8594;</span>
         <div class="relationship-label">${e.path}</div>
       </li>
-    `}openRelationship(e){this.dispatchEvent(new CustomEvent("open-related-token",{bubbles:!0,composed:!0,detail:{path:e}}))}focusSection(){const e=this.renderRoot.querySelector(".section");e?.scrollIntoView({block:"nearest"}),e?.focus()}getRelationshipNodes(e){return e.flatMap(i=>i.nodes)}}customElements.define("theme-token-relationships",Yt);class Kt extends ${static{this.properties={open:{type:Boolean,reflect:!0},title:{type:String},model:{attribute:!1},existingPaths:{attribute:!1},errorMessage:{type:String},isSaving:{type:Boolean},embedded:{type:Boolean},relationshipModel:{attribute:!1},focusRelationships:{type:Boolean},labelError:{state:!0},valueError:{state:!0},hasSubmitted:{state:!0},touchedFields:{state:!0},fontWeightPresetSelection:{state:!0},activeType:{state:!0}}}static{this.styles=[he,ue,ce,me,st,ht,ft,$t,Ft,Mt,et,_t,Lt,s`
+    `}openRelationship(e){this.dispatchEvent(new CustomEvent("open-related-token",{bubbles:!0,composed:!0,detail:{path:e}}))}focusSection(){const e=this.renderRoot.querySelector(".section");e?.scrollIntoView({block:"nearest"}),e?.focus()}getRelationshipNodes(e){return e.flatMap(i=>i.nodes)}}customElements.define("theme-token-relationships",Jt);class Gt extends ${static{this.properties={open:{type:Boolean,reflect:!0},title:{type:String},model:{attribute:!1},existingPaths:{attribute:!1},errorMessage:{type:String},isSaving:{type:Boolean},embedded:{type:Boolean},relationshipModel:{attribute:!1},focusRelationships:{type:Boolean},labelError:{state:!0},valueError:{state:!0},hasSubmitted:{state:!0},touchedFields:{state:!0},fontWeightPresetSelection:{state:!0},activeType:{state:!0}}}static{this.styles=[ce,ue,he,me,st,ct,ft,kt,Et,Mt,et,_t,jt,d`
       .relationship-stack {
         display: grid;
         gap: 1rem;
@@ -1110,7 +1087,12 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
         font-size: 1.5rem;
         line-height: 1;
       }
-    `]}constructor(){super(),this.open=!1,this.title="Edit Primitive",this.errorMessage="",this.isSaving=!1,this.embedded=!1,this.existingPaths=[],this.relationshipModel=void 0,this.focusRelationships=!1,this.labelError="",this.valueError="",this.hasSubmitted=!1,this.touchedFields=Y(),this.model=F("color"),this.fontWeightPresetSelection=T(this.model.value),this.activeType=this.model.type}updated(e){e.has("open")&&this.open&&(this.labelError="",this.valueError="",this.hasSubmitted=!1,this.touchedFields=Y(),this.activeType=this.model.type,this.fontWeightPresetSelection=this.activeType==="fontWeight"?T(this.model.value):"__custom__")}onLabelInput(e){if(e.composedPath().some(n=>n instanceof HTMLElement&&n.tagName==="UUI-INPUT-LOCK"))return;const i=e.currentTarget,r={...this.model,label:i.value};r.path=z(r.label,r.type),this.model=r,this.updateFieldValidation("label")}onTypeChange(e){if(this.isEditMode)return;const i=si(e),r=this.getRenderedTypeValue(),n=i||r;if(!n)return;const o={...this.model,type:n,path:z(this.model.label,n),value:Qt(n,this.model),unit:ei(n,this.model),shadow:ti(n,this.model),border:ii(n,this.model),typography:ri(n,this.model)};this.model=o,this.activeType=n,this.fontWeightPresetSelection=n==="fontWeight"?T(o.value):"__custom__",this.requestUpdate(),this.updateFieldValidation("label"),this.updateFieldValidation("value")}getRenderedTypeValue(){return this.renderRoot.querySelector("#primitive-type")?.value??""}onInput(e,i){const r=e.target,n=i==="value"&&this.activeType==="fontWeight"?ai(r.value):r.value,o={...this.model,[i]:n};this.model=o,i==="value"&&this.activeType==="fontWeight"&&(this.fontWeightPresetSelection=T(n)),this.updateFieldValidation(i)}onPickerInput(e){const i=e.target;this.model={...this.model,value:i.value},this.updateFieldValidation("value")}openColorPicker(){this.renderRoot.querySelector("#primitive-picker")?.click()}onFieldBlur(e){this.touchedFields={...this.touchedFields,[e]:!0},this.validateField(e)}validateField(e){if(e==="label"){const i=Je(this.model.label,this.activeType);if(i.errorMessage){this.labelError=i.errorMessage;return}if(this.pathExists(i.path)){this.labelError="A primitive with this alias already exists.";return}this.labelError=""}e==="value"&&(this.valueError=Zt(this.model))}validateForm(){this.hasSubmitted=!0,this.validateField("label"),this.validateField("value");const e=this.labelError?"primitive-label":this.valueError?"primitive-value":"";return e?(this.renderRoot.querySelector(`#${e}`)?.focus(),!1):!0}close(){this.isSaving||this.dispatchEvent(new CustomEvent("close-editor"))}save(){const e={...this.model,type:this.activeType,label:this.model.label.trim(),path:z(this.model.label,this.activeType),value:this.model.value.trim(),unit:this.model.unit?.trim(),shadow:this.model.shadow?H(this.model.shadow):void 0,border:this.model.border?Be(this.model.border):void 0,typography:this.model.typography?ze(this.model.typography):void 0};this.model=e,this.validateForm()&&this.dispatchEvent(new CustomEvent("save-primitive",{detail:this.model}))}get isEditMode(){return!!this.model.originalPath?.trim()}get typeOptions(){return[{name:"Color",value:"color",selected:this.activeType==="color"},{name:"Font Weight",value:"fontWeight",selected:this.activeType==="fontWeight"},{name:"Font Family",value:"fontFamily",selected:this.activeType==="fontFamily"},{name:"Number",value:"number",selected:this.activeType==="number"},{name:"Duration",value:"duration",selected:this.activeType==="duration"},{name:"Dimension",value:"dimension",selected:this.activeType==="dimension"},{name:"Shadow",value:"shadow",selected:this.activeType==="shadow"},{name:"Border",value:"border",selected:this.activeType==="border"},{name:"Typography",value:"typography",selected:this.activeType==="typography"}]}get fontWeightPresetValue(){return this.model.value.trim()}onFontWeightPresetChange(e){const i=e.target.value;if(i){if(i==="__custom__"){this.fontWeightPresetSelection="__custom__",this.model={...this.model,value:""},this.updateFieldValidation("value"),queueMicrotask(()=>{this.renderRoot.querySelector("#primitive-value")?.focus()});return}this.fontWeightPresetSelection=i,this.model={...this.model,value:i},this.updateFieldValidation("value")}}onFontWeightBeforeInput(e){e.data&&(/^\d+$/.test(e.data)||e.preventDefault())}onFontWeightPaste(e){const i=e.clipboardData?.getData("text")??"";i&&!/^\d+$/.test(i.trim())&&e.preventDefault()}onNumberBeforeInput(e){e.data&&(/^[0-9.\-]+$/.test(e.data)||e.preventDefault())}onNumberPaste(e){const i=e.clipboardData?.getData("text")??"";i&&!St(i)&&e.preventDefault()}onDurationBeforeInput(e){e.data&&(/^[0-9.]+$/.test(e.data)||e.preventDefault())}onDurationPaste(e){const i=e.clipboardData?.getData("text")??"";i&&!Tt(i)&&e.preventDefault()}onDurationUnitChange(e){this.model={...this.model,unit:e.target.value},this.updateFieldValidation("value")}onDimensionBeforeInput(e){e.data&&(/^[0-9.]+$/.test(e.data)||e.preventDefault())}onDimensionPaste(e){const i=e.clipboardData?.getData("text")??"";i&&!zt(i)&&e.preventDefault()}onDimensionUnitChange(e){this.model={...this.model,unit:e.target.value},this.updateFieldValidation("value")}onShadowNumberInput(e,i){const r=i.target;this.model={...this.model,shadow:ni(this.model.shadow,e,r.value)},this.updateFieldValidation("value")}onShadowUnitChange(e,i){this.model={...this.model,shadow:oi(this.model.shadow,e,i.target.value)},this.updateFieldValidation("value")}onShadowColorInput(e){const i=e.target;this.model={...this.model,shadow:{...this.model.shadow??x(),color:i.value}},this.updateFieldValidation("value")}onBorderWidthInput(e){const i=e.target;this.model={...this.model,border:{...this.model.border??f(),width:{...this.model.border?.width??f().width,value:i.value}}},this.updateFieldValidation("value")}onBorderWidthUnitChange(e){this.model={...this.model,border:{...this.model.border??f(),width:{...this.model.border?.width??f().width,unit:e.target.value}}},this.updateFieldValidation("value")}onBorderStyleChange(e){this.model={...this.model,border:{...this.model.border??f(),style:e.target.value}},this.updateFieldValidation("value")}onBorderColorInput(e){const i=e.target;this.model={...this.model,border:{...this.model.border??f(),color:i.value}},this.updateFieldValidation("value")}openBorderColorPicker(e){const i=e.currentTarget?.getRootNode();(i instanceof ShadowRoot?i.querySelector("#primitive-border-picker"):null)?.click()}onTypographyInput(e,i){this.model={...this.model,typography:{...this.model.typography??w(),[e]:i}},this.updateFieldValidation("value")}renderTypeField(){return this.isEditMode&&this.activeType==="color"?a``:this.isEditMode?l({label:"Type",forId:"primitive-type",required:!0,content:a`<uui-input id="primitive-type" .value=${G(this.activeType)} disabled></uui-input>`}):l({label:"Type",forId:"primitive-type",required:!0,content:a`
+
+      .preview-copy--typography {
+        width: 100%;
+        max-width: 28rem;
+      }
+    `]}constructor(){super(),this.open=!1,this.title="Edit Primitive",this.errorMessage="",this.isSaving=!1,this.embedded=!1,this.existingPaths=[],this.relationshipModel=void 0,this.focusRelationships=!1,this.labelError="",this.valueError="",this.hasSubmitted=!1,this.touchedFields=X(),this.model=F("color"),this.fontWeightPresetSelection=D(this.model.value),this.activeType=this.model.type}updated(e){e.has("open")&&this.open&&(this.labelError="",this.valueError="",this.hasSubmitted=!1,this.touchedFields=X(),this.activeType=this.model.type,this.fontWeightPresetSelection=this.activeType==="fontWeight"?D(this.model.value):"__custom__")}onLabelInput(e){if(e.composedPath().some(n=>n instanceof HTMLElement&&n.tagName==="UUI-INPUT-LOCK"))return;const i=e.currentTarget,r={...this.model,label:i.value};r.path=B(r.label,r.type),this.model=r,this.updateFieldValidation("label")}onTypeChange(e){if(this.isEditMode)return;const i=ai(e),r=this.getRenderedTypeValue(),n=i||r;if(!n)return;const o={...this.model,type:n,path:B(this.model.label,n),value:Kt(n,this.model),unit:Yt(n,this.model),shadow:Zt(n,this.model),border:Qt(n,this.model),typography:ei(n,this.model)};this.model=o,this.activeType=n,this.fontWeightPresetSelection=n==="fontWeight"?D(o.value):"__custom__",this.requestUpdate(),this.updateFieldValidation("label"),this.updateFieldValidation("value")}getRenderedTypeValue(){return this.renderRoot.querySelector("#primitive-type")?.value??""}onInput(e,i){const r=e.target,n=i==="value"&&this.activeType==="fontWeight"?ti(r.value):r.value,o={...this.model,[i]:n};this.model=o,i==="value"&&this.activeType==="fontWeight"&&(this.fontWeightPresetSelection=D(n)),this.updateFieldValidation(i)}onPickerInput(e){const i=e.target;this.model={...this.model,value:i.value},this.updateFieldValidation("value")}openColorPicker(){this.renderRoot.querySelector("#primitive-picker")?.click()}onFieldBlur(e){this.touchedFields={...this.touchedFields,[e]:!0},this.validateField(e)}validateField(e){if(e==="label"){const i=He(this.model.label,this.activeType);if(i.errorMessage){this.labelError=i.errorMessage;return}if(this.pathExists(i.path)){this.labelError="A primitive with this alias already exists.";return}this.labelError=""}e==="value"&&(this.valueError=Xt(this.model))}validateForm(){this.hasSubmitted=!0,this.validateField("label"),this.validateField("value");const e=this.labelError?"primitive-label":this.valueError?"primitive-value":"";return e?(this.renderRoot.querySelector(`#${e}`)?.focus(),!1):!0}close(){this.isSaving||this.dispatchEvent(new CustomEvent("close-editor"))}save(){const e={...this.model,type:this.activeType,label:this.model.label.trim(),path:B(this.model.label,this.activeType),value:this.model.value.trim(),unit:this.model.unit?.trim(),shadow:this.model.shadow?H(this.model.shadow):void 0,border:this.model.border?Be(this.model.border):void 0,typography:this.model.typography?Ve(this.model.typography):void 0};this.model=e,this.validateForm()&&this.dispatchEvent(new CustomEvent("save-primitive",{detail:this.model}))}get isEditMode(){return!!this.model.originalPath?.trim()}get typeOptions(){return[{name:"Color",value:"color",selected:this.activeType==="color"},{name:"Font Weight",value:"fontWeight",selected:this.activeType==="fontWeight"},{name:"Font Family",value:"fontFamily",selected:this.activeType==="fontFamily"},{name:"Number",value:"number",selected:this.activeType==="number"},{name:"Duration",value:"duration",selected:this.activeType==="duration"},{name:"Dimension",value:"dimension",selected:this.activeType==="dimension"},{name:"Shadow",value:"shadow",selected:this.activeType==="shadow"},{name:"Border",value:"border",selected:this.activeType==="border"},{name:"Typography",value:"typography",selected:this.activeType==="typography"}]}get fontWeightPresetValue(){return this.model.value.trim()}onFontWeightPresetChange(e){const i=e.target.value;if(i){if(i==="__custom__"){this.fontWeightPresetSelection="__custom__",this.model={...this.model,value:""},this.updateFieldValidation("value"),queueMicrotask(()=>{this.renderRoot.querySelector("#primitive-value")?.focus()});return}this.fontWeightPresetSelection=i,this.model={...this.model,value:i},this.updateFieldValidation("value")}}onFontWeightBeforeInput(e){e.data&&(/^\d+$/.test(e.data)||e.preventDefault())}onFontWeightPaste(e){const i=e.clipboardData?.getData("text")??"";i&&!/^\d+$/.test(i.trim())&&e.preventDefault()}onNumberBeforeInput(e){e.data&&(/^[0-9.\-]+$/.test(e.data)||e.preventDefault())}onNumberPaste(e){const i=e.clipboardData?.getData("text")??"";i&&!St(i)&&e.preventDefault()}onDurationBeforeInput(e){e.data&&(/^[0-9.]+$/.test(e.data)||e.preventDefault())}onDurationPaste(e){const i=e.clipboardData?.getData("text")??"";i&&!Tt(i)&&e.preventDefault()}onDurationUnitChange(e){this.model={...this.model,unit:e.target.value},this.updateFieldValidation("value")}onDimensionBeforeInput(e){e.data&&(/^[0-9.]+$/.test(e.data)||e.preventDefault())}onDimensionPaste(e){const i=e.clipboardData?.getData("text")??"";i&&!Vt(i)&&e.preventDefault()}onDimensionUnitChange(e){this.model={...this.model,unit:e.target.value},this.updateFieldValidation("value")}onShadowNumberInput(e,i){const r=i.target;this.model={...this.model,shadow:ii(this.model.shadow,e,r.value)},this.updateFieldValidation("value")}onShadowUnitChange(e,i){this.model={...this.model,shadow:ri(this.model.shadow,e,i.target.value)},this.updateFieldValidation("value")}onShadowColorInput(e){const i=e.target;this.model={...this.model,shadow:{...this.model.shadow??S(),color:i.value}},this.updateFieldValidation("value")}onBorderWidthInput(e){const i=e.target;this.model={...this.model,border:{...this.model.border??g(),width:{...this.model.border?.width??g().width,value:i.value}}},this.updateFieldValidation("value")}onBorderWidthUnitChange(e){this.model={...this.model,border:{...this.model.border??g(),width:{...this.model.border?.width??g().width,unit:e.target.value}}},this.updateFieldValidation("value")}onBorderStyleChange(e){this.model={...this.model,border:{...this.model.border??g(),style:e.target.value}},this.updateFieldValidation("value")}onBorderColorInput(e){const i=e.target;this.model={...this.model,border:{...this.model.border??g(),color:i.value}},this.updateFieldValidation("value")}openBorderColorPicker(e){const i=e.currentTarget?.getRootNode();(i instanceof ShadowRoot?i.querySelector("#primitive-border-picker"):null)?.click()}onTypographyInput(e,i){this.model={...this.model,typography:{...this.model.typography??k(),[e]:i}},this.updateFieldValidation("value")}renderTypeField(){return this.isEditMode&&(this.activeType==="color"||this.activeType==="typography")?a``:this.isEditMode?l({label:"Type",forId:"primitive-type",required:!0,content:a`<uui-input id="primitive-type" .value=${J(this.activeType)} disabled></uui-input>`}):l({label:"Type",forId:"primitive-type",required:!0,content:a`
         <uui-select
           id="primitive-type"
           label="Primitive type"
@@ -1119,7 +1101,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
           @input=${e=>this.onTypeChange(e)}
           @change=${e=>this.onTypeChange(e)}>
         </uui-select>
-      `})}renderColorValueField(){return lt({value:this.model.value,error:this.valueError,onInput:e=>this.onInput(e,"value"),onPickerInput:e=>this.onPickerInput(e),onValueClick:()=>this.openColorPicker(),onBlur:()=>this.onFieldBlur("value")})}renderFontWeightValueField(){return pt({value:this.model.value,error:this.valueError,selectedPreset:this.fontWeightPresetSelection,onInput:e=>this.onInput(e,"value"),onPresetChange:e=>this.onFontWeightPresetChange(e),onBlur:()=>this.onFieldBlur("value"),onBeforeInput:e=>this.onFontWeightBeforeInput(e),onPaste:e=>this.onFontWeightPaste(e)})}renderFontFamilyValueField(){return gt({value:this.model.value,error:this.valueError,onInput:e=>this.onInput(e,"value"),onBlur:()=>this.onFieldBlur("value")})}renderNumberValueField(){return kt({value:this.model.value,error:this.valueError,onInput:e=>this.onInput(e,"value"),onBlur:()=>this.onFieldBlur("value"),onBeforeInput:e=>this.onNumberBeforeInput(e),onPaste:e=>this.onNumberPaste(e)})}renderDurationValueField(){return Et({value:this.model.value,unit:this.model.unit??"ms",error:this.valueError,onInput:e=>this.onInput(e,"value"),onUnitChange:e=>this.onDurationUnitChange(e),onBlur:()=>this.onFieldBlur("value"),onBeforeInput:e=>this.onDurationBeforeInput(e),onPaste:e=>this.onDurationPaste(e)})}renderDimensionValueField(){return It({value:this.model.value,unit:this.model.unit??"px",error:this.valueError,onInput:e=>this.onInput(e,"value"),onUnitChange:e=>this.onDimensionUnitChange(e),onBlur:()=>this.onFieldBlur("value"),onBeforeInput:e=>this.onDimensionBeforeInput(e),onPaste:e=>this.onDimensionPaste(e)})}renderShadowValueField(){return tt({value:this.model.shadow??x(),error:this.valueError,onNumberInput:(e,i)=>this.onShadowNumberInput(e,i),onUnitChange:(e,i)=>this.onShadowUnitChange(e,i),onColorInput:e=>this.onShadowColorInput(e),onColorPickerInput:e=>this.onShadowColorInput(e),onBlur:()=>this.onFieldBlur("value")})}renderBorderValueField(){return Nt({value:this.model.border??f(),error:this.valueError,onWidthInput:e=>this.onBorderWidthInput(e),onWidthUnitChange:e=>this.onBorderWidthUnitChange(e),onStyleChange:e=>this.onBorderStyleChange(e),onColorInput:e=>this.onBorderColorInput(e),onColorValueClick:e=>this.openBorderColorPicker(e),onBlur:()=>this.onFieldBlur("value")})}renderTypographyValueField(){return jt({value:this.model.typography??w(),error:this.valueError,onFontFamilyInput:e=>this.onTypographyInput("fontFamily",e.target.value),onFontSizeInput:e=>this.onTypographyInput("fontSize",{...this.model.typography?.fontSize??w().fontSize,value:e.target.value}),onFontSizeUnitChange:e=>this.onTypographyInput("fontSize",{...this.model.typography?.fontSize??w().fontSize,unit:e.target.value}),onFontStyleChange:e=>this.onTypographyInput("fontStyle",e.target.value),onFontWeightInput:e=>this.onTypographyInput("fontWeight",e.target.value),onLetterSpacingInput:e=>this.onTypographyInput("letterSpacing",{...this.model.typography?.letterSpacing??w().letterSpacing,value:e.target.value}),onLetterSpacingUnitChange:e=>this.onTypographyInput("letterSpacing",{...this.model.typography?.letterSpacing??w().letterSpacing,unit:e.target.value}),onLineHeightInput:e=>this.onTypographyInput("lineHeight",e.target.value),onTextTransformChange:e=>this.onTypographyInput("textTransform",e.target.value),onBlur:()=>this.onFieldBlur("value")})}renderRelationshipSummary(){return a`
+      `})}renderColorValueField(){return lt({value:this.model.value,error:this.valueError,onInput:e=>this.onInput(e,"value"),onPickerInput:e=>this.onPickerInput(e),onValueClick:()=>this.openColorPicker(),onBlur:()=>this.onFieldBlur("value")})}renderFontWeightValueField(){return pt({value:this.model.value,error:this.valueError,selectedPreset:this.fontWeightPresetSelection,onInput:e=>this.onInput(e,"value"),onPresetChange:e=>this.onFontWeightPresetChange(e),onBlur:()=>this.onFieldBlur("value"),onBeforeInput:e=>this.onFontWeightBeforeInput(e),onPaste:e=>this.onFontWeightPaste(e)})}renderFontFamilyValueField(){return gt({value:this.model.value,error:this.valueError,onInput:e=>this.onInput(e,"value"),onBlur:()=>this.onFieldBlur("value")})}renderNumberValueField(){return $t({value:this.model.value,error:this.valueError,onInput:e=>this.onInput(e,"value"),onBlur:()=>this.onFieldBlur("value"),onBeforeInput:e=>this.onNumberBeforeInput(e),onPaste:e=>this.onNumberPaste(e)})}renderDurationValueField(){return Ft({value:this.model.value,unit:this.model.unit??"ms",error:this.valueError,onInput:e=>this.onInput(e,"value"),onUnitChange:e=>this.onDurationUnitChange(e),onBlur:()=>this.onFieldBlur("value"),onBeforeInput:e=>this.onDurationBeforeInput(e),onPaste:e=>this.onDurationPaste(e)})}renderDimensionValueField(){return It({value:this.model.value,unit:this.model.unit??"px",error:this.valueError,onInput:e=>this.onInput(e,"value"),onUnitChange:e=>this.onDimensionUnitChange(e),onBlur:()=>this.onFieldBlur("value"),onBeforeInput:e=>this.onDimensionBeforeInput(e),onPaste:e=>this.onDimensionPaste(e)})}renderShadowValueField(){return tt({value:this.model.shadow??S(),error:this.valueError,onNumberInput:(e,i)=>this.onShadowNumberInput(e,i),onUnitChange:(e,i)=>this.onShadowUnitChange(e,i),onColorInput:e=>this.onShadowColorInput(e),onColorPickerInput:e=>this.onShadowColorInput(e),onBlur:()=>this.onFieldBlur("value")})}renderBorderValueField(){return Nt({value:this.model.border??g(),error:this.valueError,onWidthInput:e=>this.onBorderWidthInput(e),onWidthUnitChange:e=>this.onBorderWidthUnitChange(e),onStyleChange:e=>this.onBorderStyleChange(e),onColorInput:e=>this.onBorderColorInput(e),onColorValueClick:e=>this.openBorderColorPicker(e),onBlur:()=>this.onFieldBlur("value")})}renderTypographyValueField(){return Ut({value:this.model.typography??k(),error:this.valueError,onFontFamilyInput:e=>this.onTypographyInput("fontFamily",e.target.value),onFontSizeInput:e=>this.onTypographyInput("fontSize",{...this.model.typography?.fontSize??k().fontSize,value:e.target.value}),onFontSizeUnitChange:e=>this.onTypographyInput("fontSize",{...this.model.typography?.fontSize??k().fontSize,unit:e.target.value}),onFontWeightInput:e=>this.onTypographyInput("fontWeight",e.target.value),onLetterSpacingInput:e=>this.onTypographyInput("letterSpacing",{...this.model.typography?.letterSpacing??k().letterSpacing,value:e.target.value}),onLetterSpacingUnitChange:e=>this.onTypographyInput("letterSpacing",{...this.model.typography?.letterSpacing??k().letterSpacing,unit:e.target.value}),onLineHeightInput:e=>this.onTypographyInput("lineHeight",e.target.value),onTextTransformChange:e=>this.onTypographyInput("textTransform",e.target.value),onBlur:()=>this.onFieldBlur("value")})}renderRelationshipSummary(){return a`
       <div class="relationship-stack">
         <theme-token-relationships
           heading="Used by"
@@ -1131,11 +1113,11 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
       </div>
     `}renderColorPreviewField(){return l({label:"Preview",forId:"primitive-preview",content:a`
         <div id="primitive-preview" class="preview-field">
-          ${R(this.model.value,{size:"large"})}
+          ${V(this.model.value,{size:"large"})}
         </div>
       `})}renderFontWeightPreviewField(){return l({label:"Preview",forId:"primitive-preview",content:a`
         <div id="primitive-preview" class="preview-field preview-field--stack">
-          ${O(this.model.value,{size:"large"})}
+          ${N(this.model.value,{size:"large"})}
         </div>
       `})}renderFontFamilyPreviewField(){return l({label:"Preview",forId:"primitive-preview",content:a`
         <div id="primitive-preview" class="preview-field preview-field--stack">
@@ -1145,27 +1127,33 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
         </div>
       `})}renderNumberPreviewField(){return l({label:"Preview",forId:"primitive-preview",content:a`
         <div id="primitive-preview" class="preview-field">
-          ${A(this.model.value,{size:"large"})}
+          ${O(this.model.value,{size:"large"})}
         </div>
       `})}renderShadowPreviewField(){return l({label:"Preview",forId:"primitive-preview",content:a`
         <div id="primitive-preview" class="preview-field">
-          ${W(this.model.shadow??x(),{size:"large"})}
+          ${A(this.model.shadow??S(),{size:"large"})}
         </div>
       `})}renderDimensionPreviewField(){return l({label:"Preview",forId:"primitive-preview",content:a`
         <div id="primitive-preview" class="preview-field preview-field--stack">
-          ${N({layout:"full",value:this.model.value,unit:this.model.unit??"px"})}
+          ${_({layout:"full",value:this.model.value,unit:this.model.unit??"px"})}
         </div>
       `})}renderBorderPreviewField(){return l({label:"Preview",forId:"primitive-preview",content:a`
         <div id="primitive-preview" class="preview-field">
-          ${_(this.model.border??f(),void 0,{fill:!0})}
+          ${z(this.model.border??g(),void 0,{fill:!0})}
         </div>
-      `})}getDialogTitle(){return`${this.isEditMode?"Edit Primitive":"Add Primitive"} ${G(this.activeType)}`}renderValueField(){return this.activeType==="fontWeight"?this.renderFontWeightValueField():this.activeType==="fontFamily"?this.renderFontFamilyValueField():this.activeType==="number"?this.renderNumberValueField():this.activeType==="duration"?this.renderDurationValueField():this.activeType==="dimension"?this.renderDimensionValueField():this.activeType==="shadow"?this.renderShadowValueField():this.activeType==="border"?this.renderBorderValueField():this.activeType==="typography"?this.renderTypographyValueField():this.renderColorValueField()}renderPreviewField(){return this.activeType==="color"?this.renderColorPreviewField():this.activeType==="fontFamily"?this.renderFontFamilyPreviewField():this.activeType==="fontWeight"?this.renderFontWeightPreviewField():this.activeType==="shadow"?this.renderShadowPreviewField():this.activeType==="dimension"?this.renderDimensionPreviewField():this.activeType==="border"?this.renderBorderPreviewField():a``}render(){if(!this.open)return a``;const e={title:this.getDialogTitle(),errorMessage:this.errorMessage,isSaving:this.isSaving,onClose:()=>this.close(),onSave:()=>this.save(),body:a`
+      `})}renderTypographyPreviewField(){return l({label:"Preview",forId:"primitive-preview",content:a`
+        <div id="primitive-preview" class="preview-field preview-field--stack">
+          <p class="preview-copy preview-copy--typography" style=${Ie(this.model.typography)}>
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis laoreet iaculis sodales.
+          </p>
+        </div>
+      `})}getDialogTitle(){return`${this.isEditMode?"Edit Primitive":"Add Primitive"} ${J(this.activeType)}`}renderValueField(){return this.activeType==="fontWeight"?this.renderFontWeightValueField():this.activeType==="fontFamily"?this.renderFontFamilyValueField():this.activeType==="number"?this.renderNumberValueField():this.activeType==="duration"?this.renderDurationValueField():this.activeType==="dimension"?this.renderDimensionValueField():this.activeType==="shadow"?this.renderShadowValueField():this.activeType==="border"?this.renderBorderValueField():this.activeType==="typography"?this.renderTypographyValueField():this.renderColorValueField()}renderPreviewField(){return this.activeType==="color"?this.renderColorPreviewField():this.activeType==="fontFamily"?this.renderFontFamilyPreviewField():this.activeType==="fontWeight"?this.renderFontWeightPreviewField():this.activeType==="shadow"?this.renderShadowPreviewField():this.activeType==="dimension"?this.renderDimensionPreviewField():this.activeType==="border"?this.renderBorderPreviewField():this.activeType==="typography"?this.renderTypographyPreviewField():a``}render(){if(!this.open)return a``;const e={title:this.getDialogTitle(),errorMessage:this.errorMessage,isSaving:this.isSaving,onClose:()=>this.close(),onSave:()=>this.save(),body:a`
         ${this.renderTypeField()}
-        ${He({label:"Alias",value:this.model.label,alias:Ue(this.model.path),error:this.labelError,onInput:i=>this.onLabelInput(i),onBlur:()=>this.onFieldBlur("label")})}
+        ${Je({label:"Alias",value:this.model.label,alias:Ue(this.model.path),error:this.labelError,onInput:i=>this.onLabelInput(i),onBlur:()=>this.onFieldBlur("label")})}
         ${this.renderValueField()}
         ${this.renderPreviewField()}
         ${this.isEditMode?this.renderRelationshipSummary():a``}
-      `};return this.embedded?U(e,!0):pe(e)}pathExists(e){if(!e)return!1;const i=this.model.originalPath?.trim().toLowerCase()??"";return this.existingPaths.some(r=>{const n=r.trim().toLowerCase();return n===e.toLowerCase()&&n!==i})}updateFieldValidation(e){if(!this.shouldShowFieldError(e)){this.clearFieldError(e);return}this.validateField(e)}shouldShowFieldError(e){return(e==="label"||e==="value")&&(this.hasSubmitted||this.touchedFields[e])}clearFieldError(e){e==="label"&&(this.labelError=""),e==="value"&&(this.valueError="")}getRelationshipValue(){return this.model.type==="shadow"&&this.model.shadow?`${this.model.shadow.offsetX.value}${this.model.shadow.offsetX.unit} ${this.model.shadow.offsetY.value}${this.model.shadow.offsetY.unit} ${this.model.shadow.blur.value}${this.model.shadow.blur.unit} ${this.model.shadow.spread.value}${this.model.shadow.spread.unit} ${this.model.shadow.color}`.trim():this.model.type==="border"&&this.model.border?`${this.model.border.width.value}${this.model.border.width.unit} ${this.model.border.style} ${this.model.border.color}`.trim():this.model.type==="typography"&&this.model.typography?`${this.model.typography.fontFamily} · ${this.model.typography.fontSize.value}${this.model.typography.fontSize.unit} / ${this.model.typography.lineHeight} · ${this.model.typography.fontWeight}`.trim():(this.model.type==="duration"||this.model.type==="dimension")&&this.model.unit?`${this.model.value}${this.model.unit}`:this.model.value}}customElements.define("theme-primitive-editor",Kt);function Zt(t){return t.type==="fontWeight"?mt(t.value):t.type==="fontFamily"?ye(t.value):t.type==="number"?xt(t.value):t.type==="duration"?Se(t.value,t.unit??""):t.type==="dimension"?Ee(t.value,t.unit??""):t.type==="shadow"?fe(t.shadow):t.type==="border"?Te(t.border):t.type==="typography"?Ie(t.typography):dt(t.value)}function Qt(t,e){const i=e.value.trim();return i?e.type===t?e.value:(e.type==="color"&&!q(i)||e.type==="fontWeight"&&!vt(i)||e.type==="fontFamily"&&!bt(i)||e.type==="number"&&!ke(i)||e.type==="duration"&&!Ct(i,e.unit??"")||e.type==="dimension"&&!Vt(i,e.unit??"")||e.type==="shadow"&&!it(e.shadow)||e.type==="border"&&!Ot(e.border)||e.type==="typography"&&!Ut(e.typography),p(t)):p(t)}function ei(t,e){return e.type===t?e.unit??"":ge(t)}function ti(t,e){if(t==="shadow")return e.type==="shadow"&&e.shadow?H(e.shadow):x()}function ii(t,e){if(t==="border")return e.type==="border"&&e.border?Be(e.border):f()}function ri(t,e){if(t==="typography")return e.type==="typography"&&e.typography?ze(e.typography):w()}function Y(){return{label:!1,value:!1}}function ai(t){return t.replace(/\D+/g,"")}function ni(t,e,i){const r=Ve(t);return e==="color"?(r.color=i,r):(r[e]={...r[e],value:i},r)}function oi(t,e,i){const r=Ve(t);return e==="color"||(r[e]={...r[e],unit:i}),r}function H(t){return{offsetX:k(t.offsetX),offsetY:k(t.offsetY),blur:k(t.blur),spread:k(t.spread),color:t.color.trim()}}function k(t){return{value:t.value.trim(),unit:t.unit.trim()}}function Ve(t){return H(t??x())}function Be(t){return{width:k(t.width),style:t.style,color:t.color.trim()}}function ze(t){return{fontFamily:t.fontFamily.trim(),fontSize:k(t.fontSize),fontStyle:t.fontStyle,fontWeight:t.fontWeight.trim(),letterSpacing:k(t.letterSpacing),lineHeight:t.lineHeight.trim(),textTransform:t.textTransform}}function si(t){const e=t.currentTarget?.value;if(e)return e;const i=t.target?.value;return i||(t.composedPath()[0]?.value??"")}class li extends ${static{this.properties={open:{type:Boolean,reflect:!0},item:{attribute:!1},check:{attribute:!1},dependents:{attribute:!1},relationshipModel:{attribute:!1},errorMessage:{type:String},isChecking:{type:Boolean},isDeleting:{type:Boolean}}}static{this.styles=s`
+      `};return this.embedded?j(e,!0):pe(e)}pathExists(e){if(!e)return!1;const i=this.model.originalPath?.trim().toLowerCase()??"";return this.existingPaths.some(r=>{const n=r.trim().toLowerCase();return n===e.toLowerCase()&&n!==i})}updateFieldValidation(e){if(!this.shouldShowFieldError(e)){this.clearFieldError(e);return}this.validateField(e)}shouldShowFieldError(e){return(e==="label"||e==="value")&&(this.hasSubmitted||this.touchedFields[e])}clearFieldError(e){e==="label"&&(this.labelError=""),e==="value"&&(this.valueError="")}getRelationshipValue(){return this.model.type==="shadow"&&this.model.shadow?`${this.model.shadow.offsetX.value}${this.model.shadow.offsetX.unit} ${this.model.shadow.offsetY.value}${this.model.shadow.offsetY.unit} ${this.model.shadow.blur.value}${this.model.shadow.blur.unit} ${this.model.shadow.spread.value}${this.model.shadow.spread.unit} ${this.model.shadow.color}`.trim():this.model.type==="border"&&this.model.border?`${this.model.border.width.value}${this.model.border.width.unit} ${this.model.border.style} ${this.model.border.color}`.trim():this.model.type==="typography"&&this.model.typography?`${this.model.typography.fontFamily} · ${this.model.typography.fontSize.value}${this.model.typography.fontSize.unit} / ${this.model.typography.lineHeight} · ${this.model.typography.fontWeight}`.trim():(this.model.type==="duration"||this.model.type==="dimension")&&this.model.unit?`${this.model.value}${this.model.unit}`:this.model.value}}customElements.define("theme-primitive-editor",Gt);function Xt(t){return t.type==="fontWeight"?mt(t.value):t.type==="fontFamily"?ye(t.value):t.type==="number"?xt(t.value):t.type==="duration"?Se(t.value,t.unit??""):t.type==="dimension"?Fe(t.value,t.unit??""):t.type==="shadow"?fe(t.shadow):t.type==="border"?Te(t.border):t.type==="typography"?Me(t.typography):dt(t.value)}function Kt(t,e){const i=e.value.trim();return i?e.type===t?e.value:(e.type==="color"&&!U(i)||e.type==="fontWeight"&&!vt(i)||e.type==="fontFamily"&&!bt(i)||e.type==="number"&&!$e(i)||e.type==="duration"&&!Ct(i,e.unit??"")||e.type==="dimension"&&!Rt(i,e.unit??"")||e.type==="shadow"&&!it(e.shadow)||e.type==="border"&&!Ot(e.border)||e.type==="typography"&&!qt(e.typography),v(t)):v(t)}function Yt(t,e){return e.type===t?e.unit??"":ge(t)}function Zt(t,e){if(t==="shadow")return e.type==="shadow"&&e.shadow?H(e.shadow):S()}function Qt(t,e){if(t==="border")return e.type==="border"&&e.border?Be(e.border):g()}function ei(t,e){if(t==="typography")return e.type==="typography"&&e.typography?Ve(e.typography):k()}function X(){return{label:!1,value:!1}}function ti(t){return t.replace(/\D+/g,"")}function ii(t,e,i){const r=Re(t);return e==="color"?(r.color=i,r):(r[e]={...r[e],value:i},r)}function ri(t,e,i){const r=Re(t);return e==="color"||(r[e]={...r[e],unit:i}),r}function H(t){return{offsetX:x(t.offsetX),offsetY:x(t.offsetY),blur:x(t.blur),spread:x(t.spread),color:t.color.trim()}}function x(t){return{value:t.value.trim(),unit:t.unit.trim()}}function Re(t){return H(t??S())}function Be(t){return{width:x(t.width),style:t.style,color:t.color.trim()}}function Ve(t){return{fontFamily:t.fontFamily.trim(),fontSize:x(t.fontSize),fontStyle:t.fontStyle,fontWeight:t.fontWeight.trim(),letterSpacing:x(t.letterSpacing),lineHeight:t.lineHeight.trim(),textTransform:t.textTransform}}function ai(t){const e=t.currentTarget?.value;if(e)return e;const i=t.target?.value;return i||(t.composedPath()[0]?.value??"")}class ni extends ${static{this.properties={open:{type:Boolean,reflect:!0},item:{attribute:!1},check:{attribute:!1},dependents:{attribute:!1},relationshipModel:{attribute:!1},errorMessage:{type:String},isChecking:{type:Boolean},isDeleting:{type:Boolean}}}static{this.styles=d`
     :host {
       display: contents;
     }
@@ -1258,7 +1246,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
       `}render(){return this.open?a`
       <dialog @cancel=${e=>this.onCancel(e)} @keydown=${e=>this.onKeyDown(e)}>
         <uui-dialog-layout headline=${this.headline}>
-          ${this.errorMessage?a`<uui-alert color="danger">${this.errorMessage}</uui-alert>`:u}
+          ${this.errorMessage?a`<uui-alert color="danger">${this.errorMessage}</uui-alert>`:h}
           ${this.renderBody()}
           <uui-button id="delete-dialog-cancel" slot="actions" label="Cancel" look="secondary" @click=${()=>this.close()}>
             Cancel
@@ -1273,10 +1261,10 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
                   @click=${()=>this.confirmDelete()}>
                   ${this.isDeleting?"Deleting...":"Delete"}
                 </uui-button>
-              `:u}
+              `:h}
         </uui-dialog-layout>
       </dialog>
-    `:u}renderUsedBy(){const e=this.getRelationshipNodes();return e.length===0?u:a`
+    `:h}renderUsedBy(){const e=this.getRelationshipNodes();return e.length===0?h:a`
       <section class="used-by" aria-label="Used by">
         <ul class="relationship-list">
           ${e.map(i=>this.renderRelationshipItem(i))}
@@ -1286,7 +1274,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
       <li class="relationship-item">
         <span class="relationship-arrow" aria-hidden="true">&#8594;</span> ${e.path}
       </li>
-    `}getRelationshipCount(){return this.getRelationshipNodes().length}getBlockedSummaryCopy(e){return e===1?"This token is used by another token.":`This token is used by ${e} tokens:`}getBlockedGuidanceCopy(e){return e===1?"Remove or update the reference before deleting this token.":"Remove or update these references before deleting this token."}getGroupedRelationships(){const e=new Map,i=(r,n)=>{const o=e.get(r.key)??{key:r.key,label:r.label,nodes:[]};o.nodes.some(d=>d.path===n.path)||o.nodes.push(n),e.set(r.key,o)};for(const r of this.relationshipModel?.directGroups??[])for(const n of r.nodes)i(r,n);for(const r of this.relationshipModel?.indirectGroups??[])for(const n of r.nodes)i(r,n);return e.size===0&&this.dependents.length>0&&e.set("semantic",{key:"semantic",label:"Semantic tokens",nodes:this.dependents.map(r=>({path:r,label:r,category:"Semantic token"}))}),[...e.values()].map(r=>({...r,nodes:[...r.nodes].sort((n,o)=>n.path.localeCompare(o.path,void 0,{sensitivity:"base",numeric:!0}))}))}getRelationshipNodes(){return this.getGroupedRelationships().flatMap(e=>e.nodes)}focusCancelAction(){this.renderRoot.querySelector("#delete-dialog-cancel")?.focus()}}customElements.define("theme-primitive-delete-dialog",li);class di extends ${static{this.properties={open:{type:Boolean,reflect:!0},dependents:{attribute:!1},path:{type:String},isSaving:{type:Boolean}}}static{this.styles=s`
+    `}getRelationshipCount(){return this.getRelationshipNodes().length}getBlockedSummaryCopy(e){return e===1?"This token is used by another token.":`This token is used by ${e} tokens:`}getBlockedGuidanceCopy(e){return e===1?"Remove or update the reference before deleting this token.":"Remove or update these references before deleting this token."}getGroupedRelationships(){const e=new Map,i=(r,n)=>{const o=e.get(r.key)??{key:r.key,label:r.label,nodes:[]};o.nodes.some(s=>s.path===n.path)||o.nodes.push(n),e.set(r.key,o)};for(const r of this.relationshipModel?.directGroups??[])for(const n of r.nodes)i(r,n);for(const r of this.relationshipModel?.indirectGroups??[])for(const n of r.nodes)i(r,n);return e.size===0&&this.dependents.length>0&&e.set("semantic",{key:"semantic",label:"Semantic tokens",nodes:this.dependents.map(r=>({path:r,label:r,category:"Semantic token"}))}),[...e.values()].map(r=>({...r,nodes:[...r.nodes].sort((n,o)=>n.path.localeCompare(o.path,void 0,{sensitivity:"base",numeric:!0}))}))}getRelationshipNodes(){return this.getGroupedRelationships().flatMap(e=>e.nodes)}focusCancelAction(){this.renderRoot.querySelector("#delete-dialog-cancel")?.focus()}}customElements.define("theme-primitive-delete-dialog",ni);class oi extends ${static{this.properties={open:{type:Boolean,reflect:!0},dependents:{attribute:!1},path:{type:String},isSaving:{type:Boolean}}}static{this.styles=d`
     :host {
       display: contents;
     }
@@ -1351,7 +1339,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
           </uui-button>
         </uui-dialog-layout>
       </dialog>
-    `:u}}customElements.define("theme-primitive-rename-dialog",di);function S(t){return t.split(".").map(e=>e.replace(/([A-Z])/g," $1").replace(/^\w/,i=>i.toUpperCase())).join(" ")}function ui(t){return t.replace(":root","").replace(/[{}]/g,"").trim()}function ci(t){return new Date(t).toLocaleString()}class hi extends ${static{this.properties={draftCss:{type:String}}}static{this.styles=s`
+    `:h}}customElements.define("theme-primitive-rename-dialog",oi);function E(t){return t.split(".").map(e=>e.replace(/([A-Z])/g," $1").replace(/^\w/,i=>i.toUpperCase())).join(" ")}function si(t){return t.replace(":root","").replace(/[{}]/g,"").trim()}function li(t){return new Date(t).toLocaleString()}class di extends ${static{this.properties={draftCss:{type:String}}}static{this.styles=d`
     :host {
       display: block;
     }
@@ -1397,7 +1385,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
       border-color: var(--alert-border, var(--semantic-action-primary-background, #0055ff));
     }
   `}constructor(){super(),this.draftCss=""}render(){return a`
-      <div class="preview" style=${ui(this.draftCss)}>
+      <div class="preview" style=${si(this.draftCss)}>
         <div>
           <h2>Heading preview</h2>
           <p>
@@ -1415,7 +1403,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
         </label>
         <div class="alert">Alert preview.</div>
       </div>
-    `}}customElements.define("theme-style-preview",hi);class pi extends ${static{this.properties={json:{type:String}}}static{this.styles=s`
+    `}}customElements.define("theme-style-preview",di);class ui extends ${static{this.properties={json:{type:String}}}static{this.styles=d`
     :host {
       display: block;
     }
@@ -1441,7 +1429,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
       </div>
       <input class="file-input" type="file" accept="application/json" @change=${this.onFileChange} />
       <uui-textarea .value=${this.json} rows="20" @input=${this.onInput}></uui-textarea>
-    `}}customElements.define("token-json-import-export",pi);function K(t,e){return g(a`<span class="primitive-preview__sample" style="--theme-workbench-preview-sample-size:1rem"><i>t</i></span>`)}function Z(t){return g(a`<span class="primitive-preview__sample" style=${we(t)}>Ag</span>`)}class mi extends ${constructor(){super(),this.onDocumentPointerDown=e=>{if(!this.createMenuOpen)return;e.composedPath().some(n=>n===this||n instanceof Element&&!!n.closest?.(".create-wrap"))||this.closeCreateMenu()},this.items=[],this.isLoading=!1,this.errorMessage="",this.searchTerm="",this.kindFilter="all",this.categoryFilter="all",this.sortColumn="name",this.sortDirection="asc",this.hasActiveSort=!1,this.createMenuOpen=!1,this.createMenuFocusIndex=-1}static{this.properties={items:{attribute:!1},isLoading:{type:Boolean},errorMessage:{type:String},searchTerm:{state:!0},kindFilter:{state:!0},categoryFilter:{state:!0},sortColumn:{state:!0},sortDirection:{state:!0},hasActiveSort:{state:!0},createMenuOpen:{state:!0},createMenuFocusIndex:{state:!0}}}static{this.styles=[me,s`
+    `}}customElements.define("token-json-import-export",ui);function K(t,e){return b(a`<span class="primitive-preview__sample" style="--theme-workbench-preview-sample-size:1rem"><i>t</i></span>`)}function Y(t){return b(a`<span class="primitive-preview__sample" style=${we(t)}>Ag</span>`)}function Z(t,e,i={}){return b(a`<span class="primitive-preview__typography-sample" style=${Ie(t,e)}>${i.sampleText??"Ty"}</span>`,{className:"primitive-preview--typography",size:i.size})}class hi extends ${constructor(){super(),this.onDocumentPointerDown=e=>{if(!this.createMenuOpen)return;e.composedPath().some(n=>n===this||n instanceof Element&&!!n.closest?.(".create-wrap"))||this.closeCreateMenu()},this.items=[],this.isLoading=!1,this.errorMessage="",this.searchTerm="",this.kindFilter="all",this.categoryFilter="all",this.sortColumn="name",this.sortDirection="asc",this.hasActiveSort=!1,this.createMenuOpen=!1,this.createMenuFocusIndex=-1,this.reorderMode=!1,this.reorderItems=[],this.draggedItemPath="",this.orderSaveErrorMessage="",this.isSavingReorder=!1}static{this.properties={items:{attribute:!1},isLoading:{type:Boolean},errorMessage:{type:String},searchTerm:{state:!0},kindFilter:{state:!0},categoryFilter:{state:!0},sortColumn:{state:!0},sortDirection:{state:!0},hasActiveSort:{state:!0},createMenuOpen:{state:!0},createMenuFocusIndex:{state:!0},reorderMode:{state:!0},reorderItems:{state:!0},draggedItemPath:{state:!0},orderSaveErrorMessage:{state:!0},isSavingReorder:{state:!0}}}static{this.styles=[me,d`
     :host {
       display: block;
     }
@@ -1453,7 +1441,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
 
     .toolbar {
       display: grid;
-      grid-template-columns: auto minmax(0, 1fr) 9rem 12rem;
+      grid-template-columns: auto auto minmax(0, 1fr) 9rem 12rem;
       gap: 1rem;
       align-items: center;
     }
@@ -1466,6 +1454,11 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
 
     .create-button {
       min-width: 8rem;
+    }
+
+    .reorder-button {
+      justify-self: start;
+      white-space: nowrap;
     }
 
     .create-button__content {
@@ -1602,6 +1595,14 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
       outline-offset: -2px;
     }
 
+    tbody tr[data-reorder-mode="true"] {
+      cursor: grab;
+    }
+
+    tbody tr[data-reorder-mode="true"][data-dragging="true"] {
+      opacity: 0.65;
+    }
+
     th {
       color: #172033;
       background: #f6f7f9;
@@ -1612,12 +1613,18 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
       padding: 0 0.875rem;
     }
 
+    th.reorder-column {
+      width: 1rem;
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+    }
+
     th.name-column {
-      width: 34%;
+      width: 31%;
     }
 
     th.value-column {
-      width: 24%;
+      width: 23%;
     }
 
     th.type-column {
@@ -1649,6 +1656,11 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
       justify-content: space-between;
     }
 
+    .sort-button[disabled] {
+      cursor: default;
+      opacity: 0.6;
+    }
+
     .sort-indicator {
       color: #5f6876;
       width: 0.9rem;
@@ -1664,6 +1676,42 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
     th[aria-sort="descending"] .sort-indicator {
       opacity: 0.7;
       color: #172033;
+    }
+
+    .reorder-cell {
+      width: 3.25rem;
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+    }
+
+    .reorder-handle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2rem;
+      height: 2rem;
+      padding: 0;
+      border: 0;
+      border-radius: 0.35rem;
+      background: transparent;
+      color: #435066;
+      cursor: grab;
+    }
+
+    .reorder-handle:hover,
+    .reorder-handle:focus-visible {
+      background: #edf2f8;
+      color: #172033;
+      outline: none;
+    }
+
+    .reorder-handle:active {
+      cursor: grabbing;
+    }
+
+    .reorder-handle svg {
+      width: 1rem;
+      height: 1rem;
     }
 
     .name-cell,
@@ -1751,9 +1799,20 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
       text-overflow: ellipsis;
       word-break: normal;
     }
-    .semantic-indicator{
-      padding-left:10px;
+
+    .semantic-indicator {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding-left: 10px;
+      flex: 0 0 auto;
     }
+
+    .semantic-indicator svg {
+      width: 24px;
+      height: 12px;
+    }
+
     .semantic-indicator,
     .reference {
       color: #5f6876;
@@ -1816,6 +1875,12 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
       pointer-events: auto;
     }
 
+    tbody tr[data-reorder-mode="true"] .action-bar {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
     .action-button {
       --uui-button-padding-left-factor: 0.5;
       --uui-button-padding-right-factor: 0.5;
@@ -1833,7 +1898,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
       justify-content: end;
       align-items: center;
       width: 90px;
-      margin-left:auto;
+      margin-left: auto;
     }
 
     .state {
@@ -1880,8 +1945,14 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
       td {
         padding: 0.55rem 0.75rem;
       }
+
+      th.reorder-column,
+      .reorder-cell {
+        padding-left: 0.35rem;
+        padding-right: 0.35rem;
+      }
     }
-  `]}connectedCallback(){super.connectedCallback(),document.addEventListener("pointerdown",this.onDocumentPointerDown)}disconnectedCallback(){document.removeEventListener("pointerdown",this.onDocumentPointerDown),super.disconnectedCallback()}updated(e){e.has("createMenuOpen")&&this.createMenuOpen&&this.updateComplete.then(()=>this.focusCreateMenuItem(this.createMenuFocusIndex>=0?this.createMenuFocusIndex:0))}emit(e,i){this.dispatchEvent(new CustomEvent(e,{detail:i}))}openEdit(e){this.emit("edit-token",e)}openDelete(e,i){e.stopPropagation(),this.emit("delete-token",i)}openRelationships(e,i){e.stopPropagation(),this.emit("open-token-relationships",{item:i,origin:e.currentTarget instanceof HTMLElement?e.currentTarget:null})}onRowKeyDown(e,i){e.target===e.currentTarget&&(e.key!=="Enter"&&e.key!==" "||(e.preventDefault(),this.openEdit(i)))}onSearchInput(e){this.searchTerm=e.target.value}onTypeFilterChange(e){this.kindFilter=e.target.value}onCategoryFilterChange(e){this.categoryFilter=e.target.value}clearSearch(){this.searchTerm="",this.kindFilter="all",this.categoryFilter="all"}toggleSort(e){if(this.sortColumn===e){this.sortDirection=this.hasActiveSort&&this.sortDirection==="asc"?"desc":"asc",this.hasActiveSort=!0;return}this.sortColumn=e,this.sortDirection="asc",this.hasActiveSort=!0}toggleCreateMenu(){if(this.createMenuOpen){this.closeCreateMenu();return}this.openCreateMenu(0)}closeCreateMenu(){this.createMenuOpen=!1,this.createMenuFocusIndex=-1}openCreateMenu(e=0){this.createMenuOpen=!0,this.createMenuFocusIndex=e}createPrimitive(){this.closeCreateMenu(),this.emit("add-primitive"),this.focusCreateButton()}createSemantic(){this.closeCreateMenu(),this.emit("add-semantic"),this.focusCreateButton()}get filteredItems(){const e=this.searchTerm.trim().toLowerCase();return this.items.filter(i=>this.kindFilter==="primitive"&&i.kind!=="primitive"||this.kindFilter==="semantic"&&i.kind!=="semantic"||this.categoryFilter!=="all"&&i.tokenType!==this.categoryFilter?!1:e?[i.label,i.path,i.kind,i.tokenTypeLabel,i.value,i.resolvedValue,i.dependencies.join(" ")].join(" ").toLowerCase().includes(e):!0)}get visibleItems(){const e=[...this.filteredItems];return this.hasActiveSort&&e.sort((i,r)=>this.compareItems(i,r)),e}compareItems(e,i){const r=this.sortDirection==="asc"?1:-1;switch(this.sortColumn){case"type":return r*M(e.tokenTypeLabel,i.tokenTypeLabel,e.path,i.path);case"value":return r*M(j(e),j(i),e.path,i.path);case"relationships":return r*fi(e,i);default:return r*M(e.path,i.path,e.label,i.label)}}renderPreview(e){if(e.kind==="semantic")return this.renderSemanticPreview(e);const i=e.primitive;return i?i.type==="fontWeight"?O(i.value):i.type==="fontFamily"?Z(i.value):i.type==="number"?A(i.value):i.type==="duration"?K(i.value,i.unit):i.type==="dimension"?N():i.type==="shadow"?W(i.shadow):i.type==="border"?_(i.border,i.resolvedValue):i.type==="typography"?L(i.typography,i.resolvedValue):R(i.value):u}renderSemanticPreview(e){switch(e.tokenType){case"fontWeight":return O(e.resolvedValue);case"fontFamily":return Z(e.resolvedValue);case"number":return A(e.resolvedValue);case"duration":{const{value:i,unit:r}=vi(e.resolvedValue,"ms");return K()}case"dimension":return N();case"shadow":return W();case"border":return _(void 0,e.resolvedValue);case"typography":return L(void 0,e.resolvedValue);default:return R(e.resolvedValue||e.value)}}renderType(e){return a`<span class="type-copy">${e.tokenTypeLabel}</span>`}renderStatus(e){const i=e.usageCount??0;return i===0?u:a`
+  `]}connectedCallback(){super.connectedCallback(),document.addEventListener("pointerdown",this.onDocumentPointerDown)}disconnectedCallback(){document.removeEventListener("pointerdown",this.onDocumentPointerDown),super.disconnectedCallback()}updated(e){e.has("createMenuOpen")&&this.createMenuOpen&&this.updateComplete.then(()=>this.focusCreateMenuItem(this.createMenuFocusIndex>=0?this.createMenuFocusIndex:0))}emit(e,i){this.dispatchEvent(new CustomEvent(e,{detail:i}))}openEdit(e){this.reorderMode||this.emit("edit-token",e)}openDelete(e,i){e.stopPropagation(),this.emit("delete-token",i)}openRelationships(e,i){e.stopPropagation(),this.emit("open-token-relationships",{item:i,origin:e.currentTarget instanceof HTMLElement?e.currentTarget:null})}onRowClick(e){this.openEdit(e)}onRowKeyDown(e,i){this.reorderMode||e.target!==e.currentTarget||e.key!=="Enter"&&e.key!==" "||(e.preventDefault(),this.openEdit(i))}onSearchInput(e){this.searchTerm=e.target.value}onTypeFilterChange(e){this.kindFilter=e.target.value}onCategoryFilterChange(e){this.categoryFilter=e.target.value}clearSearch(){this.searchTerm="",this.kindFilter="all",this.categoryFilter="all"}toggleSort(e){if(!(this.reorderMode||this.isSavingReorder)){if(this.sortColumn===e){this.sortDirection=this.hasActiveSort&&this.sortDirection==="asc"?"desc":"asc",this.hasActiveSort=!0;return}this.sortColumn=e,this.sortDirection="asc",this.hasActiveSort=!0}}toggleCreateMenu(){if(this.createMenuOpen){this.closeCreateMenu();return}this.openCreateMenu(0)}closeCreateMenu(){this.createMenuOpen=!1,this.createMenuFocusIndex=-1}openCreateMenu(e=0){this.createMenuOpen=!0,this.createMenuFocusIndex=e}createPrimitive(){this.closeCreateMenu(),this.emit("add-primitive"),this.focusCreateButton()}createSemantic(){this.closeCreateMenu(),this.emit("add-semantic"),this.focusCreateButton()}get isFiltered(){return this.searchTerm.trim().length>0||this.kindFilter!=="all"||this.categoryFilter!=="all"}get filteredItems(){const e=this.searchTerm.trim().toLowerCase();return this.items.filter(i=>this.kindFilter==="primitive"&&i.kind!=="primitive"||this.kindFilter==="semantic"&&i.kind!=="semantic"||this.categoryFilter!=="all"&&i.tokenType!==this.categoryFilter?!1:e?[i.label,i.path,i.kind,i.tokenTypeLabel,i.value,i.resolvedValue,i.dependencies.join(" ")].join(" ").toLowerCase().includes(e):!0)}get visibleItems(){const e=[...this.filteredItems];return this.hasActiveSort&&e.sort((i,r)=>this.compareItems(i,r)),e}get displayItems(){return this.reorderMode?this.reorderItems:this.visibleItems}compareItems(e,i){const r=this.sortDirection==="asc"?1:-1;switch(this.sortColumn){case"type":return r*I(e.tokenTypeLabel,i.tokenTypeLabel,e.path,i.path);case"value":return r*I(L(e),L(i),e.path,i.path);case"relationships":return r*pi(e,i);default:return r*I(e.path,i.path,e.label,i.label)}}enterReorderMode(){this.isFiltered||this.isSavingReorder||(this.closeCreateMenu(),this.hasActiveSort=!1,this.reorderItems=[...this.filteredItems],this.orderSaveErrorMessage="",this.draggedItemPath="",this.reorderMode=!0)}requestReorderSave(){!this.reorderMode||this.isSavingReorder||(this.isSavingReorder=!0,this.orderSaveErrorMessage="",this.emit("save-token-order",{orderedPaths:this.reorderItems.map(e=>e.path),complete:e=>{if(this.isSavingReorder=!1,this.draggedItemPath="",e.success){this.items=[...this.reorderItems],this.reorderMode=!1,this.reorderItems=[],this.orderSaveErrorMessage="";return}this.orderSaveErrorMessage=e.message??"Could not save token order."}}))}moveItemByOffset(e,i){const r=this.reorderItems.findIndex(u=>u.path===e);if(r<0)return;const n=r+i;if(n<0||n>=this.reorderItems.length)return;const o=[...this.reorderItems],[s]=o.splice(r,1);o.splice(n,0,s),this.reorderItems=o}reorderDraggedItem(e,i){if(!this.draggedItemPath||this.draggedItemPath===e)return;const r=this.reorderItems.findIndex(y=>y.path===this.draggedItemPath),n=this.reorderItems.findIndex(y=>y.path===e);if(r<0||n<0)return;const o=[...this.reorderItems],[s]=o.splice(r,1),u=o.findIndex(y=>y.path===e),p=i?u+1:u;o.splice(p,0,s),this.reorderItems=o}onRowDragStart(e,i){if(!this.reorderMode){e.preventDefault();return}this.draggedItemPath=i.path,e.dataTransfer?.setData("text/plain",i.path),e.dataTransfer&&(e.dataTransfer.effectAllowed="move")}onRowDragOver(e){!this.reorderMode||!this.draggedItemPath||(e.preventDefault(),e.dataTransfer&&(e.dataTransfer.dropEffect="move"))}onRowDrop(e,i){if(!this.reorderMode||!this.draggedItemPath)return;e.preventDefault();const n=e.currentTarget.getBoundingClientRect(),o=e.clientY>n.top+n.height/2;this.reorderDraggedItem(i.path,o)}onRowDragEnd(){this.draggedItemPath=""}onHandleKeyDown(e,i){if(!(!this.reorderMode||this.isSavingReorder)){if(e.key==="ArrowUp"){e.preventDefault(),e.stopPropagation(),this.moveItemByOffset(i.path,-1);return}e.key==="ArrowDown"&&(e.preventDefault(),e.stopPropagation(),this.moveItemByOffset(i.path,1))}}renderPreview(e){if(e.kind==="semantic")return this.renderSemanticPreview(e);const i=e.primitive;return i?i.type==="fontWeight"?N(i.value):i.type==="fontFamily"?Y(i.value):i.type==="number"?O(i.value):i.type==="duration"?K(i.value,i.unit):i.type==="dimension"?_():i.type==="shadow"?A(i.shadow):i.type==="border"?z(i.border,i.resolvedValue):i.type==="typography"?Z(i.typography,i.resolvedValue):V(i.value):h}renderSemanticPreview(e){switch(e.tokenType){case"fontWeight":return N(e.resolvedValue);case"fontFamily":return Y(e.resolvedValue);case"number":return O(e.resolvedValue);case"duration":{const{value:i,unit:r}=ci(e.resolvedValue,"ms");return K()}case"dimension":return _();case"shadow":return A();case"border":return z(void 0,e.resolvedValue);case"typography":return Z(void 0,e.resolvedValue);default:return V(e.resolvedValue||e.value)}}renderType(e){return a`<span class="type-copy">${e.tokenTypeLabel}</span>`}renderStatus(e){const i=e.usageCount??0;return i===0?h:a`
       <div class="usage-wrap">
         <button
           class="relationship-count"
@@ -1918,11 +1989,23 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
           <uui-icon class="action-icon" name="icon-remove" aria-hidden="true"></uui-icon>
         </uui-button>
       </uui-action-bar>
-    `}renderSortHeader(e,i,r){const n=this.hasActiveSort&&this.sortColumn===i,o=n?this.sortDirection==="asc"?"ascending":"descending":"none";return a`
+    `}renderReorderHandle(e){return this.reorderMode?a`
+      <td class="reorder-cell">
+        <button
+          class="reorder-handle"
+          type="button"
+          aria-label=${`Reorder ${e.path}. Use drag and drop or arrow keys.`}
+          title="Drag to reorder"
+          @click=${i=>i.stopPropagation()}
+          @keydown=${i=>this.onHandleKeyDown(i,e)}>
+          ${vi()}
+        </button>
+      </td>
+    `:h}renderSortHeader(e,i,r){const n=this.hasActiveSort&&this.sortColumn===i,o=n?this.sortDirection==="asc"?"ascending":"descending":"none";return a`
       <th class=${r} scope="col" aria-sort=${o}>
-        <button class="sort-button" type="button" @click=${()=>this.toggleSort(i)}>
+        <button class="sort-button" type="button" ?disabled=${this.reorderMode||this.isSavingReorder} @click=${()=>this.toggleSort(i)}>
           <span>${e}</span>
-          <span class="sort-indicator" aria-hidden="true">${gi(n?this.sortDirection:null)}</span>
+          <span class="sort-indicator" aria-hidden="true">${mi(n?this.sortDirection:null)}</span>
           <span class="sr-only">Sort by ${e}. Current order ${o}.</span>
         </button>
       </th>
@@ -1970,8 +2053,21 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
                 Semantic token
               </button>
             </div>
-          `:u}
+          `:h}
         </div>
+        <uui-button
+          data-mark="toggle-sort-mode"
+          class="reorder-button"
+          look="outline"
+          compact
+          label=${this.reorderMode?"I'm done reordering":"Reorder"}
+          type="button"
+          color="default"
+          ?disabled=${this.isFiltered||this.isSavingReorder}
+          @click=${()=>this.reorderMode?this.requestReorderSave():this.enterReorderMode()}>
+          <uui-icon name="icon-height" aria-hidden="true"></uui-icon>
+          ${this.reorderMode?"I'm done reordering":"Reorder"}
+        </uui-button>
         <div class="filter-group">
           <div class="control">
             <uui-input
@@ -1980,6 +2076,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
               label="Filter tokens"
               placeholder="Type to filter..."
               .value=${this.searchTerm}
+              ?disabled=${this.reorderMode||this.isSavingReorder}
               @input=${r=>this.onSearchInput(r)}>
             </uui-input>
           </div>
@@ -1989,6 +2086,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
             id="token-kind-filter"
             label="Filter by token type"
             .options=${e}
+            ?disabled=${this.reorderMode||this.isSavingReorder}
             @change=${r=>this.onTypeFilterChange(r)}>
           </uui-select>
         </div>
@@ -1997,6 +2095,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
             id="token-category-filter"
             label="Filter by category"
             .options=${i}
+            ?disabled=${this.reorderMode||this.isSavingReorder}
             @change=${r=>this.onCategoryFilterChange(r)}>
           </uui-select>
         </div>
@@ -2038,6 +2137,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
           <table>
             <thead>
               <tr>
+                ${this.reorderMode?a`<th class="reorder-column" scope="col"><span class="sr-only">Reorder</span></th>`:h}
                 ${this.renderSortHeader("Name","name","name-column")}
                 ${this.renderSortHeader("Value","value","value-column")}
                 ${this.renderSortHeader("Type","type","type-column")}
@@ -2046,31 +2146,39 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
               </tr>
             </thead>
             <tbody>
-              ${this.visibleItems.map(e=>a`
+              ${this.displayItems.map(e=>a`
                 <tr
-                  tabindex="0"
-                  @click=${()=>this.openEdit(e)}
-                  @keydown=${i=>this.onRowKeyDown(i,e)}>
+                  tabindex=${this.reorderMode?"-1":"0"}
+                  draggable=${this.reorderMode?"true":"false"}
+                  data-reorder-mode=${this.reorderMode?"true":"false"}
+                  data-dragging=${this.draggedItemPath===e.path?"true":"false"}
+                  @click=${()=>this.onRowClick(e)}
+                  @keydown=${i=>this.onRowKeyDown(i,e)}
+                  @dragstart=${i=>this.onRowDragStart(i,e)}
+                  @dragover=${i=>this.onRowDragOver(i)}
+                  @drop=${i=>this.onRowDrop(i,e)}
+                  @dragend=${()=>this.onRowDragEnd()}>
+                  ${this.renderReorderHandle(e)}
                   <td class="name-cell">
                     <div class="token-name__path ${e.kind==="semantic"?"token-name--semantic":""}">${e.path}</div>
                   </td>
                   <td class="value-cell">
                     ${e.kind==="semantic"?a`
-                        <div class="semantic-value-wrap">
-                          <span class="semantic-indicator" aria-hidden="true">→</span>
-                          <div class="preview-wrap">${this.renderPreview(e)}</div>
-                          <div class="value-copy">
-                            <span class="value-text">${Q(e)}</span>
+                          <div class="semantic-value-wrap">
+                            <span class="semantic-indicator" aria-hidden="true">${fi()}</span>
+                            <div class="preview-wrap">${this.renderPreview(e)}</div>
+                            <div class="value-copy">
+                              <span class="value-text">${Q(e)}</span>
+                            </div>
                           </div>
-                        </div>
-                      `:a`
-                        <div class="value-wrap">
-                          <div class="preview-wrap">${this.renderPreview(e)}</div>
-                          <div class="value-copy">
-                            <span class="value-text">${Q(e)}</span>
+                        `:a`
+                          <div class="value-wrap">
+                            <div class="preview-wrap">${this.renderPreview(e)}</div>
+                            <div class="value-copy">
+                              <span class="value-text">${Q(e)}</span>
+                            </div>
                           </div>
-                        </div>
-                      `}
+                        `}
                   </td>
                   <td class="type-cell">${this.renderType(e)}</td>
                   <td class="usage-cell">${this.renderStatus(e)}</td>
@@ -2084,9 +2192,10 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
     `}render(){return a`
       <div class="stack">
         ${this.renderToolbar()}
+        ${this.orderSaveErrorMessage?a`<uui-alert color="danger">${this.orderSaveErrorMessage}</uui-alert>`:h}
         ${this.isLoading?this.renderLoadingState():this.errorMessage?this.renderErrorState():this.items.length===0?this.renderEmptyState():this.visibleItems.length===0?this.renderNoResultsState():this.renderTable()}
       </div>
-    `}onCreateButtonKeyDown(e){if(e.key==="ArrowDown"||e.key==="Enter"||e.key===" "){e.preventDefault(),this.openCreateMenu(0);return}e.key==="ArrowUp"&&(e.preventDefault(),this.openCreateMenu(1))}onCreateMenuKeyDown(e){if(this.createMenuOpen){if(e.key==="Escape"){e.preventDefault(),this.closeCreateMenu(),this.focusCreateButton();return}if(e.key==="ArrowDown"){e.preventDefault(),this.moveCreateMenuFocus(1);return}if(e.key==="ArrowUp"){e.preventDefault(),this.moveCreateMenuFocus(-1);return}if(e.key==="Home"){e.preventDefault(),this.focusCreateMenuItem(0);return}e.key==="End"&&(e.preventDefault(),this.focusCreateMenuItem(1))}}moveCreateMenuFocus(e){const r=this.createMenuFocusIndex<0?0:(this.createMenuFocusIndex+e+2)%2;this.focusCreateMenuItem(r)}focusCreateMenuItem(e){this.createMenuFocusIndex=e,this.getCreateMenuItems()[e]?.focus()}focusCreateButton(){this.renderRoot.querySelector("#token-create-button")?.focus()}getCreateMenuItems(){return Array.from(this.renderRoot.querySelectorAll(".create-menu button[role='menuitem']"))}}customElements.define("theme-token-list",mi);function Q(t){return t.kind==="semantic"?a`${Re(t.value)}`:j(t)}function Re(t){const e=t.match(/^\{([^}]+)\}$/);return e?e[1]:t}function j(t){if(t.kind==="semantic")return Re(t.value);const e=t.primitive;return e?e.type==="shadow"?e.value:e.type==="border"?e.resolvedValue||e.value:e.type==="typography"?e.value:(e.type==="duration"||e.type==="dimension")&&e.unit?`${e.value}${e.unit}`:e.value:t.value}function vi(t,e){const i=t.trim(),r=i.match(/^(-?\d*\.?\d+)\s*([a-z%]+)$/i);return r?{value:r[1],unit:r[2]}:{value:i||"0",unit:e}}function M(t,e,i,r){const n=t.localeCompare(e,void 0,{sensitivity:"base",numeric:!0});return n!==0?n:i.localeCompare(r,void 0,{sensitivity:"base",numeric:!0})}function fi(t,e){const i=t.usageCount??0,r=e.usageCount??0;return i!==r?r-i:M(t.path,e.path,t.label,e.label)}function gi(t){return t==="asc"?a`
+    `}onCreateButtonKeyDown(e){if(e.key==="ArrowDown"||e.key==="Enter"||e.key===" "){e.preventDefault(),this.openCreateMenu(0);return}e.key==="ArrowUp"&&(e.preventDefault(),this.openCreateMenu(1))}onCreateMenuKeyDown(e){if(this.createMenuOpen){if(e.key==="Escape"){e.preventDefault(),this.closeCreateMenu(),this.focusCreateButton();return}if(e.key==="ArrowDown"){e.preventDefault(),this.moveCreateMenuFocus(1);return}if(e.key==="ArrowUp"){e.preventDefault(),this.moveCreateMenuFocus(-1);return}if(e.key==="Home"){e.preventDefault(),this.focusCreateMenuItem(0);return}e.key==="End"&&(e.preventDefault(),this.focusCreateMenuItem(1))}}moveCreateMenuFocus(e){const r=this.createMenuFocusIndex<0?0:(this.createMenuFocusIndex+e+2)%2;this.focusCreateMenuItem(r)}focusCreateMenuItem(e){this.createMenuFocusIndex=e,this.getCreateMenuItems()[e]?.focus()}focusCreateButton(){this.renderRoot.querySelector("#token-create-button")?.focus()}getCreateMenuItems(){return Array.from(this.renderRoot.querySelectorAll(".create-menu button[role='menuitem']"))}}customElements.define("theme-token-list",hi);function Q(t){return t.kind==="semantic"?a`${ze(t.value)}`:L(t)}function ze(t){const e=t.match(/^\{([^}]+)\}$/);return e?e[1]:t}function L(t){if(t.kind==="semantic")return ze(t.value);const e=t.primitive;return e?e.type==="shadow"?e.value:e.type==="border"?e.resolvedValue||e.value:e.type==="typography"?e.value:(e.type==="duration"||e.type==="dimension")&&e.unit?`${e.value}${e.unit}`:e.value:t.value}function ci(t,e){const i=t.trim(),r=i.match(/^(-?\d*\.?\d+)\s*([a-z%]+)$/i);return r?{value:r[1],unit:r[2]}:{value:i||"0",unit:e}}function I(t,e,i,r){const n=t.localeCompare(e,void 0,{sensitivity:"base",numeric:!0});return n!==0?n:i.localeCompare(r,void 0,{sensitivity:"base",numeric:!0})}function pi(t,e){const i=t.usageCount??0,r=e.usageCount??0;return i!==r?r-i:I(t.path,e.path,t.label,e.label)}function mi(t){return t==="asc"?a`
       <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
         <path d="M3.5 5 6 2.5 8.5 5"></path>
       </svg>
@@ -2099,7 +2208,22 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
       <path d="M4.5 4 6 2.5 7.5 4"></path>
       <path d="M4.5 8 6 9.5 7.5 8"></path>
     </svg>
-  `}function _e(t){return t.trim().toLowerCase().replace(/[^a-z0-9]+/g,".").split(".").map(e=>e.trim()).filter(e=>!!e).join(".")}function ee(t){return _e(t)}function bi(t){if(t.length<2)return"Semantic alias must be at least 2 characters.";const e=t.split(".");if(e.length===0)return"Semantic alias is invalid.";for(const i of e){if(i.length<2)return"Each semantic segment must be at least 2 characters.";if(!/^[a-z]/.test(i))return"Each semantic segment must start with a letter.";if(!/^[a-z0-9]+$/.test(i))return"Semantic aliases can only use lowercase letters, numbers and dots.";if(!/[a-z0-9]$/.test(i))return"Each semantic segment must end with a letter or number."}return""}function yi(t){const e=_e(t),i=e;return t.trim()?{alias:e,path:i,errorMessage:bi(e)}:{alias:e,path:i,errorMessage:"Semantic name is required."}}class wi extends ${static{this.properties={open:{type:Boolean,reflect:!0},title:{type:String},model:{attribute:!1},sourceItems:{attribute:!1},existingPaths:{attribute:!1},errorMessage:{type:String},isSaving:{type:Boolean},embedded:{type:Boolean},relationshipModel:{attribute:!1},focusRelationships:{type:Boolean},labelError:{state:!0},sourceError:{state:!0},hasSubmitted:{state:!0},touchedFields:{state:!0}}}static{this.styles=[he,ue,ce,s`
+  `}function vi(){return a`
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="9" cy="12" r="1"></circle>
+      <circle cx="9" cy="5" r="1"></circle>
+      <circle cx="9" cy="19" r="1"></circle>
+      <circle cx="15" cy="12" r="1"></circle>
+      <circle cx="15" cy="5" r="1"></circle>
+      <circle cx="15" cy="19" r="1"></circle>
+    </svg>
+  `}function fi(){return a`
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="12" viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 2H6a4 4 0 0 0 0 8h4"></path>
+      <path d="M9 6h6"></path>
+      <path d="M14 2h4a4 4 0 0 1 0 8h-4"></path>
+    </svg>
+  `}function _e(t){return t.trim().toLowerCase().replace(/[^a-z0-9]+/g,".").split(".").map(e=>e.trim()).filter(e=>!!e).join(".")}function ee(t){return _e(t)}function gi(t){if(t.length<2)return"Semantic alias must be at least 2 characters.";const e=t.split(".");if(e.length===0)return"Semantic alias is invalid.";for(const i of e){if(i.length<2)return"Each semantic segment must be at least 2 characters.";if(!/^[a-z]/.test(i))return"Each semantic segment must start with a letter.";if(!/^[a-z0-9]+$/.test(i))return"Semantic aliases can only use lowercase letters, numbers and dots.";if(!/[a-z0-9]$/.test(i))return"Each semantic segment must end with a letter or number."}return""}function bi(t){const e=_e(t),i=e;return t.trim()?{alias:e,path:i,errorMessage:gi(e)}:{alias:e,path:i,errorMessage:"Semantic name is required."}}class yi extends ${static{this.properties={open:{type:Boolean,reflect:!0},title:{type:String},model:{attribute:!1},sourceItems:{attribute:!1},existingPaths:{attribute:!1},errorMessage:{type:String},isSaving:{type:Boolean},embedded:{type:Boolean},relationshipModel:{attribute:!1},focusRelationships:{type:Boolean},labelError:{state:!0},sourceError:{state:!0},hasSubmitted:{state:!0},touchedFields:{state:!0}}}static{this.styles=[ce,ue,he,d`
       .label-input,
       .source-select {
         width: 100%;
@@ -2134,7 +2258,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
       .relationship-summary__arrow {
         color: #5f6876;
       }
-    `]}constructor(){super(),this.open=!1,this.title="Add Semantic Token",this.model=$i(),this.sourceItems=[],this.existingPaths=[],this.errorMessage="",this.isSaving=!1,this.embedded=!1,this.relationshipModel=void 0,this.focusRelationships=!1,this.labelError="",this.sourceError="",this.hasSubmitted=!1,this.touchedFields=te()}updated(e){e.has("open")&&this.open&&(this.labelError="",this.sourceError="",this.hasSubmitted=!1,this.touchedFields=te())}get isEditMode(){return!!this.model.originalPath?.trim()}get availableSources(){const e=this.model.originalPath?.trim();return this.sourceItems.filter(i=>i.tokenType===this.model.type).filter(i=>!e||i.path!==e).sort((i,r)=>i.kind!==r.kind?i.kind==="primitive"?-1:1:i.path.localeCompare(r.path,void 0,{sensitivity:"base",numeric:!0}))}get typeOptions(){return[b("Color","color",this.model.type),b("Dimension","dimension",this.model.type),b("Number","number",this.model.type),b("Duration","duration",this.model.type),b("Font Family","fontFamily",this.model.type),b("Font Weight","fontWeight",this.model.type),b("Shadow","shadow",this.model.type),b("Border","border",this.model.type),b("Typography","typography",this.model.type)]}get sourceOptions(){return[{name:"Select a source token",value:"",selected:!this.model.sourcePath},...this.availableSources.map(e=>({name:`${e.kind==="primitive"?"Primitive":"Semantic"} · ${e.path}`,value:e.path,selected:this.model.sourcePath===e.path}))]}onTypeChange(e){const i=e.target.value,n=this.sourceItems.filter(o=>o.tokenType===i).some(o=>o.path===this.model.sourcePath)?this.model.sourcePath:"";this.model={...this.model,type:i,sourcePath:n},this.updateFieldValidation("source")}onLabelInput(e){const i=e.currentTarget;this.model={...this.model,label:i.value,path:ee(i.value)},this.updateFieldValidation("label")}onSourceChange(e){this.model={...this.model,sourcePath:e.target.value},this.updateFieldValidation("source")}onFieldBlur(e){this.touchedFields={...this.touchedFields,[e]:!0},this.validateField(e)}validateField(e){if(e==="label"){const r=yi(this.model.label);if(r.errorMessage){this.labelError=r.errorMessage;return}if(this.pathExists(r.path)){this.labelError="A semantic token with this alias already exists.";return}this.labelError="";return}if(!this.model.sourcePath){this.sourceError="Select a source token.";return}const i=this.availableSources.find(r=>r.path===this.model.sourcePath);this.sourceError=i?"":"Selected source token does not match the semantic type."}validateForm(){this.hasSubmitted=!0,this.validateField("label"),this.validateField("source");const e=this.labelError?"semantic-label":this.sourceError?"semantic-source":"";return e?(this.renderRoot.querySelector(`#${e}`)?.focus(),!1):!0}close(){this.isSaving||this.dispatchEvent(new CustomEvent("close-editor"))}save(){const e={...this.model,label:this.model.label.trim(),path:ee(this.model.label),sourcePath:this.model.sourcePath.trim()};this.model=e,this.validateForm()&&this.dispatchEvent(new CustomEvent("save-semantic",{detail:this.model}))}renderTypeField(){return l({label:"Type",forId:"semantic-type",required:!0,content:a`
+    `]}constructor(){super(),this.open=!1,this.title="Add Semantic Token",this.model=wi(),this.sourceItems=[],this.existingPaths=[],this.errorMessage="",this.isSaving=!1,this.embedded=!1,this.relationshipModel=void 0,this.focusRelationships=!1,this.labelError="",this.sourceError="",this.hasSubmitted=!1,this.touchedFields=te()}updated(e){e.has("open")&&this.open&&(this.labelError="",this.sourceError="",this.hasSubmitted=!1,this.touchedFields=te())}get isEditMode(){return!!this.model.originalPath?.trim()}get availableSources(){const e=this.model.originalPath?.trim();return this.sourceItems.filter(i=>i.tokenType===this.model.type).filter(i=>!e||i.path!==e).sort((i,r)=>i.kind!==r.kind?i.kind==="primitive"?-1:1:i.path.localeCompare(r.path,void 0,{sensitivity:"base",numeric:!0}))}get typeOptions(){return[w("Color","color",this.model.type),w("Dimension","dimension",this.model.type),w("Number","number",this.model.type),w("Duration","duration",this.model.type),w("Font Family","fontFamily",this.model.type),w("Font Weight","fontWeight",this.model.type),w("Shadow","shadow",this.model.type),w("Border","border",this.model.type),w("Typography","typography",this.model.type)]}get sourceOptions(){return[{name:"Select a source token",value:"",selected:!this.model.sourcePath},...this.availableSources.map(e=>({name:`${e.kind==="primitive"?"Primitive":"Semantic"} · ${e.path}`,value:e.path,selected:this.model.sourcePath===e.path}))]}onTypeChange(e){const i=e.target.value,n=this.sourceItems.filter(o=>o.tokenType===i).some(o=>o.path===this.model.sourcePath)?this.model.sourcePath:"";this.model={...this.model,type:i,sourcePath:n},this.updateFieldValidation("source")}onLabelInput(e){const i=e.currentTarget;this.model={...this.model,label:i.value,path:ee(i.value)},this.updateFieldValidation("label")}onSourceChange(e){this.model={...this.model,sourcePath:e.target.value},this.updateFieldValidation("source")}onFieldBlur(e){this.touchedFields={...this.touchedFields,[e]:!0},this.validateField(e)}validateField(e){if(e==="label"){const r=bi(this.model.label);if(r.errorMessage){this.labelError=r.errorMessage;return}if(this.pathExists(r.path)){this.labelError="A semantic token with this alias already exists.";return}this.labelError="";return}if(!this.model.sourcePath){this.sourceError="Select a source token.";return}const i=this.availableSources.find(r=>r.path===this.model.sourcePath);this.sourceError=i?"":"Selected source token does not match the semantic type."}validateForm(){this.hasSubmitted=!0,this.validateField("label"),this.validateField("source");const e=this.labelError?"semantic-label":this.sourceError?"semantic-source":"";return e?(this.renderRoot.querySelector(`#${e}`)?.focus(),!1):!0}close(){this.isSaving||this.dispatchEvent(new CustomEvent("close-editor"))}save(){const e={...this.model,label:this.model.label.trim(),path:ee(this.model.label),sourcePath:this.model.sourcePath.trim()};this.model=e,this.validateForm()&&this.dispatchEvent(new CustomEvent("save-semantic",{detail:this.model}))}renderTypeField(){return l({label:"Type",forId:"semantic-type",required:!0,content:a`
         <uui-select
           id="semantic-type"
           label="Semantic token type"
@@ -2195,7 +2319,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
         ${this.renderSourceField()}
         ${this.renderNameField()}
         ${this.isEditMode?this.renderRelationshipSummary():a``}
-      `};return this.embedded?U(e,!0):pe(e)}pathExists(e){if(!e)return!1;const i=this.model.originalPath?.trim().toLowerCase()??"";return this.existingPaths.some(r=>{const n=r.trim().toLowerCase();return n===e.toLowerCase()&&n!==i})}updateFieldValidation(e){if(!this.shouldShowFieldError(e)){this.clearFieldError(e);return}this.validateField(e)}shouldShowFieldError(e){return this.hasSubmitted||this.touchedFields[e]}clearFieldError(e){if(e==="label"){this.labelError="";return}this.sourceError=""}}customElements.define("theme-semantic-editor",wi);function b(t,e,i){return{name:t,value:e,selected:i===e}}function $i(){return{type:"color",label:"",path:"",originalPath:"",sourcePath:""}}function te(){return{label:!1,source:!1}}const ki=/^themes\.[^.]+\.semantic\.(.+)$/,xi=/^componentTokens\.(.+)$/;function Ne(t){const e=t.match(ki);if(e)return e[1];const i=t.match(xi);return i?i[1]:t}function Oe(t,e,i,r){const n=Ei(r),o=new Set(e.map(m=>m.path)),d=Fi(t,i).filter(m=>!o.has(m)),c=Si(d,n);return{rootPath:t,rootLabel:n.get(t)??S(t),rootCategory:"Semantic token",directCount:d.length,indirectCount:0,totalCount:d.length,directGroups:c,indirectGroups:[]}}function Si(t,e){return t.length===0?[]:[{key:"semantic",label:"Semantic tokens",nodes:t.map(r=>({path:r,label:e.get(r)??S(r),category:"Semantic token"}))}]}function Fi(t,e){return Object.entries(e??{}).filter(([,i])=>i.includes(t)).map(([i])=>i).sort((i,r)=>i.localeCompare(r,void 0,{sensitivity:"base",numeric:!0}))}function Ei(t){if(!t)return new Map;try{let e=function(n,o){for(const[d,c]of Object.entries(n)){if(!c||typeof c!="object"||Array.isArray(c))continue;const m=Ne(o?`${o}.${d}`:d);if("$type"in c&&"$value"in c){const B=c.$extensions?.themeWorkbench?.label;r.set(m,B||S(m));continue}e(c,m)}};const i=JSON.parse(t),r=new Map;return e(i,""),r}catch{return new Map}}const v="/umbraco/management/api/v1/theme-workbench";class Ci extends Error{constructor(e,i,r,n,o,d){super(e),this.name="ApiError",this.status=i,this.bodyText=r,this.url=n,this.method=o,this.requestBody=d}}async function Pi(t,e){if(t.ok)return await t.json();const i=await t.text();let r;if(i)try{r=JSON.parse(i)}catch{r=void 0}let n=ie(r)??(t.statusText||"Request failed.");const o=Mi(i,e.requestBody),d=Ti(e);throw t.status===400&&d==="save"&&!n.trim()&&o?n=`A token with the alias "${o}" already exists.`:t.status===400&&d==="save"&&!ie(r)?n="The token could not be saved. Check the highlighted fields.":t.status===409||/already exists/i.test(i)?n=o?`A token with the alias "${o}" already exists.`:"A token with this alias already exists.":t.status>=500&&(n=Di(d)),console.error("Theme Workbench API request failed.",{url:e.url,method:e.method,requestBody:e.requestBody,status:t.status,statusText:t.statusText,bodyText:i,responseData:r}),new Ci(n,t.status,i,e.url,e.method,e.requestBody)}function Ti(t){return t.method==="DELETE"&&(t.url.includes("/foundation-primitives")||t.url.includes("/semantic-tokens"))?"delete":t.method==="POST"&&t.url.endsWith("/foundation-primitives")||t.method==="POST"&&t.url.endsWith("/semantic-tokens")?"save":t.method==="POST"&&t.url.endsWith("/import")?"import":t.method==="POST"&&t.url.endsWith("/publish")?"publish":"load"}function Di(t){switch(t){case"delete":return"The primitive could not be deleted because of a server error.";case"import":return"The token JSON could not be imported because of a server error.";case"publish":return"Generated CSS could not be published because of a server error.";case"load":return"The workbench request failed because of a server error.";default:return"The token could not be saved because of a server error."}}function ie(t){const e=t?.message;if(typeof e=="string"&&e.trim())return e;const i=t?.detail;if(typeof i=="string"&&i.trim())return i;const r=t?.title;if(typeof r=="string"&&r.trim())return r}function Mi(t,e){if(!/already exists/i.test(t))return;const i=t.match(/[a-z-]+\.([a-z0-9.-]+)/i);if(i?.[1])return i[1];if(e)try{const r=JSON.parse(e);if(!r.path)return;const n=r.path.indexOf(".");return n>=0?r.path.slice(n+1):r.path}catch{return}}async function Ae(t){const i=await(await t.getContext(je))?.getLatestToken();return i?{Authorization:`Bearer ${i}`}:{}}async function y(t,e,i={}){const r=i.method??"GET",n=typeof i.body=="string"?i.body:void 0,o=await Ae(t),d=await fetch(e,{...i,credentials:"include",headers:{...o,...i.headers??{}}});return Pi(d,{url:e,method:r,requestBody:n})}const h={async getState(t){return y(t,`${v}/state`)},async savePrimitive(t,e){const i=JSON.stringify(e);return console.debug("Theme Workbench save request.",{url:`${v}/foundation-primitives`,method:"POST",payload:e}),y(t,`${v}/foundation-primitives`,{method:"POST",headers:{"Content-Type":"application/json"},body:i})},async saveSemantic(t,e){const i=JSON.stringify(e);return y(t,`${v}/semantic-tokens`,{method:"POST",headers:{"Content-Type":"application/json"},body:i})},async deletePrimitive(t,e){return y(t,`${v}/foundation-primitives?path=${encodeURIComponent(e)}`,{method:"DELETE"})},async deleteSemantic(t,e){return y(t,`${v}/semantic-tokens?path=${encodeURIComponent(e)}`,{method:"DELETE"})},async getDeleteCheck(t,e){return y(t,`${v}/foundation-primitives/delete-check?path=${encodeURIComponent(e)}`,{})},async getSemanticDeleteCheck(t,e){return y(t,`${v}/semantic-tokens/delete-check?path=${encodeURIComponent(e)}`,{})},async importJson(t,e){return y(t,`${v}/import`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({json:e})})},async exportJson(t){const e=await Ae(t),i=await fetch(`${v}/export`,{credentials:"include",headers:e});if(!i.ok)throw new Error("Export failed.");return i.blob()},async publish(t){return y(t,`${v}/publish`,{method:"POST",headers:{}})}},We=new Le("Site17.ThemeWorkbench.TokenEditorModal",{modal:{type:"sidebar",size:"large"}});class Ii extends ne{static{this.styles=s`
+      `};return this.embedded?j(e,!0):pe(e)}pathExists(e){if(!e)return!1;const i=this.model.originalPath?.trim().toLowerCase()??"";return this.existingPaths.some(r=>{const n=r.trim().toLowerCase();return n===e.toLowerCase()&&n!==i})}updateFieldValidation(e){if(!this.shouldShowFieldError(e)){this.clearFieldError(e);return}this.validateField(e)}shouldShowFieldError(e){return this.hasSubmitted||this.touchedFields[e]}clearFieldError(e){if(e==="label"){this.labelError="";return}this.sourceError=""}}customElements.define("theme-semantic-editor",yi);function w(t,e,i){return{name:t,value:e,selected:i===e}}function wi(){return{type:"color",label:"",path:"",originalPath:"",sourcePath:""}}function te(){return{label:!1,source:!1}}const ki=/^themes\.[^.]+\.semantic\.(.+)$/,$i=/^componentTokens\.(.+)$/;function Ne(t){const e=t.match(ki);if(e)return e[1];const i=t.match($i);return i?i[1]:t}function Oe(t,e,i,r){const n=Ei(r),o=new Set(e.map(p=>p.path)),s=Si(t,i).filter(p=>!o.has(p)),u=xi(s,n);return{rootPath:t,rootLabel:n.get(t)??E(t),rootCategory:"Semantic token",directCount:s.length,indirectCount:0,totalCount:s.length,directGroups:u,indirectGroups:[]}}function xi(t,e){return t.length===0?[]:[{key:"semantic",label:"Semantic tokens",nodes:t.map(r=>({path:r,label:e.get(r)??E(r),category:"Semantic token"}))}]}function Si(t,e){return Object.entries(e??{}).filter(([,i])=>i.includes(t)).map(([i])=>i).sort((i,r)=>i.localeCompare(r,void 0,{sensitivity:"base",numeric:!0}))}function Ei(t){if(!t)return new Map;try{let e=function(n,o){for(const[s,u]of Object.entries(n)){if(!u||typeof u!="object"||Array.isArray(u))continue;const p=Ne(o?`${o}.${s}`:s);if("$type"in u&&"$value"in u){const y=u.$extensions?.themeWorkbench?.label;r.set(p,y||E(p));continue}e(u,p)}};const i=JSON.parse(t),r=new Map;return e(i,""),r}catch{return new Map}}const m="/umbraco/management/api/v1/theme-workbench";class Fi extends Error{constructor(e,i,r,n,o,s){super(e),this.name="ApiError",this.status=i,this.bodyText=r,this.url=n,this.method=o,this.requestBody=s}}async function Ci(t,e){if(t.ok)return await t.json();const i=await t.text();let r;if(i)try{r=JSON.parse(i)}catch{r=void 0}let n=ie(r)??(t.statusText||"Request failed.");const o=Di(i,e.requestBody),s=Pi(e);throw t.status===400&&s==="save"&&!n.trim()&&o?n=`A token with the alias "${o}" already exists.`:t.status===400&&s==="save"&&!ie(r)?n="The token could not be saved. Check the highlighted fields.":t.status===409||/already exists/i.test(i)?n=o?`A token with the alias "${o}" already exists.`:"A token with this alias already exists.":t.status>=500&&(n=Ti(s)),console.error("Theme Workbench API request failed.",{url:e.url,method:e.method,requestBody:e.requestBody,status:t.status,statusText:t.statusText,bodyText:i,responseData:r}),new Fi(n,t.status,i,e.url,e.method,e.requestBody)}function Pi(t){return t.method==="DELETE"&&(t.url.includes("/foundation-primitives")||t.url.includes("/semantic-tokens"))?"delete":t.method==="POST"&&t.url.endsWith("/foundation-primitives")||t.method==="POST"&&t.url.endsWith("/semantic-tokens")?"save":t.method==="POST"&&t.url.endsWith("/import")?"import":t.method==="POST"&&t.url.endsWith("/publish")?"publish":"load"}function Ti(t){switch(t){case"delete":return"The primitive could not be deleted because of a server error.";case"import":return"The token JSON could not be imported because of a server error.";case"publish":return"Generated CSS could not be published because of a server error.";case"load":return"The workbench request failed because of a server error.";default:return"The token could not be saved because of a server error."}}function ie(t){const e=t?.message;if(typeof e=="string"&&e.trim())return e;const i=t?.detail;if(typeof i=="string"&&i.trim())return i;const r=t?.title;if(typeof r=="string"&&r.trim())return r}function Di(t,e){if(!/already exists/i.test(t))return;const i=t.match(/[a-z-]+\.([a-z0-9.-]+)/i);if(i?.[1])return i[1];if(e)try{const r=JSON.parse(e);if(!r.path)return;const n=r.path.indexOf(".");return n>=0?r.path.slice(n+1):r.path}catch{return}}async function Ae(t){const i=await(await t.getContext(je))?.getLatestToken();return i?{Authorization:`Bearer ${i}`}:{}}async function f(t,e,i={}){const r=i.method??"GET",n=typeof i.body=="string"?i.body:void 0,o=await Ae(t),s=await fetch(e,{...i,credentials:"include",headers:{...o,...i.headers??{}}});return Ci(s,{url:e,method:r,requestBody:n})}const c={async getState(t){return f(t,`${m}/state`)},async savePrimitive(t,e){const i=JSON.stringify(e);return console.debug("Theme Workbench save request.",{url:`${m}/foundation-primitives`,method:"POST",payload:e}),f(t,`${m}/foundation-primitives`,{method:"POST",headers:{"Content-Type":"application/json"},body:i})},async saveSemantic(t,e){const i=JSON.stringify(e);return f(t,`${m}/semantic-tokens`,{method:"POST",headers:{"Content-Type":"application/json"},body:i})},async reorderTokens(t,e){return f(t,`${m}/reorder`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderedPaths:e})})},async deletePrimitive(t,e){return f(t,`${m}/foundation-primitives?path=${encodeURIComponent(e)}`,{method:"DELETE"})},async deleteSemantic(t,e){return f(t,`${m}/semantic-tokens?path=${encodeURIComponent(e)}`,{method:"DELETE"})},async getDeleteCheck(t,e){return f(t,`${m}/foundation-primitives/delete-check?path=${encodeURIComponent(e)}`,{})},async getSemanticDeleteCheck(t,e){return f(t,`${m}/semantic-tokens/delete-check?path=${encodeURIComponent(e)}`,{})},async importJson(t,e){return f(t,`${m}/import`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({json:e})})},async exportJson(t){const e=await Ae(t),i=await fetch(`${m}/export`,{credentials:"include",headers:e});if(!i.ok)throw new Error("Export failed.");return i.blob()},async publish(t){return f(t,`${m}/publish`,{method:"POST",headers:{}})}},We=new Le("Site17.ThemeWorkbench.TokenEditorModal",{modal:{type:"sidebar",size:"large"}});class Mi extends ne{static{this.styles=d`
     :host {
       display: block;
       padding: 1rem;
@@ -2244,7 +2368,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
       border-radius: 0.5rem;
       font-size: 0.85rem;
     }
-  `}static{this.properties={activeTab:{type:String},state:{attribute:!1},notice:{attribute:!1},isLoading:{type:Boolean},loadErrorMessage:{type:String},editorOpen:{type:Boolean},editorErrorMessage:{type:String},editorIsSaving:{type:Boolean},editorTitle:{type:String},editorModel:{attribute:!1},editorFocusRelationships:{type:Boolean},semanticEditorOpen:{type:Boolean},semanticEditorErrorMessage:{type:String},semanticEditorIsSaving:{type:Boolean},semanticEditorTitle:{type:String},semanticEditorModel:{attribute:!1},semanticEditorFocusRelationships:{type:Boolean},jsonDraft:{type:String},deleteDialogOpen:{type:Boolean},deleteDialogItem:{attribute:!1},deleteDialogCheck:{attribute:!1},deleteDialogErrorMessage:{type:String},deleteDialogIsChecking:{type:Boolean},deleteDialogIsDeleting:{type:Boolean},renameDialogOpen:{type:Boolean},renameDialogDependents:{attribute:!1},pendingRenameModel:{attribute:!1}}}constructor(){super(),this.activeTab="tokens",this.isLoading=!0,this.loadErrorMessage="",this.editorOpen=!1,this.editorErrorMessage="",this.editorIsSaving=!1,this.editorTitle="Add Primitive",this.editorModel=F(),this.editorFocusRelationships=!1,this.semanticEditorOpen=!1,this.semanticEditorErrorMessage="",this.semanticEditorIsSaving=!1,this.semanticEditorTitle="Add Semantic Token",this.semanticEditorModel=D(),this.semanticEditorFocusRelationships=!1,this.jsonDraft="{}",this.deleteDialogOpen=!1,this.deleteDialogItem=void 0,this.deleteDialogCheck=void 0,this.deleteDialogErrorMessage="",this.deleteDialogIsChecking=!1,this.deleteDialogIsDeleting=!1,this.renameDialogOpen=!1,this.renameDialogDependents=[],this.pendingRenameModel=void 0,this.relationshipReturnFocusTarget=null}connectedCallback(){super.connectedCallback(),this.loadState()}async loadState(){this.isLoading=!0;try{this.state=await h.getState(this),this.jsonDraft=this.state.tokenJson,this.loadErrorMessage="",this.notice=void 0}catch{this.state=void 0,this.loadErrorMessage="Could not load tokens.",this.notice=void 0}finally{this.isLoading=!1}}async refreshStateAfterNestedEdit(e){await this.loadState(),e&&(this.notice={tone:"positive",message:e})}async savePrimitive(e){const i=e.detail,r=this.getRenameDependents(i);if(this.hasRenamePathChange(i)&&r.length>0){this.pendingRenameModel=i,this.renameDialogDependents=r,this.renameDialogOpen=!0;return}await this.persistPrimitive(i)}async persistPrimitive(e){this.editorIsSaving=!0,this.editorErrorMessage="";try{this.state=await h.savePrimitive(this,e),this.jsonDraft=this.state.tokenJson,this.loadErrorMessage="",this.editorErrorMessage="",this.notice={tone:"positive",message:"Primitive saved."},this.editorOpen=!1,this.editorModel=F(),this.editorFocusRelationships=!1,this.renameDialogOpen=!1,this.renameDialogDependents=[],this.pendingRenameModel=void 0}catch(i){this.renameDialogOpen=!1,this.renameDialogDependents=[],this.pendingRenameModel=void 0,this.editorErrorMessage=i.message}finally{this.editorIsSaving=!1}}async saveSemantic(e){await this.persistSemantic(e.detail)}async persistSemantic(e){this.semanticEditorIsSaving=!0,this.semanticEditorErrorMessage="";try{this.state=await h.saveSemantic(this,e),this.jsonDraft=this.state.tokenJson,this.loadErrorMessage="",this.semanticEditorErrorMessage="",this.notice={tone:"positive",message:"Semantic token saved."},this.semanticEditorOpen=!1,this.semanticEditorModel=D(),this.semanticEditorFocusRelationships=!1,this.restoreRelationshipFocus()}catch(i){this.semanticEditorErrorMessage=i.message}finally{this.semanticEditorIsSaving=!1}}openAddEditor(){this.closeRenameDialog(),this.semanticEditorOpen=!1,this.editorTitle="Add Primitive",this.editorErrorMessage="",this.editorModel=F("color"),this.editorFocusRelationships=!1,this.editorOpen=!0}openAddSemanticEditor(e){this.closeRenameDialog(),this.editorOpen=!1,this.semanticEditorTitle="Add Semantic Token",this.semanticEditorErrorMessage="",this.semanticEditorModel={...D(),...e},this.semanticEditorFocusRelationships=!1,this.semanticEditorOpen=!0}openEditEditor(e,i){this.closeRenameDialog(),this.semanticEditorOpen=!1,this.editorTitle="Edit Primitive",this.editorErrorMessage="",this.editorModel={id:e.id,type:e.type,label:e.label,path:e.path,originalPath:e.path,value:e.value,unit:e.unit,shadow:e.shadow,border:e.border,typography:e.typography,description:e.description},this.editorFocusRelationships=!!i?.focusRelationships,this.editorOpen=!0}openEditSemanticEditor(e,i){this.closeRenameDialog(),this.editorOpen=!1,this.semanticEditorTitle="Edit Semantic Token",this.semanticEditorErrorMessage="",this.semanticEditorModel={id:`semantic:${e.path}`,type:e.type,label:e.label,path:e.path,originalPath:e.path,sourcePath:zi(e.value)},this.semanticEditorFocusRelationships=!!i?.focusRelationships,this.semanticEditorOpen=!0}openTokenEditor(e,i){if(e.kind==="primitive"&&e.primitive){this.openEditEditor(e.primitive,i);return}e.kind==="semantic"&&e.semantic&&this.openEditSemanticEditor(e.semantic,i)}async openDeleteDialog(e){this.deleteDialogOpen=!0,this.deleteDialogItem=e,this.deleteDialogCheck=void 0,this.deleteDialogErrorMessage="",this.deleteDialogIsChecking=!0;try{this.deleteDialogCheck=e.kind==="semantic"?await h.getSemanticDeleteCheck(this,e.path):await h.getDeleteCheck(this,e.path)}catch(i){console.error("Theme Workbench delete check failed.",{path:e.path,error:i}),this.deleteDialogErrorMessage="Could not check whether this token can be deleted."}finally{this.deleteDialogIsChecking=!1}}closeDeleteDialog(){this.deleteDialogIsDeleting||this.resetDeleteDialog()}resetDeleteDialog(){this.deleteDialogOpen=!1,this.deleteDialogItem=void 0,this.deleteDialogCheck=void 0,this.deleteDialogErrorMessage="",this.deleteDialogIsChecking=!1,this.deleteDialogIsDeleting=!1}getRelationshipModel(e){if(!(!e||!this.state))return Oe(e,this.state.foundationPrimitives,this.state.dependencyGraph,this.state.tokenJson)}getDeleteDialogDependents(){const e=this.deleteDialogItem?.path;if(!e)return this.deleteDialogCheck?.dependents??[];const i=Object.entries(this.state?.dependencyGraph??{}).filter(([,r])=>r.includes(e)).map(([r])=>r).sort((r,n)=>r.localeCompare(n));return i.length>0?i:this.deleteDialogCheck?.dependents??[]}async confirmDelete(){if(!(!this.deleteDialogItem||!this.deleteDialogCheck?.canDelete)){this.deleteDialogIsDeleting=!0,this.deleteDialogErrorMessage="";try{this.state=this.deleteDialogItem.kind==="semantic"?await h.deleteSemantic(this,this.deleteDialogItem.path):await h.deletePrimitive(this,this.deleteDialogItem.path),this.jsonDraft=this.state.tokenJson,this.loadErrorMessage="",this.notice={tone:"positive",message:`${this.deleteDialogItem.label} deleted.`},this.resetDeleteDialog()}catch(e){console.error("Theme Workbench delete request failed.",{path:this.deleteDialogItem.path,error:e}),this.deleteDialogErrorMessage=e.message}finally{this.deleteDialogIsDeleting=!1}}}hasRenamePathChange(e){const i=e.originalPath?.trim()??"",r=e.path.trim();return!!i&&!Vi(i,r)}getRenameDependents(e){const i=e.originalPath?.trim();if(!i||!this.hasRenamePathChange(e))return[];const r=Object.entries(this.state?.dependencyGraph??{}).filter(([,o])=>o.includes(i)).map(([o])=>o).sort((o,d)=>o.localeCompare(d));if(r.length===0)return[];const n=Bi(this.state?.tokenJson);return r.map(o=>n.get(o)??S(o))}closeRenameDialog(){this.editorIsSaving||(this.renameDialogOpen=!1,this.renameDialogDependents=[],this.pendingRenameModel=void 0)}async confirmRename(){this.pendingRenameModel&&await this.persistPrimitive(this.pendingRenameModel)}async importJson(){try{this.state=await h.importJson(this,this.jsonDraft),this.jsonDraft=this.state.tokenJson,this.notice={tone:"positive",message:"JSON imported."},this.activeTab="tokens"}catch(e){this.notice={tone:"danger",message:e.message}}}async exportJson(){try{const e=await h.exportJson(this),i=URL.createObjectURL(e),r=document.createElement("a");r.href=i,r.download="theme-workbench-tokens.json",r.click(),URL.revokeObjectURL(i)}catch(e){this.notice={tone:"danger",message:e.message}}}async publish(){try{this.state=await h.publish(this),this.notice={tone:"positive",message:"Generated CSS published."}}catch(e){this.notice={tone:"danger",message:e.message}}}renderTabs(){return a`
+  `}static{this.properties={activeTab:{type:String},state:{attribute:!1},notice:{attribute:!1},isLoading:{type:Boolean},loadErrorMessage:{type:String},editorOpen:{type:Boolean},editorErrorMessage:{type:String},editorIsSaving:{type:Boolean},editorTitle:{type:String},editorModel:{attribute:!1},editorFocusRelationships:{type:Boolean},semanticEditorOpen:{type:Boolean},semanticEditorErrorMessage:{type:String},semanticEditorIsSaving:{type:Boolean},semanticEditorTitle:{type:String},semanticEditorModel:{attribute:!1},semanticEditorFocusRelationships:{type:Boolean},jsonDraft:{type:String},deleteDialogOpen:{type:Boolean},deleteDialogItem:{attribute:!1},deleteDialogCheck:{attribute:!1},deleteDialogErrorMessage:{type:String},deleteDialogIsChecking:{type:Boolean},deleteDialogIsDeleting:{type:Boolean},renameDialogOpen:{type:Boolean},renameDialogDependents:{attribute:!1},pendingRenameModel:{attribute:!1}}}constructor(){super(),this.activeTab="tokens",this.isLoading=!0,this.loadErrorMessage="",this.editorOpen=!1,this.editorErrorMessage="",this.editorIsSaving=!1,this.editorTitle="Add Primitive",this.editorModel=F(),this.editorFocusRelationships=!1,this.semanticEditorOpen=!1,this.semanticEditorErrorMessage="",this.semanticEditorIsSaving=!1,this.semanticEditorTitle="Add Semantic Token",this.semanticEditorModel=M(),this.semanticEditorFocusRelationships=!1,this.jsonDraft="{}",this.deleteDialogOpen=!1,this.deleteDialogItem=void 0,this.deleteDialogCheck=void 0,this.deleteDialogErrorMessage="",this.deleteDialogIsChecking=!1,this.deleteDialogIsDeleting=!1,this.renameDialogOpen=!1,this.renameDialogDependents=[],this.pendingRenameModel=void 0,this.relationshipReturnFocusTarget=null}connectedCallback(){super.connectedCallback(),this.loadState()}async loadState(){this.isLoading=!0;try{this.state=await c.getState(this),this.jsonDraft=this.state.tokenJson,this.loadErrorMessage="",this.notice=void 0}catch{this.state=void 0,this.loadErrorMessage="Could not load tokens.",this.notice=void 0}finally{this.isLoading=!1}}async refreshStateAfterNestedEdit(e){await this.loadState(),e&&(this.notice={tone:"positive",message:e})}async savePrimitive(e){const i=e.detail,r=this.getRenameDependents(i);if(this.hasRenamePathChange(i)&&r.length>0){this.pendingRenameModel=i,this.renameDialogDependents=r,this.renameDialogOpen=!0;return}await this.persistPrimitive(i)}async persistPrimitive(e){this.editorIsSaving=!0,this.editorErrorMessage="";try{this.state=await c.savePrimitive(this,e),this.jsonDraft=this.state.tokenJson,this.loadErrorMessage="",this.editorErrorMessage="",this.notice={tone:"positive",message:"Primitive saved."},this.editorOpen=!1,this.editorModel=F(),this.editorFocusRelationships=!1,this.renameDialogOpen=!1,this.renameDialogDependents=[],this.pendingRenameModel=void 0}catch(i){this.renameDialogOpen=!1,this.renameDialogDependents=[],this.pendingRenameModel=void 0,this.editorErrorMessage=i.message}finally{this.editorIsSaving=!1}}async saveSemantic(e){await this.persistSemantic(e.detail)}async persistSemantic(e){this.semanticEditorIsSaving=!0,this.semanticEditorErrorMessage="";try{this.state=await c.saveSemantic(this,e),this.jsonDraft=this.state.tokenJson,this.loadErrorMessage="",this.semanticEditorErrorMessage="",this.notice={tone:"positive",message:"Semantic token saved."},this.semanticEditorOpen=!1,this.semanticEditorModel=M(),this.semanticEditorFocusRelationships=!1,this.restoreRelationshipFocus()}catch(i){this.semanticEditorErrorMessage=i.message}finally{this.semanticEditorIsSaving=!1}}openAddEditor(){this.closeRenameDialog(),this.semanticEditorOpen=!1,this.editorTitle="Add Primitive",this.editorErrorMessage="",this.editorModel=F("color"),this.editorFocusRelationships=!1,this.editorOpen=!0}openAddSemanticEditor(e){this.closeRenameDialog(),this.editorOpen=!1,this.semanticEditorTitle="Add Semantic Token",this.semanticEditorErrorMessage="",this.semanticEditorModel={...M(),...e},this.semanticEditorFocusRelationships=!1,this.semanticEditorOpen=!0}openEditEditor(e,i){this.closeRenameDialog(),this.semanticEditorOpen=!1,this.editorTitle="Edit Primitive",this.editorErrorMessage="",this.editorModel={id:e.id,type:e.type,label:e.label,path:e.path,originalPath:e.path,value:e.value,unit:e.unit,shadow:e.shadow,border:e.border,typography:e.typography,description:e.description},this.editorFocusRelationships=!!i?.focusRelationships,this.editorOpen=!0}openEditSemanticEditor(e,i){this.closeRenameDialog(),this.editorOpen=!1,this.semanticEditorTitle="Edit Semantic Token",this.semanticEditorErrorMessage="",this.semanticEditorModel={id:`semantic:${e.path}`,type:e.type,label:e.label,path:e.path,originalPath:e.path,sourcePath:Vi(e.value)},this.semanticEditorFocusRelationships=!!i?.focusRelationships,this.semanticEditorOpen=!0}openTokenEditor(e,i){if(e.kind==="primitive"&&e.primitive){this.openEditEditor(e.primitive,i);return}e.kind==="semantic"&&e.semantic&&this.openEditSemanticEditor(e.semantic,i)}async openDeleteDialog(e){this.deleteDialogOpen=!0,this.deleteDialogItem=e,this.deleteDialogCheck=void 0,this.deleteDialogErrorMessage="",this.deleteDialogIsChecking=!0;try{this.deleteDialogCheck=e.kind==="semantic"?await c.getSemanticDeleteCheck(this,e.path):await c.getDeleteCheck(this,e.path)}catch(i){console.error("Theme Workbench delete check failed.",{path:e.path,error:i}),this.deleteDialogErrorMessage="Could not check whether this token can be deleted."}finally{this.deleteDialogIsChecking=!1}}closeDeleteDialog(){this.deleteDialogIsDeleting||this.resetDeleteDialog()}resetDeleteDialog(){this.deleteDialogOpen=!1,this.deleteDialogItem=void 0,this.deleteDialogCheck=void 0,this.deleteDialogErrorMessage="",this.deleteDialogIsChecking=!1,this.deleteDialogIsDeleting=!1}getRelationshipModel(e){if(!(!e||!this.state))return Oe(e,this.state.foundationPrimitives,this.state.dependencyGraph,this.state.tokenJson)}getDeleteDialogDependents(){const e=this.deleteDialogItem?.path;if(!e)return this.deleteDialogCheck?.dependents??[];const i=Object.entries(this.state?.dependencyGraph??{}).filter(([,r])=>r.includes(e)).map(([r])=>r).sort((r,n)=>r.localeCompare(n));return i.length>0?i:this.deleteDialogCheck?.dependents??[]}async confirmDelete(){if(!(!this.deleteDialogItem||!this.deleteDialogCheck?.canDelete)){this.deleteDialogIsDeleting=!0,this.deleteDialogErrorMessage="";try{this.state=this.deleteDialogItem.kind==="semantic"?await c.deleteSemantic(this,this.deleteDialogItem.path):await c.deletePrimitive(this,this.deleteDialogItem.path),this.jsonDraft=this.state.tokenJson,this.loadErrorMessage="",this.notice={tone:"positive",message:`${this.deleteDialogItem.label} deleted.`},this.resetDeleteDialog()}catch(e){console.error("Theme Workbench delete request failed.",{path:this.deleteDialogItem.path,error:e}),this.deleteDialogErrorMessage=e.message}finally{this.deleteDialogIsDeleting=!1}}}hasRenamePathChange(e){const i=e.originalPath?.trim()??"",r=e.path.trim();return!!i&&!Ri(i,r)}getRenameDependents(e){const i=e.originalPath?.trim();if(!i||!this.hasRenamePathChange(e))return[];const r=Object.entries(this.state?.dependencyGraph??{}).filter(([,o])=>o.includes(i)).map(([o])=>o).sort((o,s)=>o.localeCompare(s));if(r.length===0)return[];const n=Bi(this.state?.tokenJson);return r.map(o=>n.get(o)??E(o))}closeRenameDialog(){this.editorIsSaving||(this.renameDialogOpen=!1,this.renameDialogDependents=[],this.pendingRenameModel=void 0)}async confirmRename(){this.pendingRenameModel&&await this.persistPrimitive(this.pendingRenameModel)}async importJson(){try{this.state=await c.importJson(this,this.jsonDraft),this.jsonDraft=this.state.tokenJson,this.notice={tone:"positive",message:"JSON imported."},this.activeTab="tokens"}catch(e){this.notice={tone:"danger",message:e.message}}}async exportJson(){try{const e=await c.exportJson(this),i=URL.createObjectURL(e),r=document.createElement("a");r.href=i,r.download="theme-workbench-tokens.json",r.click(),URL.revokeObjectURL(i)}catch(e){this.notice={tone:"danger",message:e.message}}}async publish(){try{this.state=await c.publish(this),this.notice={tone:"positive",message:"Generated CSS published."}}catch(e){this.notice={tone:"danger",message:e.message}}}async saveTokenOrder(e){try{const i=await c.reorderTokens(this,e.detail.orderedPaths);this.state=Ii(i,e.detail.orderedPaths),this.jsonDraft=this.state.tokenJson,this.loadErrorMessage="",this.notice={tone:"positive",message:"Token order saved."},e.detail.complete({success:!0})}catch(i){const r=i.message;this.notice={tone:"danger",message:r},e.detail.complete({success:!1,message:r})}}renderTabs(){return a`
       <div class="tabs">
         ${[["tokens","Tokens"],["preview","Preview"],["json","JSON"],["developer","Developer Details"]].map(([i,r])=>a`
             <uui-button
@@ -2257,9 +2381,9 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
             </uui-button>
           `)}
       </div>
-    `}get unifiedTokenItems(){const e=(this.state?.foundationPrimitives??[]).map(r=>({id:r.id,kind:"primitive",tokenType:r.type,tokenTypeLabel:re(r),label:r.label,path:r.path,value:r.value,resolvedValue:r.resolvedValue,usageCount:r.usageCount,dependencies:r.dependencies,primitive:r})),i=(this.state?.semanticTokens??[]).map(r=>this.mapSemanticToken(r));return[...e,...i]}async openRelatedTokenModal(e){if(!e)return;const i=await this.getContext(oe);i&&i.open(this,We,{data:{path:e}}).onSubmit().then(async r=>{r?.didSave&&await this.refreshStateAfterNestedEdit(r.message)}).catch(()=>{})}renderTokens(){return a`
+    `}get unifiedTokenItems(){const e=(this.state?.foundationPrimitives??[]).map(o=>({id:o.id,kind:"primitive",tokenType:o.type,tokenTypeLabel:re(o),label:o.label,path:o.path,value:o.value,resolvedValue:o.resolvedValue,usageCount:o.usageCount,dependencies:o.dependencies,primitive:o})),i=(this.state?.semanticTokens??[]).map(o=>this.mapSemanticToken(o)),r=new Map;for(const o of[...e,...i])r.set(o.path,o);const n=[];for(const o of this.state?.tokenOrder??[]){const s=r.get(o);s&&(n.push(s),r.delete(o))}return[...n,...r.values()]}async openRelatedTokenModal(e){if(!e)return;const i=await this.getContext(oe);i&&i.open(this,We,{data:{path:e}}).onSubmit().then(async r=>{r?.didSave&&await this.refreshStateAfterNestedEdit(r.message)}).catch(()=>{})}renderTokens(){return a`
       <div class="meta">
-        Theme: ${S(this.state?.activeThemeKey??"default")}
+        Theme: ${E(this.state?.activeThemeKey??"default")}
       </div>
       <theme-token-list
         .items=${this.unifiedTokenItems}
@@ -2268,6 +2392,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
         @add-primitive=${()=>this.openAddEditor()}
         @add-semantic=${()=>this.openAddSemanticEditor()}
         @retry-load=${()=>{this.loadState()}}
+        @save-token-order=${e=>{this.saveTokenOrder(e)}}
         @edit-token=${e=>this.openTokenEditor(e.detail)}
         @open-token-relationships=${e=>{this.relationshipReturnFocusTarget=e.detail.origin,this.openTokenEditor(e.detail.item,{focusRelationships:!0})}}
         @delete-token=${e=>{this.openDeleteDialog(e.detail)}}>
@@ -2306,13 +2431,13 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
             @import-json=${()=>{this.importJson()}}
             @export-json=${()=>{this.exportJson()}}>
           </token-json-import-export>
-        `;case"developer":return this.renderDeveloper();default:return u}}render(){return a`
+        `;case"developer":return this.renderDeveloper();default:return h}}render(){return a`
       <div class="shell">
         <div class="header">
           <div>
             <h1>Theme Workbench</h1>
             <div class="meta">
-              ${this.state?a`Draft updated ${ci(this.state.updatedDateUtc)}`:"Loading"}
+              ${this.state?a`Draft updated ${li(this.state.updatedDateUtc)}`:"Loading"}
             </div>
           </div>
           <uui-button label="Publish generated CSS" look="primary" color="positive" @click=${()=>{this.publish()}}>
@@ -2324,7 +2449,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
               <uui-alert color=${this.notice.tone==="danger"?"danger":"positive"}>
                 ${this.notice.message}
               </uui-alert>
-            `:u}
+            `:h}
 
         ${this.renderTabs()}
         <div class="panel">
@@ -2358,7 +2483,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
         .focusRelationships=${this.semanticEditorFocusRelationships}
         .relationshipModel=${this.getRelationshipModel(this.semanticEditorModel.originalPath??"")}
         .existingPaths=${(this.state?.semanticTokens??[]).map(e=>e.path)}
-        @close-editor=${()=>{this.semanticEditorOpen=!1,this.semanticEditorErrorMessage="",this.semanticEditorModel=D(),this.semanticEditorFocusRelationships=!1,this.restoreRelationshipFocus()}}
+        @close-editor=${()=>{this.semanticEditorOpen=!1,this.semanticEditorErrorMessage="",this.semanticEditorModel=M(),this.semanticEditorFocusRelationships=!1,this.restoreRelationshipFocus()}}
         @open-related-token=${e=>{this.openRelatedTokenModal(e.detail.path)}}
         @save-semantic=${e=>{this.saveSemantic(e)}}>
       </theme-semantic-editor>
@@ -2384,7 +2509,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
         @close-rename-dialog=${()=>this.closeRenameDialog()}
         @confirm-rename=${()=>{this.confirmRename()}}>
       </theme-primitive-rename-dialog>
-    `}restoreRelationshipFocus(){const e=this.relationshipReturnFocusTarget;this.relationshipReturnFocusTarget=null,e&&requestAnimationFrame(()=>e.focus())}}customElements.define("theme-workbench-section-view",Ii);function Vi(t,e){return t.localeCompare(e,void 0,{sensitivity:"accent"})===0}function Bi(t){if(!t)return new Map;try{let e=function(n,o){for(const[d,c]of Object.entries(n)){if(!c||typeof c!="object"||Array.isArray(c))continue;const m=Ne(o?`${o}.${d}`:d);if("$type"in c&&"$value"in c){const B=c.$extensions?.themeWorkbench?.label;r.set(m,B||S(m));continue}e(c,m)}};const i=JSON.parse(t),r=new Map;return e(i,""),r}catch{return new Map}}function re(t){const e=typeof t=="string"?t:t.type;switch(e){case"fontWeight":return"Font Weight";case"fontFamily":return"Font Family";default:return e.charAt(0).toUpperCase()+e.slice(1)}}function D(){return{type:"color",label:"",path:"",originalPath:"",sourcePath:""}}function zi(t){const e=t.match(/^\{([^}]+)\}$/);return e?e[1]:t}class Ri extends ne{static{this.properties={modalContext:{attribute:!1},state:{attribute:!1},isLoading:{type:Boolean},loadErrorMessage:{type:String},editorErrorMessage:{type:String},isSaving:{type:Boolean}}}static{this.styles=s`
+    `}restoreRelationshipFocus(){const e=this.relationshipReturnFocusTarget;this.relationshipReturnFocusTarget=null,e&&requestAnimationFrame(()=>e.focus())}}customElements.define("theme-workbench-section-view",Mi);function Ii(t,e){const i=new Map;e.forEach((n,o)=>i.set(n,o));const r=(n,o)=>(i.get(n)??Number.MAX_SAFE_INTEGER)-(i.get(o)??Number.MAX_SAFE_INTEGER);return{...t,tokenOrder:e,foundationPrimitives:[...t.foundationPrimitives].sort((n,o)=>r(n.path,o.path)),semanticTokens:[...t.semanticTokens].sort((n,o)=>r(n.path,o.path))}}function Ri(t,e){return t.localeCompare(e,void 0,{sensitivity:"accent"})===0}function Bi(t){if(!t)return new Map;try{let e=function(n,o){for(const[s,u]of Object.entries(n)){if(!u||typeof u!="object"||Array.isArray(u))continue;const p=Ne(o?`${o}.${s}`:s);if("$type"in u&&"$value"in u){const y=u.$extensions?.themeWorkbench?.label;r.set(p,y||E(p));continue}e(u,p)}};const i=JSON.parse(t),r=new Map;return e(i,""),r}catch{return new Map}}function re(t){const e=typeof t=="string"?t:t.type;switch(e){case"fontWeight":return"Font Weight";case"fontFamily":return"Font Family";default:return e.charAt(0).toUpperCase()+e.slice(1)}}function M(){return{type:"color",label:"",path:"",originalPath:"",sourcePath:""}}function Vi(t){const e=t.match(/^\{([^}]+)\}$/);return e?e[1]:t}class zi extends ne{static{this.properties={modalContext:{attribute:!1},state:{attribute:!1},isLoading:{type:Boolean},loadErrorMessage:{type:String},editorErrorMessage:{type:String},isSaving:{type:Boolean}}}static{this.styles=d`
     :host {
       display: flex;
       flex-direction: column;
@@ -2410,7 +2535,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
     .status {
       padding: 1rem;
     }
-  `}constructor(){super(),this.state=void 0,this.isLoading=!0,this.loadErrorMessage="",this.editorErrorMessage="",this.isSaving=!1}connectedCallback(){super.connectedCallback(),this.loadState()}async loadState(){this.isLoading=!0,this.loadErrorMessage="";try{this.state=await h.getState(this)}catch(e){this.loadErrorMessage=e.message||"Could not load token.",this.state=void 0}finally{this.isLoading=!1}}get currentPath(){return this.modalContext?.data.path??""}get currentItem(){return ae(this.state).find(e=>e.path===this.currentPath)}get relationshipModel(){if(!(!this.state||!this.currentPath))return Oe(this.currentPath,this.state.foundationPrimitives,this.state.dependencyGraph,this.state.tokenJson)}get primitiveModel(){const e=this.currentItem?.primitive;if(e)return{id:e.id,type:e.type,label:e.label,path:e.path,originalPath:e.path,value:e.value,unit:e.unit,shadow:e.shadow,border:e.border,typography:e.typography,description:e.description}}get semanticModel(){const e=this.currentItem?.semantic;if(e)return{id:`semantic:${e.path}`,type:e.type,label:e.label,path:e.path,originalPath:e.path,sourcePath:Ni(e.value)}}close(){this.modalContext?.reject()}async savePrimitive(e){this.isSaving=!0,this.editorErrorMessage="";try{this.state=await h.savePrimitive(this,e.detail),this.modalContext?.setValue({didSave:!0,message:"Primitive saved."}),this.modalContext?.submit()}catch(i){this.editorErrorMessage=i.message}finally{this.isSaving=!1}}async saveSemantic(e){this.isSaving=!0,this.editorErrorMessage="";try{this.state=await h.saveSemantic(this,e.detail),this.modalContext?.setValue({didSave:!0,message:"Semantic token saved."}),this.modalContext?.submit()}catch(i){this.editorErrorMessage=i.message}finally{this.isSaving=!1}}async openRelatedToken(e){const i=await this.getContext(oe);!i||!e||i.open(this,We,{data:{path:e}}).onSubmit().then(async r=>{r?.didSave&&await this.loadState()}).catch(()=>{})}render(){return this.isLoading?a`<div class="status"><uui-loader-bar></uui-loader-bar></div>`:this.loadErrorMessage?a`<div class="status"><uui-alert color="danger">${this.loadErrorMessage}</uui-alert></div>`:this.currentItem?a`
+  `}constructor(){super(),this.state=void 0,this.isLoading=!0,this.loadErrorMessage="",this.editorErrorMessage="",this.isSaving=!1}connectedCallback(){super.connectedCallback(),this.loadState()}async loadState(){this.isLoading=!0,this.loadErrorMessage="";try{this.state=await c.getState(this)}catch(e){this.loadErrorMessage=e.message||"Could not load token.",this.state=void 0}finally{this.isLoading=!1}}get currentPath(){return this.modalContext?.data.path??""}get currentItem(){return ae(this.state).find(e=>e.path===this.currentPath)}get relationshipModel(){if(!(!this.state||!this.currentPath))return Oe(this.currentPath,this.state.foundationPrimitives,this.state.dependencyGraph,this.state.tokenJson)}get primitiveModel(){const e=this.currentItem?.primitive;if(e)return{id:e.id,type:e.type,label:e.label,path:e.path,originalPath:e.path,value:e.value,unit:e.unit,shadow:e.shadow,border:e.border,typography:e.typography,description:e.description}}get semanticModel(){const e=this.currentItem?.semantic;if(e)return{id:`semantic:${e.path}`,type:e.type,label:e.label,path:e.path,originalPath:e.path,sourcePath:Ni(e.value)}}close(){this.modalContext?.reject()}async savePrimitive(e){this.isSaving=!0,this.editorErrorMessage="";try{this.state=await c.savePrimitive(this,e.detail),this.modalContext?.setValue({didSave:!0,message:"Primitive saved."}),this.modalContext?.submit()}catch(i){this.editorErrorMessage=i.message}finally{this.isSaving=!1}}async saveSemantic(e){this.isSaving=!0,this.editorErrorMessage="";try{this.state=await c.saveSemantic(this,e.detail),this.modalContext?.setValue({didSave:!0,message:"Semantic token saved."}),this.modalContext?.submit()}catch(i){this.editorErrorMessage=i.message}finally{this.isSaving=!1}}async openRelatedToken(e){const i=await this.getContext(oe);!i||!e||i.open(this,We,{data:{path:e}}).onSubmit().then(async r=>{r?.didSave&&await this.loadState()}).catch(()=>{})}render(){return this.isLoading?a`<div class="status"><uui-loader-bar></uui-loader-bar></div>`:this.loadErrorMessage?a`<div class="status"><uui-alert color="danger">${this.loadErrorMessage}</uui-alert></div>`:this.currentItem?a`
       ${this.currentItem.kind==="primitive"&&this.primitiveModel?a`
             <div class="editor-host">
               <theme-primitive-editor
@@ -2428,7 +2553,7 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
                 @open-related-token=${e=>{this.openRelatedToken(e.detail.path)}}>
               </theme-primitive-editor>
             </div>
-          `:u}
+          `:h}
       ${this.currentItem.kind==="semantic"&&this.semanticModel?a`
             <div class="editor-host">
               <theme-semantic-editor
@@ -2447,6 +2572,6 @@ import{css as s,nothing as u,html as a,LitElement as $}from"@umbraco-cms/backoff
                 @open-related-token=${e=>{this.openRelatedToken(e.detail.path)}}>
               </theme-semantic-editor>
             </div>
-          `:u}
-    `:a`<div class="status"><uui-alert color="danger">Token not found.</uui-alert></div>`}}customElements.define("theme-workbench-token-editor-modal",Ri);function ae(t){const e=(t?.foundationPrimitives??[]).map(r=>({id:r.id,kind:"primitive",tokenType:r.type,tokenTypeLabel:r.type,label:r.label,path:r.path,value:r.value,resolvedValue:r.resolvedValue,usageCount:r.usageCount,dependencies:r.dependencies,primitive:r})),i=(t?.semanticTokens??[]).map(r=>_i(r));return[...e,...i]}function _i(t){return{id:`semantic:${t.path}`,kind:"semantic",tokenType:t.type,tokenTypeLabel:t.type,label:t.label,path:t.path,value:t.value,resolvedValue:t.resolvedValue,usageCount:t.usageCount,dependencies:t.dependencies,semantic:t}}function Ni(t){const e=t.trim();return e.startsWith("{")&&e.endsWith("}")?e.slice(1,-1):e}
+          `:h}
+    `:a`<div class="status"><uui-alert color="danger">Token not found.</uui-alert></div>`}}customElements.define("theme-workbench-token-editor-modal",zi);function ae(t){const e=(t?.foundationPrimitives??[]).map(o=>({id:o.id,kind:"primitive",tokenType:o.type,tokenTypeLabel:o.type,label:o.label,path:o.path,value:o.value,resolvedValue:o.resolvedValue,usageCount:o.usageCount,dependencies:o.dependencies,primitive:o})),i=(t?.semanticTokens??[]).map(o=>_i(o)),r=new Map;for(const o of[...e,...i])r.set(o.path,o);const n=[];for(const o of t?.tokenOrder??[]){const s=r.get(o);s&&(n.push(s),r.delete(o))}return[...n,...r.values()]}function _i(t){return{id:`semantic:${t.path}`,kind:"semantic",tokenType:t.type,tokenTypeLabel:t.type,label:t.label,path:t.path,value:t.value,resolvedValue:t.resolvedValue,usageCount:t.usageCount,dependencies:t.dependencies,semantic:t}}function Ni(t){const e=t.trim();return e.startsWith("{")&&e.endsWith("}")?e.slice(1,-1):e}
 //# sourceMappingURL=theme-workbench.js.map

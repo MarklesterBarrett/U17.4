@@ -71,6 +71,24 @@ public sealed class ThemeWorkbenchController : ManagementApiControllerBase
         }
     }
 
+    [HttpPost("reorder")]
+    public async Task<ActionResult<ThemeWorkbenchState>> ReorderTokens(
+        [FromBody] TokenReorderModel model,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var document = await _documentStore.GetAsync(cancellationToken);
+            _buildService.ReorderTokens(document, model.OrderedPaths);
+            await _documentStore.SaveAsync(document, cancellationToken);
+            return Ok(_buildService.BuildState(document));
+        }
+        catch (InvalidOperationException exception)
+        {
+            return BadRequest(new { message = exception.Message });
+        }
+    }
+
     [HttpDelete("foundation-primitives")]
     public async Task<ActionResult<ThemeWorkbenchState>> DeleteFoundationPrimitive(
         [FromQuery] string path,
@@ -134,6 +152,7 @@ public sealed class ThemeWorkbenchController : ManagementApiControllerBase
         {
             var document = await _documentStore.GetAsync(cancellationToken);
             document.Json = _buildService.ParseImportJson(model.Json);
+            _buildService.SyncTokenOrder(document);
             await _documentStore.SaveAsync(document, cancellationToken);
             return Ok(_buildService.BuildState(document));
         }

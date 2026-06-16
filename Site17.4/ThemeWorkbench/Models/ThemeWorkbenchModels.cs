@@ -93,6 +93,11 @@ public sealed class TokenImportModel
     public string Json { get; set; } = string.Empty;
 }
 
+public sealed class TokenReorderModel
+{
+    public IReadOnlyList<string> OrderedPaths { get; set; } = [];
+}
+
 public sealed class DeleteTokenResult
 {
     public bool CanDelete { get; set; }
@@ -121,6 +126,8 @@ public sealed class ThemeWorkbenchState
     public IReadOnlyList<TokenListItem> FoundationPrimitives { get; set; } = [];
 
     public IReadOnlyList<SemanticTokenItem> SemanticTokens { get; set; } = [];
+
+    public IReadOnlyList<string> TokenOrder { get; set; } = [];
 
     public string TokenJson { get; set; } = "{}";
 

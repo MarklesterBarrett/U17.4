@@ -88,10 +88,28 @@ export const primitivePreviewStyles = css`
   }
 
   .primitive-preview__typography-sample {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--theme-workbench-preview-inner-size);
+    height: var(--theme-workbench-preview-inner-size);
     color: var(--theme-workbench-preview-foreground);
-    font-size: 0.95rem;
+    font-size: 0.8rem;
     line-height: 1;
+    overflow: hidden;
+    text-align: center;
+  }
+
+  .primitive-preview--typography {
+    --theme-workbench-preview-inner-size: 20px;
+  }
+
+  .primitive-preview--large.primitive-preview--typography {
+    --theme-workbench-preview-inner-size: 56px;
+  }
+
+  .primitive-preview--large .primitive-preview__typography-sample {
+    font-size: 1.4rem;
   }
 
   .primitive-preview--dimension {

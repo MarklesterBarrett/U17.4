@@ -74,6 +74,7 @@ import {
   renderBorderPrimitiveValueField
 } from "./primitive-types/border-primitive-editor";
 import {
+  buildTypographyPreviewStyle,
   getTypographyValueError,
   isValidTypography,
   renderTypographyPrimitiveValueField,
@@ -144,6 +145,11 @@ export class PrimitiveEditorElement extends LitElement {
       .preview-copy--font-family {
         font-size: 1.5rem;
         line-height: 1;
+      }
+
+      .preview-copy--typography {
+        width: 100%;
+        max-width: 28rem;
       }
     `
   ];
@@ -612,7 +618,7 @@ export class PrimitiveEditorElement extends LitElement {
   }
 
   private renderTypeField() {
-    if (this.isEditMode && this.activeType === "color") {
+    if (this.isEditMode && (this.activeType === "color" || this.activeType === "typography")) {
       return html``;
     }
 
@@ -750,7 +756,6 @@ export class PrimitiveEditorElement extends LitElement {
         ...(this.model.typography?.fontSize ?? createDefaultTypographyValue().fontSize),
         unit: event.target.value as string
       }),
-      onFontStyleChange: (event: UUISelectEvent) => this.onTypographyInput("fontStyle", event.target.value as TypographyValueModel["fontStyle"]),
       onFontWeightInput: (event: Event) => this.onTypographyInput("fontWeight", (event.target as HTMLInputElement).value),
       onLetterSpacingInput: (event: Event) => this.onTypographyInput("letterSpacing", {
         ...(this.model.typography?.letterSpacing ?? createDefaultTypographyValue().letterSpacing),
@@ -870,6 +875,20 @@ export class PrimitiveEditorElement extends LitElement {
     });
   }
 
+  private renderTypographyPreviewField() {
+    return renderField({
+      label: "Preview",
+      forId: "primitive-preview",
+      content: html`
+        <div id="primitive-preview" class="preview-field preview-field--stack">
+          <p class="preview-copy preview-copy--typography" style=${buildTypographyPreviewStyle(this.model.typography)}>
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis laoreet iaculis sodales.
+          </p>
+        </div>
+      `
+    });
+  }
+
   private getDialogTitle(): string {
     const action = this.isEditMode ? "Edit Primitive" : "Add Primitive";
     return `${action} ${getPrimitiveDisplayLabel(this.activeType)}`;
@@ -934,6 +953,10 @@ export class PrimitiveEditorElement extends LitElement {
 
     if (this.activeType === "border") {
       return this.renderBorderPreviewField();
+    }
+
+    if (this.activeType === "typography") {
+      return this.renderTypographyPreviewField();
     }
 
     return html``;
