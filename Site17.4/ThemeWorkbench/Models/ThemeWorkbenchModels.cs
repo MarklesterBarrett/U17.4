@@ -93,6 +93,77 @@ public sealed class TokenImportModel
     public string Json { get; set; } = string.Empty;
 }
 
+public sealed class DtcgImportPreviewRequestModel
+{
+    public string Json { get; set; } = string.Empty;
+}
+
+public sealed class DtcgImportRequestModel
+{
+    public string Json { get; set; } = string.Empty;
+
+    public string Strategy { get; set; } = string.Empty;
+}
+
+public sealed class DtcgImportTypeCount
+{
+    public string Type { get; set; } = string.Empty;
+
+    public int Count { get; set; }
+}
+
+public sealed class DtcgImportIssue
+{
+    public string TokenName { get; set; } = string.Empty;
+
+    public string Reason { get; set; } = string.Empty;
+}
+
+public sealed class DtcgImportPreviewResult
+{
+    public int TotalTokenCount { get; set; }
+
+    public IReadOnlyList<DtcgImportTypeCount> TypeCounts { get; set; } = [];
+
+    public int DetectedReferenceCount { get; set; }
+
+    public int SupportedTokenCount { get; set; }
+
+    public int UnsupportedTokenCount { get; set; }
+
+    public string DetectedFormat { get; set; } = string.Empty;
+
+    public bool CanImport { get; set; }
+
+    public string ValidationMessage { get; set; } = string.Empty;
+}
+
+public sealed class DtcgImportResult
+{
+    public int ImportedPrimitiveCount { get; set; }
+
+    public int ImportedSemanticCount { get; set; }
+
+    public int SkippedCount { get; set; }
+
+    public int UnresolvedReferenceCount { get; set; }
+
+    public int DuplicateConflictCount { get; set; }
+
+    public IReadOnlyList<DtcgImportIssue> SkippedTokens { get; set; } = [];
+
+    public IReadOnlyList<DtcgImportIssue> UnresolvedReferences { get; set; } = [];
+
+    public IReadOnlyList<DtcgImportIssue> Conflicts { get; set; } = [];
+}
+
+public sealed class DtcgImportResponse
+{
+    public ThemeWorkbenchState State { get; set; } = new();
+
+    public DtcgImportResult Summary { get; set; } = new();
+}
+
 public sealed class TokenReorderModel
 {
     public IReadOnlyList<string> OrderedPaths { get; set; } = [];
@@ -176,6 +247,8 @@ public sealed class TokenListItem
 
 public sealed class SemanticTokenItem
 {
+    public string Id { get; set; } = string.Empty;
+
     public string Type { get; set; } = string.Empty;
 
     public string Label { get; set; } = string.Empty;

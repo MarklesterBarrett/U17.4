@@ -17,6 +17,9 @@ import { tokenApiClient } from "../shared/token-api-client";
 import { THEME_WORKBENCH_TOKEN_EDITOR_MODAL } from "./token-editor-modal.token";
 import type {
   DeleteCheck,
+  DtcgImportPreviewResult,
+  DtcgImportResult,
+  DtcgImportStrategy,
   SemanticTokenEditorModel,
   SemanticTokenItem,
   ThemeWorkbenchState,
@@ -99,6 +102,13 @@ export class ThemeWorkbenchElement extends UmbLitElement {
     semanticEditorModel: { attribute: false },
     semanticEditorFocusRelationships: { type: Boolean },
     jsonDraft: { type: String },
+    dtcgFileName: { type: String },
+    dtcgStrategy: { type: String },
+    dtcgPreview: { attribute: false },
+    dtcgSummary: { attribute: false },
+    dtcgErrorMessage: { type: String },
+    dtcgIsPreviewLoading: { type: Boolean },
+    dtcgIsImporting: { type: Boolean },
     deleteDialogOpen: { type: Boolean },
     deleteDialogItem: { attribute: false },
     deleteDialogCheck: { attribute: false },
@@ -128,6 +138,13 @@ export class ThemeWorkbenchElement extends UmbLitElement {
   declare semanticEditorModel: SemanticTokenEditorModel;
   declare semanticEditorFocusRelationships: boolean;
   declare jsonDraft: string;
+  declare dtcgFileName: string;
+  declare dtcgStrategy: DtcgImportStrategy;
+  declare dtcgPreview?: DtcgImportPreviewResult;
+  declare dtcgSummary?: DtcgImportResult;
+  declare dtcgErrorMessage: string;
+  declare dtcgIsPreviewLoading: boolean;
+  declare dtcgIsImporting: boolean;
   declare deleteDialogOpen: boolean;
   declare deleteDialogItem?: UnifiedTokenListItem;
   declare deleteDialogCheck?: DeleteCheck;
@@ -138,6 +155,7 @@ export class ThemeWorkbenchElement extends UmbLitElement {
   declare renameDialogDependents: string[];
   declare pendingRenameModel?: TokenEditorModel;
   private relationshipReturnFocusTarget?: HTMLElement | null;
+  private dtcgJson = "";
 
   constructor() {
     super();
@@ -157,6 +175,13 @@ export class ThemeWorkbenchElement extends UmbLitElement {
     this.semanticEditorModel = createEmptySemanticToken();
     this.semanticEditorFocusRelationships = false;
     this.jsonDraft = "{}";
+    this.dtcgFileName = "";
+    this.dtcgStrategy = "importAsIs";
+    this.dtcgPreview = undefined;
+    this.dtcgSummary = undefined;
+    this.dtcgErrorMessage = "";
+    this.dtcgIsPreviewLoading = false;
+    this.dtcgIsImporting = false;
     this.deleteDialogOpen = false;
     this.deleteDialogItem = undefined;
     this.deleteDialogCheck = undefined;
@@ -312,7 +337,7 @@ export class ThemeWorkbenchElement extends UmbLitElement {
     this.semanticEditorTitle = "Edit Semantic Token";
     this.semanticEditorErrorMessage = "";
     this.semanticEditorModel = {
-      id: `semantic:${item.path}`,
+      id: item.id,
       type: item.type as SemanticTokenEditorModel["type"],
       label: item.label,
       path: item.path,
@@ -343,8 +368,8 @@ export class ThemeWorkbenchElement extends UmbLitElement {
 
     try {
       this.deleteDialogCheck = item.kind === "semantic"
-        ? await tokenApiClient.getSemanticDeleteCheck(this, item.path)
-        : await tokenApiClient.getDeleteCheck(this, item.path);
+        ? await tokenApiClient.getSemanticDeleteCheck(this, { id: item.id, path: item.path, type: item.tokenType })
+        : await tokenApiClient.getDeleteCheck(this, { id: item.id, path: item.path, type: item.tokenType });
     } catch (error) {
       console.error("Theme Workbench delete check failed.", {
         path: item.path,
@@ -410,8 +435,16 @@ export class ThemeWorkbenchElement extends UmbLitElement {
 
     try {
       this.state = this.deleteDialogItem.kind === "semantic"
-        ? await tokenApiClient.deleteSemantic(this, this.deleteDialogItem.path)
-        : await tokenApiClient.deletePrimitive(this, this.deleteDialogItem.path);
+        ? await tokenApiClient.deleteSemantic(this, {
+          id: this.deleteDialogItem.id,
+          path: this.deleteDialogItem.path,
+          type: this.deleteDialogItem.tokenType
+        })
+        : await tokenApiClient.deletePrimitive(this, {
+          id: this.deleteDialogItem.id,
+          path: this.deleteDialogItem.path,
+          type: this.deleteDialogItem.tokenType
+        });
       this.jsonDraft = this.state.tokenJson;
       this.loadErrorMessage = "";
       this.notice = { tone: "positive", message: `${this.deleteDialogItem.label} deleted.` };
@@ -478,6 +511,62 @@ export class ThemeWorkbenchElement extends UmbLitElement {
       this.activeTab = "tokens";
     } catch (error) {
       this.notice = { tone: "danger", message: (error as Error).message };
+    }
+  }
+
+  private async previewDtcgImport(fileName: string, json: string) {
+    this.dtcgFileName = fileName;
+    this.dtcgJson = json;
+    this.dtcgSummary = undefined;
+    this.dtcgErrorMessage = "";
+    this.dtcgPreview = undefined;
+    this.dtcgIsPreviewLoading = true;
+
+    try {
+      console.debug("Theme Workbench DTCG preview request.", {
+        fileName,
+        jsonLength: json.length
+      });
+      this.dtcgPreview = await tokenApiClient.previewDtcgImport(this, json);
+      console.debug("Theme Workbench DTCG preview response.", this.dtcgPreview);
+    } catch (error) {
+      this.dtcgErrorMessage = (error as Error).message;
+      console.debug("Theme Workbench DTCG preview failed.", error);
+    } finally {
+      this.dtcgIsPreviewLoading = false;
+    }
+  }
+
+  private async importDtcg() {
+    if (!this.dtcgJson) {
+      this.dtcgErrorMessage = "Choose a DTCG JSON file before importing.";
+      return;
+    }
+
+    if (!this.dtcgStrategy) {
+      this.dtcgErrorMessage = "Choose an import strategy before importing.";
+      return;
+    }
+
+    if (!this.dtcgPreview || !canImportDtcgPreview(this.dtcgPreview)) {
+      this.dtcgErrorMessage = getDtcgValidationMessage(this.dtcgPreview);
+      return;
+    }
+
+    this.dtcgIsImporting = true;
+    this.dtcgErrorMessage = "";
+
+    try {
+      const response = await tokenApiClient.importDtcg(this, this.dtcgJson, this.dtcgStrategy);
+      this.state = response.state;
+      this.jsonDraft = response.state.tokenJson;
+      this.dtcgSummary = response.summary;
+      this.loadErrorMessage = "";
+      this.notice = { tone: "positive", message: "DTCG tokens imported." };
+    } catch (error) {
+      this.dtcgErrorMessage = (error as Error).message;
+    } finally {
+      this.dtcgIsImporting = false;
     }
   }
 
@@ -663,7 +752,7 @@ export class ThemeWorkbenchElement extends UmbLitElement {
 
   private mapSemanticToken(item: SemanticTokenItem): UnifiedTokenListItem {
     return {
-      id: `semantic:${item.path}`,
+      id: item.id,
       kind: "semantic",
       tokenType: item.type,
       tokenTypeLabel: getPrimitiveTypeLabel(item.type),
@@ -687,9 +776,22 @@ export class ThemeWorkbenchElement extends UmbLitElement {
         return html`
           <token-json-import-export
             .json=${this.jsonDraft}
+            .dtcgFileName=${this.dtcgFileName}
+            .dtcgStrategy=${this.dtcgStrategy}
+            .dtcgPreview=${this.dtcgPreview}
+            .dtcgSummary=${this.dtcgSummary}
+            .dtcgErrorMessage=${this.dtcgErrorMessage}
+            .dtcgIsPreviewLoading=${this.dtcgIsPreviewLoading}
+            .dtcgIsImporting=${this.dtcgIsImporting}
             @json-change=${(event: CustomEvent<string>) => {
               this.jsonDraft = event.detail;
             }}
+            @dtcg-file-selected=${(event: CustomEvent<{ fileName: string; json: string }>) =>
+              void this.previewDtcgImport(event.detail.fileName, event.detail.json)}
+            @dtcg-strategy-change=${(event: CustomEvent<DtcgImportStrategy>) => {
+              this.dtcgStrategy = event.detail;
+            }}
+            @import-dtcg=${() => void this.importDtcg()}
             @import-json=${() => void this.importJson()}
             @export-json=${() => void this.exportJson()}>
           </token-json-import-export>
@@ -894,4 +996,41 @@ function createEmptySemanticToken(): SemanticTokenEditorModel {
 function normalizeSemanticSourcePath(value: string): string {
   const match = value.match(/^\{([^}]+)\}$/);
   return match ? match[1] : value;
+}
+
+function canImportDtcgPreview(preview: DtcgImportPreviewResult): boolean {
+  const supportedTokenCount = getDtcgSupportedTokenCount(preview);
+  if (supportedTokenCount > 0) {
+    return true;
+  }
+
+  if (typeof preview.canImport === "boolean") {
+    return preview.canImport;
+  }
+
+  return false;
+}
+
+function getDtcgSupportedTokenCount(preview: DtcgImportPreviewResult): number {
+  if (Number.isFinite(preview.supportedTokenCount) && preview.supportedTokenCount > 0) {
+    return preview.supportedTokenCount;
+  }
+
+  return preview.typeCounts.reduce((sum, item) => sum + (isClientSupportedDtcgType(item.type) ? item.count : 0), 0);
+}
+
+function getDtcgValidationMessage(preview?: DtcgImportPreviewResult): string {
+  return preview?.validationMessage?.trim() || "No supported tokens were found in this file.";
+}
+
+function isClientSupportedDtcgType(type: string): boolean {
+  switch (type.trim().toLowerCase()) {
+    case "color":
+    case "dimension":
+    case "number":
+    case "fontweight":
+      return true;
+    default:
+      return false;
+  }
 }

@@ -304,7 +304,7 @@ function getUnifiedTokenItems(state?: ThemeWorkbenchState): UnifiedTokenListItem
 
 function mapSemanticToken(item: SemanticTokenItem): UnifiedTokenListItem {
   return {
-    id: `semantic:${item.path}`,
+    id: item.id,
     kind: "semantic",
     tokenType: item.type,
     tokenTypeLabel: item.type,

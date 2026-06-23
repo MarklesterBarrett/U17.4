@@ -1,16 +1,8 @@
 import { css, html, LitElement, nothing } from "@umbraco-cms/backoffice/external/lit";
 import "@umbraco-cms/backoffice/external/uui";
 import type { PrimitiveType, UnifiedTokenListItem } from "../shared/token-types";
-import { renderBorderPreview } from "../foundation/primitive-preview/border-preview";
-import { renderColorPreview } from "../foundation/primitive-preview/color-preview";
-import { renderDimensionPreview } from "../foundation/primitive-preview/dimension-preview";
-import { renderDurationPreview } from "../foundation/primitive-preview/duration-preview";
-import { renderFontFamilyPreview } from "../foundation/primitive-preview/font-family-preview";
-import { renderFontWeightPreview } from "../foundation/primitive-preview/font-weight-preview";
-import { renderNumberPreview } from "../foundation/primitive-preview/number-preview";
 import { primitivePreviewStyles } from "../foundation/primitive-preview/primitive-preview.shared";
-import { renderShadowPreview } from "../foundation/primitive-preview/shadow-preview";
-import { renderTypographyPreview } from "../foundation/primitive-preview/typography-preview";
+import { getTokenValueSummary, renderTokenPreview, formatTokenReference } from "../shared/token-preview-presenter";
 
 type TokenListSortColumn = "name" | "type" | "value" | "relationships";
 type TokenListSortDirection = "asc" | "desc";
@@ -42,6 +34,19 @@ export class TokenListElement extends LitElement {
     css`
     :host {
       display: block;
+      color: var(--theme-workbench-text-color);
+      --theme-workbench-text-color: #1b264f;
+      --theme-workbench-text-muted: #5f6876;
+      --theme-workbench-text-subtle: #435066;
+      --theme-workbench-border-color: #d8d7d9;
+      --theme-workbench-border-soft: #eceef2;
+      --theme-workbench-border-softer: #e1e6ed;
+      --theme-workbench-border-hover: #c9d2df;
+      --theme-workbench-surface-color: #fff;
+      --theme-workbench-surface-subtle: #f6f7f9;
+      --theme-workbench-surface-hover: #fbfcfd;
+      --theme-workbench-surface-active: #edf2f8;
+      --theme-workbench-shadow-soft: 0 8px 20px rgba(23, 32, 51, 0.08);
     }
 
     .stack {
@@ -103,28 +108,28 @@ export class TokenListElement extends LitElement {
       z-index: 1000;
       min-width: 12rem;
       padding: 0.35rem;
-      border: 1px solid #d8d7d9;
+      border: 1px solid var(--theme-workbench-border-color);
       border-radius: 0.375rem;
-      background: #fff;
-      box-shadow: 0 8px 20px rgba(23, 32, 51, 0.08);
+      background: var(--theme-workbench-surface-color);
+      box-shadow: var(--theme-workbench-shadow-soft);
+      display: grid;
+      gap: 0.125rem;
     }
 
-    .create-menu button {
+    .create-menu uui-button {
       width: 100%;
-      padding: 0.6rem 0.75rem;
-      border: 0;
-      border-radius: 0.25rem;
-      background: transparent;
-      color: #172033;
-      text-align: left;
-      cursor: pointer;
-      font: inherit;
-    }
-
-    .create-menu button:hover,
-    .create-menu button:focus-visible {
-      background: #f6f7f9;
-      outline: none;
+      --uui-button-height: 2.375rem;
+      --uui-button-font-weight: 600;
+      --uui-button-border-radius: 0.25rem;
+      --uui-button-padding-left-factor: 0.9;
+      --uui-button-padding-right-factor: 0.9;
+      --uui-button-color: var(--theme-workbench-text-color);
+      --uui-button-color-hover: var(--theme-workbench-text-color);
+      --uui-button-background-color: transparent;
+      --uui-button-background-color-hover: var(--theme-workbench-surface-subtle);
+      --uui-button-background-color-focus: var(--theme-workbench-surface-subtle);
+      --uui-button-border-color: transparent;
+      --uui-button-border-color-hover: transparent;
     }
 
     .filter-group {
@@ -133,9 +138,9 @@ export class TokenListElement extends LitElement {
       gap: 0;
       align-items: stretch;
       width: 100%;
-      border: 1px solid #d8d7d9;
+      border: 1px solid var(--theme-workbench-border-color);
       border-radius: 0.25rem;
-      background: #fff;
+      background: var(--theme-workbench-surface-color);
       overflow: hidden;
     }
 
@@ -162,7 +167,7 @@ export class TokenListElement extends LitElement {
     uui-select::part(select) {
       border: 0;
       border-radius: 0;
-      background: #fff;
+      background: var(--theme-workbench-surface-color);
       min-height: 2.5rem;
       box-shadow: none;
     }
@@ -180,7 +185,7 @@ export class TokenListElement extends LitElement {
     th,
     td {
       padding: 0 0.875rem;
-      border-top: 1px solid #eceef2;
+      border-top: 1px solid var(--theme-workbench-border-soft);
       vertical-align: middle;
       text-align: left;
       font-size: 1rem;
@@ -197,7 +202,7 @@ export class TokenListElement extends LitElement {
 
     tbody tr:hover td,
     tbody tr:focus-within td {
-      background: #fbfcfd;
+      background: var(--theme-workbench-surface-hover);
     }
 
     tbody tr:focus-visible {
@@ -214,8 +219,8 @@ export class TokenListElement extends LitElement {
     }
 
     th {
-      color: #172033;
-      background: #f6f7f9;
+      color: var(--theme-workbench-text-color);
+      background: var(--theme-workbench-surface-subtle);
       font-size: 0.78rem;
       font-weight: 700;
       letter-spacing: 0.01em;
@@ -251,41 +256,50 @@ export class TokenListElement extends LitElement {
     }
 
     .sort-button {
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-      padding: 0.7rem 0;
-      border: 0;
-      background: none;
-      color: #172033;
-      font-size: 0.84rem;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
       width: 100%;
-      justify-content: space-between;
+      --uui-button-height: auto;
+      --uui-button-font-weight: 700;
+      --uui-button-padding-left-factor: 0;
+      --uui-button-padding-right-factor: 0;
+      --uui-button-color: var(--theme-workbench-text-color);
+      --uui-button-color-hover: var(--theme-workbench-text-color);
+      --uui-button-background-color: transparent;
+      --uui-button-background-color-hover: transparent;
+      --uui-button-background-color-focus: transparent;
+      --uui-button-border-color: transparent;
+      --uui-button-border-color-hover: transparent;
     }
 
     .sort-button[disabled] {
-      cursor: default;
       opacity: 0.6;
     }
 
+    .sort-button__content {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      padding: 0.7rem 0;
+    }
+
     .sort-indicator {
-      color: #5f6876;
+      color: var(--theme-workbench-text-muted);
       width: 0.9rem;
       height: 0.9rem;
       flex: 0 0 auto;
-      opacity: 0.14;
-      transition: opacity 120ms ease, color 120ms ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.55;
     }
 
     th:hover .sort-indicator,
     th:focus-within .sort-indicator,
     th[aria-sort="ascending"] .sort-indicator,
     th[aria-sort="descending"] .sort-indicator {
-      opacity: 0.7;
-      color: #172033;
+      opacity: 1;
+      color: var(--theme-workbench-text-color);
     }
 
     .reorder-cell {
@@ -295,31 +309,29 @@ export class TokenListElement extends LitElement {
     }
 
     .reorder-handle {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
       width: 2rem;
-      height: 2rem;
-      padding: 0;
-      border: 0;
-      border-radius: 0.35rem;
-      background: transparent;
-      color: #435066;
-      cursor: grab;
+      --uui-button-height: 2rem;
+      --uui-button-padding-left-factor: 0;
+      --uui-button-padding-right-factor: 0;
+      --uui-button-color: var(--theme-workbench-text-subtle);
+      --uui-button-color-hover: var(--theme-workbench-text-color);
+      --uui-button-background-color: transparent;
+      --uui-button-background-color-hover: var(--theme-workbench-surface-active);
+      --uui-button-background-color-focus: var(--theme-workbench-surface-active);
+      --uui-button-border-color: transparent;
+      --uui-button-border-color-hover: transparent;
     }
 
     .reorder-handle:hover,
     .reorder-handle:focus-visible {
-      background: #edf2f8;
-      color: #172033;
-      outline: none;
+      color: var(--theme-workbench-text-color);
     }
 
     .reorder-handle:active {
       cursor: grabbing;
     }
 
-    .reorder-handle svg {
+    .reorder-handle uui-icon {
       width: 1rem;
       height: 1rem;
     }
@@ -333,7 +345,7 @@ export class TokenListElement extends LitElement {
 
     .token-name__path {
       display: block;
-      color: #060606;
+      color: inherit;
       font-family: "Lato", "Helvetica Neue", Helvetica, Arial, sans-serif;
       font-size: 14px;
       line-height: 19px;
@@ -344,15 +356,20 @@ export class TokenListElement extends LitElement {
 
     .token-name--semantic {
       padding-left: 1rem;
+      opacity: 0.7;
     }
 
     .type-copy {
-      color: #435066;
+      color: var(--theme-workbench-text-subtle);
       font-size: 0.875rem;
       line-height: 1.2;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .token-row--semantic .type-copy {
+      opacity: 0.7;
     }
 
     .value-wrap {
@@ -365,8 +382,7 @@ export class TokenListElement extends LitElement {
 
     .preview-wrap {
       --theme-workbench-preview-size: 36px;
-      --theme-workbench-preview-inner-size: 22px;
-      --theme-workbench-preview-expanded-size: 22px;
+      --theme-workbench-preview-expanded-size: var(--theme-workbench-preview-inner-size);
       --theme-workbench-preview-sample-size: 1.3rem;
       flex: 0 0 auto;
       width: 42px;
@@ -377,11 +393,9 @@ export class TokenListElement extends LitElement {
     }
 
     .preview-wrap .primitive-preview--dimension {
-      width: 22px;
-      flex-basis: 22px;
-      --theme-workbench-preview-size: 22px;
-      --theme-workbench-preview-inner-size: 22px;
-      --theme-workbench-preview-expanded-size: 22px;
+      width: var(--theme-workbench-preview-expanded-size);
+      flex-basis: var(--theme-workbench-preview-expanded-size);
+      --theme-workbench-preview-size: var(--theme-workbench-preview-expanded-size);
     }
 
     .semantic-value-wrap {
@@ -390,6 +404,7 @@ export class TokenListElement extends LitElement {
       gap: 0.5rem;
       min-width: 0;
       width: 100%;
+      padding-left: 1rem;
     }
 
     .value-copy {
@@ -400,7 +415,7 @@ export class TokenListElement extends LitElement {
     .value-text {
       display: block;
       min-width: 0;
-      color: #060606;
+      color: inherit;
       font-family: "Lato", "Helvetica Neue", Helvetica, Arial, sans-serif;
       font-size: 14px;
       line-height: 1;
@@ -410,22 +425,8 @@ export class TokenListElement extends LitElement {
       word-break: normal;
     }
 
-    .semantic-indicator {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding-left: 10px;
-      flex: 0 0 auto;
-    }
-
-    .semantic-indicator svg {
-      width: 24px;
-      height: 12px;
-    }
-
-    .semantic-indicator,
-    .reference {
-      color: #5f6876;
+    .semantic-value-wrap .value-text {
+      opacity: 0.7;
     }
 
     .usage-wrap {
@@ -443,10 +444,10 @@ export class TokenListElement extends LitElement {
       min-width: 1.5rem;
       min-height: 1.5rem;
       padding: 0;
-      border: 1px solid #e1e6ed;
+      border: 1px solid var(--theme-workbench-border-softer);
       border-radius: 999px;
-      background: #f6f7f9;
-      color: #435066;
+      background: var(--theme-workbench-surface-subtle);
+      color: var(--theme-workbench-text-subtle);
       font-size: 12px;
       font-weight: 700;
       line-height: 1;
@@ -460,9 +461,9 @@ export class TokenListElement extends LitElement {
 
     button.relationship-count:hover,
     button.relationship-count:focus-visible {
-      border-color: #c9d2df;
-      background: #edf2f8;
-      color: #172033;
+      border-color: var(--theme-workbench-border-hover);
+      background: var(--theme-workbench-surface-active);
+      color: var(--theme-workbench-text-color);
       outline: none;
     }
 
@@ -522,12 +523,12 @@ export class TokenListElement extends LitElement {
       margin: 0;
       font-size: 1rem;
       font-weight: 700;
-      color: #172033;
+      color: var(--theme-workbench-text-color);
     }
 
     .state-copy {
       margin: 0;
-      color: #5f6876;
+      color: var(--theme-workbench-text-muted);
     }
 
     .sr-only {
@@ -926,74 +927,7 @@ export class TokenListElement extends LitElement {
   }
 
   private renderPreview(item: UnifiedTokenListItem) {
-    if (item.kind === "semantic") {
-      return this.renderSemanticPreview(item);
-    }
-
-    const primitive = item.primitive;
-    if (!primitive) {
-      return nothing;
-    }
-
-    if (primitive.type === "fontWeight") {
-      return renderFontWeightPreview(primitive.value);
-    }
-
-    if (primitive.type === "fontFamily") {
-      return renderFontFamilyPreview(primitive.value);
-    }
-
-    if (primitive.type === "number") {
-      return renderNumberPreview(primitive.value);
-    }
-
-    if (primitive.type === "duration") {
-      return renderDurationPreview(primitive.value, primitive.unit);
-    }
-
-    if (primitive.type === "dimension") {
-      return renderDimensionPreview();
-    }
-
-    if (primitive.type === "shadow") {
-      return renderShadowPreview(primitive.shadow);
-    }
-
-    if (primitive.type === "border") {
-      return renderBorderPreview(primitive.border, primitive.resolvedValue);
-    }
-
-    if (primitive.type === "typography") {
-      return renderTypographyPreview(primitive.typography, primitive.resolvedValue);
-    }
-
-    return renderColorPreview(primitive.value);
-  }
-
-  private renderSemanticPreview(item: UnifiedTokenListItem) {
-    switch (item.tokenType) {
-      case "fontWeight":
-        return renderFontWeightPreview(item.resolvedValue);
-      case "fontFamily":
-        return renderFontFamilyPreview(item.resolvedValue);
-      case "number":
-        return renderNumberPreview(item.resolvedValue);
-      case "duration": {
-        const { value, unit } = splitMeasuredValue(item.resolvedValue, "ms");
-        return renderDurationPreview(value, unit);
-      }
-      case "dimension":
-        return renderDimensionPreview();
-      case "shadow":
-        return renderShadowPreview();
-      case "border":
-        return renderBorderPreview(undefined, item.resolvedValue);
-      case "typography":
-        return renderTypographyPreview(undefined, item.resolvedValue);
-      case "color":
-      default:
-        return renderColorPreview(item.resolvedValue || item.value);
-    }
+    return renderTokenPreview(item);
   }
 
   private renderType(item: UnifiedTokenListItem) {
@@ -1061,15 +995,16 @@ export class TokenListElement extends LitElement {
 
     return html`
       <td class="reorder-cell">
-        <button
+        <uui-button
           class="reorder-handle"
-          type="button"
+          look="placeholder"
+          compact
           aria-label=${`Reorder ${item.path}. Use drag and drop or arrow keys.`}
           title="Drag to reorder"
           @click=${(event: Event) => event.stopPropagation()}
           @keydown=${(event: KeyboardEvent) => this.onHandleKeyDown(event, item)}>
-          ${renderGripIcon()}
-        </button>
+          <uui-icon name="icon-height" aria-hidden="true"></uui-icon>
+        </uui-button>
       </td>
     `;
   }
@@ -1084,11 +1019,18 @@ export class TokenListElement extends LitElement {
 
     return html`
       <th class=${className} scope="col" aria-sort=${ariaSort}>
-        <button class="sort-button" type="button" ?disabled=${this.reorderMode || this.isSavingReorder} @click=${() => this.toggleSort(column)}>
-          <span>${label}</span>
-          <span class="sort-indicator" aria-hidden="true">${renderSortArrow(isActive ? this.sortDirection : null)}</span>
+        <uui-button
+          class="sort-button"
+          look="placeholder"
+          compact
+          ?disabled=${this.reorderMode || this.isSavingReorder}
+          @click=${() => this.toggleSort(column)}>
+          <span class="sort-button__content">
+            <span>${label}</span>
+            <span class="sort-indicator" aria-hidden="true">${renderSortArrow(isActive ? this.sortDirection : null)}</span>
+          </span>
           <span class="sr-only">Sort by ${label}. Current order ${ariaSort}.</span>
-        </button>
+        </uui-button>
       </th>
     `;
   }
@@ -1142,20 +1084,22 @@ export class TokenListElement extends LitElement {
               role="menu"
               aria-labelledby="token-create-button"
               @keydown=${(event: KeyboardEvent) => this.onCreateMenuKeyDown(event)}>
-              <button
-                type="button"
+              <uui-button
+                look="placeholder"
                 role="menuitem"
+                compact
                 tabindex=${this.createMenuFocusIndex === 0 ? "0" : "-1"}
                 @click=${() => this.createPrimitive()}>
                 Primitive token
-              </button>
-              <button
-                type="button"
+              </uui-button>
+              <uui-button
+                look="placeholder"
                 role="menuitem"
+                compact
                 tabindex=${this.createMenuFocusIndex === 1 ? "0" : "-1"}
                 @click=${() => this.createSemantic()}>
                 Semantic token
-              </button>
+              </uui-button>
             </div>
           ` : nothing}
         </div>
@@ -1272,6 +1216,7 @@ export class TokenListElement extends LitElement {
             <tbody>
               ${this.displayItems.map((item) => html`
                 <tr
+                  class=${item.kind === "semantic" ? "token-row token-row--semantic" : "token-row"}
                   tabindex=${this.reorderMode ? "-1" : "0"}
                   draggable=${this.reorderMode ? "true" : "false"}
                   data-reorder-mode=${this.reorderMode ? "true" : "false"}
@@ -1290,7 +1235,6 @@ export class TokenListElement extends LitElement {
                     ${item.kind === "semantic"
                       ? html`
                           <div class="semantic-value-wrap">
-                            <span class="semantic-indicator" aria-hidden="true">${renderSemanticIndicator()}</span>
                             <div class="preview-wrap">${this.renderPreview(item)}</div>
                             <div class="value-copy">
                               <span class="value-text">${renderValueText(item)}</span>
@@ -1407,8 +1351,8 @@ export class TokenListElement extends LitElement {
     button?.focus();
   }
 
-  private getCreateMenuItems(): HTMLButtonElement[] {
-    return Array.from(this.renderRoot.querySelectorAll<HTMLButtonElement>(".create-menu button[role='menuitem']"));
+  private getCreateMenuItems(): HTMLElement[] {
+    return Array.from(this.renderRoot.querySelectorAll<HTMLElement>(".create-menu [role='menuitem']"));
   }
 
   private onDocumentPointerDown = (event: PointerEvent) => {
@@ -1428,56 +1372,10 @@ customElements.define("theme-token-list", TokenListElement);
 
 function renderValueText(item: UnifiedTokenListItem) {
   if (item.kind === "semantic") {
-    return html`${formatReferenceValue(item.value)}`;
+    return html`${formatTokenReference(item.value)}`;
   }
 
-  return getDisplayValue(item);
-}
-
-function formatReferenceValue(value: string): string {
-  const match = value.match(/^\{([^}]+)\}$/);
-  return match ? match[1] : value;
-}
-
-function getDisplayValue(item: UnifiedTokenListItem): string {
-  if (item.kind === "semantic") {
-    return formatReferenceValue(item.value);
-  }
-
-  const primitive = item.primitive;
-  if (!primitive) {
-    return item.value;
-  }
-
-  if (primitive.type === "shadow") {
-    return primitive.value;
-  }
-
-  if (primitive.type === "border") {
-    return primitive.resolvedValue || primitive.value;
-  }
-
-  if (primitive.type === "typography") {
-    return primitive.value;
-  }
-
-  return (primitive.type === "duration" || primitive.type === "dimension") && primitive.unit
-    ? `${primitive.value}${primitive.unit}`
-    : primitive.value;
-}
-
-function splitMeasuredValue(rawValue: string, fallbackUnit: string): { value: string; unit: string } {
-  const trimmedValue = rawValue.trim();
-  const match = trimmedValue.match(/^(-?\d*\.?\d+)\s*([a-z%]+)$/i);
-
-  if (!match) {
-    return { value: trimmedValue || "0", unit: fallbackUnit };
-  }
-
-  return {
-    value: match[1],
-    unit: match[2]
-  };
+  return getTokenValueSummary(item);
 }
 
 function compareText(left: string, right: string, leftTieBreaker: string, rightTieBreaker: string): number {
@@ -1501,49 +1399,10 @@ function compareUsage(left: UnifiedTokenListItem, right: UnifiedTokenListItem): 
 }
 
 function renderSortArrow(direction: TokenListSortDirection | null) {
-  if (direction === "asc") {
-    return html`
-      <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
-        <path d="M3.5 5 6 2.5 8.5 5"></path>
-      </svg>
-    `;
-  }
-
-  if (direction === "desc") {
-    return html`
-      <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
-        <path d="M3.5 7 6 9.5 8.5 7"></path>
-      </svg>
-    `;
-  }
-
   return html`
-    <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.4">
-      <path d="M4.5 4 6 2.5 7.5 4"></path>
-      <path d="M4.5 8 6 9.5 7.5 8"></path>
-    </svg>
-  `;
-}
-
-function renderGripIcon() {
-  return html`
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="9" cy="12" r="1"></circle>
-      <circle cx="9" cy="5" r="1"></circle>
-      <circle cx="9" cy="19" r="1"></circle>
-      <circle cx="15" cy="12" r="1"></circle>
-      <circle cx="15" cy="5" r="1"></circle>
-      <circle cx="15" cy="19" r="1"></circle>
-    </svg>
-  `;
-}
-
-function renderSemanticIndicator() {
-  return html`
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="12" viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M10 2H6a4 4 0 0 0 0 8h4"></path>
-      <path d="M9 6h6"></path>
-      <path d="M14 2h4a4 4 0 0 1 0 8h-4"></path>
-    </svg>
+    <uui-symbol-sort
+      ?active=${direction !== null}
+      ?descending=${direction === "desc"}>
+    </uui-symbol-sort>
   `;
 }

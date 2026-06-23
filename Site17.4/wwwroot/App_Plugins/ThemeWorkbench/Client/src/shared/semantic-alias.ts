@@ -8,7 +8,8 @@ export function buildSemanticAlias(label: string): string {
   return label
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ".")
+    .replace(/[^a-z0-9.-]+/g, ".")
+    .replace(/\.+/g, ".")
     .split(".")
     .map((segment) => segment.trim())
     .filter((segment) => !!segment)
@@ -43,8 +44,8 @@ export function validateSemanticAlias(alias: string): string {
       return "Each semantic segment must start with a letter.";
     }
 
-    if (!/^[a-z0-9]+$/.test(segment)) {
-      return "Semantic aliases can only use lowercase letters, numbers and dots.";
+    if (!/^[a-z0-9-]+$/.test(segment)) {
+      return "Semantic aliases can only use lowercase letters, numbers, hyphens and dots.";
     }
 
     if (!/[a-z0-9]$/.test(segment)) {

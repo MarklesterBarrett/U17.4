@@ -20,7 +20,7 @@ export class TokenRelationshipsElement extends LitElement {
       display: grid;
       gap: 1rem;
       padding-top: 1rem;
-      border-top: 1px solid #eceef2;
+      border-top: 1px solid var(--uui-color-border, #eceef2);
       outline: none;
     }
 
@@ -31,12 +31,12 @@ export class TokenRelationshipsElement extends LitElement {
 
     .section-title {
       display: block;
-      color: #172033;
+      color: var(--theme-workbench-text-color, #1b264f);
     }
 
     .section-copy {
       margin: 0;
-      color: #5f6876;
+      color: var(--uui-color-text-alt, #5f6876);
       line-height: 1.5;
     }
 
@@ -63,27 +63,21 @@ export class TokenRelationshipsElement extends LitElement {
     }
 
     .relationship-button {
-      display: inline;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      font: inherit;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .relationship-button:hover {
-      text-decoration: underline;
-    }
-
-    .relationship-button:focus-visible {
-      outline: 2px solid #0b63ce;
-      outline-offset: 2px;
-      border-radius: 0.2rem;
+      --uui-button-padding-left-factor: 0;
+      --uui-button-padding-right-factor: 0;
+      --uui-button-height: auto;
+      --uui-button-font-weight: 600;
+      --uui-button-color: var(--theme-workbench-text-color, #1b264f);
+      --uui-button-color-hover: var(--theme-workbench-text-color, #1b264f);
+      --uui-button-background-color: transparent;
+      --uui-button-background-color-hover: transparent;
+      --uui-button-background-color-focus: transparent;
+      --uui-button-border-color: transparent;
+      --uui-button-border-color-hover: transparent;
     }
 
     .relationship-arrow {
-      color: #5f6876;
+      color: var(--uui-color-text-alt, #5f6876);
       flex: 0 0 auto;
     }
   `;
@@ -148,11 +142,12 @@ export class TokenRelationshipsElement extends LitElement {
       return html`
         <li class="relationship-item">
           <span class="relationship-arrow" aria-hidden="true">&#8594;</span>
-          <button
+          <uui-button
             class="relationship-button"
-            type="button"
+            look="placeholder"
+            compact
             aria-label=${`Open ${node.path}`}
-            @click=${() => this.openRelationship(node.path)}>${node.path}</button>
+            @click=${() => this.openRelationship(node.path)}>${node.path}</uui-button>
         </li>
       `;
     }

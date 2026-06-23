@@ -38,7 +38,47 @@ export interface DeleteCheck {
   message?: string;
 }
 
+export type DtcgImportStrategy = "importAsIs" | "convertReferencesToSemantic";
+
+export interface DtcgImportTypeCount {
+  type: string;
+  count: number;
+}
+
+export interface DtcgImportIssue {
+  tokenName: string;
+  reason: string;
+}
+
+export interface DtcgImportPreviewResult {
+  totalTokenCount: number;
+  typeCounts: DtcgImportTypeCount[];
+  detectedReferenceCount: number;
+  supportedTokenCount: number;
+  unsupportedTokenCount: number;
+  detectedFormat: string;
+  canImport: boolean;
+  validationMessage: string;
+}
+
+export interface DtcgImportResult {
+  importedPrimitiveCount: number;
+  importedSemanticCount: number;
+  skippedCount: number;
+  unresolvedReferenceCount: number;
+  duplicateConflictCount: number;
+  skippedTokens: DtcgImportIssue[];
+  unresolvedReferences: DtcgImportIssue[];
+  conflicts: DtcgImportIssue[];
+}
+
+export interface DtcgImportResponse {
+  state: ThemeWorkbenchState;
+  summary: DtcgImportResult;
+}
+
 export interface SemanticTokenItem {
+  id: string;
   type: SemanticTokenType;
   label: string;
   path: string;

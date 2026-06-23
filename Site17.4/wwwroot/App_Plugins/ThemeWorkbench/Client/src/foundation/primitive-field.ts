@@ -7,13 +7,13 @@ export const primitiveFieldStyles = css`
   }
 
   .validation {
-    color: #b42318;
+    color: var(--uui-color-danger-standalone, #b42318);
     font-size: 0.85rem;
     margin: 0;
   }
 
   .hint {
-    color: #5f6876;
+    color: var(--uui-color-text-alt, #5f6876);
     font-size: 0.85rem;
     margin: 0;
   }
@@ -22,6 +22,7 @@ export const primitiveFieldStyles = css`
 interface PrimitiveEditorFieldOptions {
   label: string;
   forId: string;
+  labelId?: string;
   required?: boolean;
   helpText?: string;
   error?: string;
@@ -32,7 +33,7 @@ export function renderField(options: PrimitiveEditorFieldOptions) {
   return html`
     <uui-form-layout-item>
       <div class="field">
-        <uui-label for=${options.forId}>${options.label}${options.required ? " *" : ""}</uui-label>
+        <uui-label id=${options.labelId ?? nothing} for=${options.forId}>${options.label}${options.required ? " *" : ""}</uui-label>
         ${options.content}
         ${options.error
           ? html`<p id=${`${options.forId}-error`} class="validation">${options.error}</p>`

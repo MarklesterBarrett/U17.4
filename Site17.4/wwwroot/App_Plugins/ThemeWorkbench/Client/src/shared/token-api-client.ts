@@ -1,5 +1,8 @@
 import type {
   DeleteCheck,
+  DtcgImportPreviewResult,
+  DtcgImportResponse,
+  DtcgImportStrategy,
   SemanticTokenEditorModel,
   ThemeWorkbenchState,
   TokenEditorModel
@@ -8,6 +11,12 @@ import { UMB_AUTH_CONTEXT } from "@umbraco-cms/backoffice/auth";
 import type { UmbLitElement } from "@umbraco-cms/backoffice/lit-element";
 
 const baseUrl = "/umbraco/management/api/v1/theme-workbench";
+
+interface DeleteRequestParams {
+  id?: string;
+  path: string;
+  type?: string;
+}
 
 class ApiError extends Error {
   status: number;
@@ -112,7 +121,7 @@ function getRequestKind(requestDetails: { url: string; method: string }): "save"
 function getServerErrorMessage(requestKind: "save" | "delete" | "import" | "publish" | "load"): string {
   switch (requestKind) {
     case "delete":
-      return "The primitive could not be deleted because of a server error.";
+      return "The token could not be deleted because of a server error.";
     case "import":
       return "The token JSON could not be imported because of a server error.";
     case "publish":
@@ -243,38 +252,38 @@ export const tokenApiClient = {
     });
   },
 
-  async deletePrimitive(host: UmbLitElement, path: string): Promise<ThemeWorkbenchState> {
+  async deletePrimitive(host: UmbLitElement, params: DeleteRequestParams): Promise<ThemeWorkbenchState> {
     return requestJson<ThemeWorkbenchState>(
       host,
-      `${baseUrl}/foundation-primitives?path=${encodeURIComponent(path)}`,
+      `${baseUrl}/foundation-primitives?${buildDeleteQuery(params)}`,
       {
         method: "DELETE",
       },
     );
   },
 
-  async deleteSemantic(host: UmbLitElement, path: string): Promise<ThemeWorkbenchState> {
+  async deleteSemantic(host: UmbLitElement, params: DeleteRequestParams): Promise<ThemeWorkbenchState> {
     return requestJson<ThemeWorkbenchState>(
       host,
-      `${baseUrl}/semantic-tokens?path=${encodeURIComponent(path)}`,
+      `${baseUrl}/semantic-tokens?${buildDeleteQuery(params)}`,
       {
         method: "DELETE",
       },
     );
   },
 
-  async getDeleteCheck(host: UmbLitElement, path: string): Promise<DeleteCheck> {
+  async getDeleteCheck(host: UmbLitElement, params: DeleteRequestParams): Promise<DeleteCheck> {
     return requestJson<DeleteCheck>(
       host,
-      `${baseUrl}/foundation-primitives/delete-check?path=${encodeURIComponent(path)}`,
+      `${baseUrl}/foundation-primitives/delete-check?${buildDeleteQuery(params)}`,
       {},
     );
   },
 
-  async getSemanticDeleteCheck(host: UmbLitElement, path: string): Promise<DeleteCheck> {
+  async getSemanticDeleteCheck(host: UmbLitElement, params: DeleteRequestParams): Promise<DeleteCheck> {
     return requestJson<DeleteCheck>(
       host,
-      `${baseUrl}/semantic-tokens/delete-check?path=${encodeURIComponent(path)}`,
+      `${baseUrl}/semantic-tokens/delete-check?${buildDeleteQuery(params)}`,
       {},
     );
   },
@@ -286,6 +295,26 @@ export const tokenApiClient = {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({ json })
+    });
+  },
+
+  async previewDtcgImport(host: UmbLitElement, json: string): Promise<DtcgImportPreviewResult> {
+    return requestJson<DtcgImportPreviewResult>(host, `${baseUrl}/dtcg/preview`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ json })
+    });
+  },
+
+  async importDtcg(host: UmbLitElement, json: string, strategy: DtcgImportStrategy): Promise<DtcgImportResponse> {
+    return requestJson<DtcgImportResponse>(host, `${baseUrl}/dtcg/import`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ json, strategy })
     });
   },
 
@@ -310,3 +339,17 @@ export const tokenApiClient = {
     });
   }
 };
+
+function buildDeleteQuery(params: DeleteRequestParams): string {
+  const query = new URLSearchParams({ path: params.path });
+
+  if (params.id) {
+    query.set("id", params.id);
+  }
+
+  if (params.type) {
+    query.set("type", params.type);
+  }
+
+  return query.toString();
+}

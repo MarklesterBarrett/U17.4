@@ -3,8 +3,8 @@ import { css, html, nothing, type TemplateResult } from "@umbraco-cms/backoffice
 export const primitivePreviewStyles = css`
   :host {
     --theme-workbench-preview-size: 42px;
-    --theme-workbench-preview-inner-size: 26px;
-    --theme-workbench-preview-expanded-size: 26px;
+    --theme-workbench-preview-inner-size: 25px;
+    --theme-workbench-preview-expanded-size: 25px;
     --theme-workbench-preview-sample-size: 2rem;
     --theme-workbench-preview-radius: 5px;
     --theme-workbench-preview-border-color: #d8d7d9;

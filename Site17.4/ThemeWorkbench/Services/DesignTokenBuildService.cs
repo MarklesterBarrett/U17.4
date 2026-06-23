@@ -8,6 +8,8 @@ namespace Site17._4.ThemeWorkbench.Services;
 
 public sealed partial class DesignTokenBuildService
 {
+    public const string TokenNotFoundMessage = "This token could not be found.";
+
     private const string ColorPrefix = "color.";
     private const string FontWeightPrefix = "font-weight.";
     private const string FontFamilyPrefix = "font-family.";
@@ -79,6 +81,7 @@ public sealed partial class DesignTokenBuildService
             .Where(x => x.Kind == LogicalTokenKind.Semantic)
             .Select(x => new SemanticTokenItem
             {
+                Id = GetSemanticTokenId(x.Token, x.Path),
                 Type = GetString(x.Token, "$type"),
                 Label = GetLabel(x.Token, x.Path),
                 Path = x.Path,
@@ -107,83 +110,17 @@ public sealed partial class DesignTokenBuildService
         };
     }
 
-    public DeleteTokenResult CanDeleteFoundationPrimitive(DesignTokenDocument document, string tokenPath)
-    {
-        var token = FindToken(document.Json, tokenPath);
-        if (token is null)
-        {
-            return new DeleteTokenResult
-            {
-                CanDelete = false,
-                TokenPath = tokenPath,
-                Message = "Token not found."
-            };
-        }
+    public DeleteTokenResult CanDeleteFoundationPrimitive(
+        DesignTokenDocument document,
+        string tokenPath,
+        string? tokenId = null)
+        => CanDeleteToken(document, CreateDeleteLookup(tokenPath, tokenId), LogicalTokenKind.Primitive);
 
-        var graph = BuildDependencyGraph(document.Json);
-        var reverseGraph = BuildReverseDependencyGraph(graph);
-        var dependents = reverseGraph.GetValueOrDefault(tokenPath, []);
-        var label = GetLabel(token, tokenPath);
-
-        if (dependents.Count > 0)
-        {
-            return new DeleteTokenResult
-            {
-                CanDelete = false,
-                TokenPath = tokenPath,
-                Label = label,
-                Dependents = dependents.Select(GetFriendlyLabelFromPath).ToList(),
-                Message = $"Cannot delete {label}."
-            };
-        }
-
-        return new DeleteTokenResult
-        {
-            CanDelete = true,
-            TokenPath = tokenPath,
-            Label = label,
-            Dependents = []
-        };
-    }
-
-    public DeleteTokenResult CanDeleteSemanticToken(DesignTokenDocument document, string tokenPath)
-    {
-        var token = FindToken(document.Json, tokenPath);
-        if (token is null)
-        {
-            return new DeleteTokenResult
-            {
-                CanDelete = false,
-                TokenPath = tokenPath,
-                Message = "Token not found."
-            };
-        }
-
-        var graph = BuildDependencyGraph(document.Json);
-        var reverseGraph = BuildReverseDependencyGraph(graph);
-        var dependents = reverseGraph.GetValueOrDefault(tokenPath, []);
-        var label = GetLabel(token, tokenPath);
-
-        if (dependents.Count > 0)
-        {
-            return new DeleteTokenResult
-            {
-                CanDelete = false,
-                TokenPath = tokenPath,
-                Label = label,
-                Dependents = dependents.Select(GetFriendlyLabelFromPath).ToList(),
-                Message = $"Cannot delete {label}."
-            };
-        }
-
-        return new DeleteTokenResult
-        {
-            CanDelete = true,
-            TokenPath = tokenPath,
-            Label = label,
-            Dependents = []
-        };
-    }
+    public DeleteTokenResult CanDeleteSemanticToken(
+        DesignTokenDocument document,
+        string tokenPath,
+        string? tokenId = null)
+        => CanDeleteToken(document, CreateDeleteLookup(tokenPath, tokenId), LogicalTokenKind.Semantic);
 
     public void UpsertFoundationPrimitive(DesignTokenDocument document, TokenEditorModel model)
     {
@@ -191,6 +128,8 @@ public sealed partial class DesignTokenBuildService
 
         var workingJson = (JsonObject)document.Json.DeepClone();
         DesignTokenDocumentNormalizer.Normalize(workingJson);
+        var activeThemeKey = DesignTokenDocumentNormalizer.GetActiveThemeKey(workingJson);
+        var existingLogicalTokens = BuildLogicalTokens(workingJson, activeThemeKey);
         var tokenPath = ResolvePrimitivePath(workingJson, model);
         var originalPath = model.OriginalPath?.Trim();
         var isRename = !string.IsNullOrWhiteSpace(originalPath) &&
@@ -209,7 +148,8 @@ public sealed partial class DesignTokenBuildService
         document.Json = workingJson;
         document.TokenOrder = SyncTokenOrderAfterUpsert(
             document.TokenOrder,
-            BuildLogicalTokens(workingJson, DesignTokenDocumentNormalizer.GetActiveThemeKey(workingJson)),
+            existingLogicalTokens,
+            BuildLogicalTokens(workingJson, activeThemeKey),
             tokenPath,
             originalPath);
     }
@@ -221,6 +161,7 @@ public sealed partial class DesignTokenBuildService
         var workingJson = (JsonObject)document.Json.DeepClone();
         DesignTokenDocumentNormalizer.Normalize(workingJson);
         var activeThemeKey = DesignTokenDocumentNormalizer.GetActiveThemeKey(workingJson);
+        var existingLogicalTokens = BuildLogicalTokens(workingJson, activeThemeKey);
         var tokenPath = ResolveSemanticPath(workingJson, model, activeThemeKey);
         var originalPath = model.OriginalPath?.Trim();
         var isRename = !string.IsNullOrWhiteSpace(originalPath) &&
@@ -237,32 +178,25 @@ public sealed partial class DesignTokenBuildService
 
         ValidateDocumentOrThrow(workingJson);
         document.Json = workingJson;
-        document.TokenOrder = SyncTokenOrderAfterUpsert(document.TokenOrder, BuildLogicalTokens(workingJson, activeThemeKey), tokenPath, originalPath);
+        document.TokenOrder = SyncTokenOrderAfterUpsert(
+            document.TokenOrder,
+            existingLogicalTokens,
+            BuildLogicalTokens(workingJson, activeThemeKey),
+            tokenPath,
+            originalPath);
     }
 
-    public void DeleteFoundationPrimitive(DesignTokenDocument document, string tokenPath)
-    {
-        var deleteCheck = CanDeleteFoundationPrimitive(document, tokenPath);
-        if (!deleteCheck.CanDelete)
-        {
-            throw new InvalidOperationException(deleteCheck.Message);
-        }
+    public void DeleteFoundationPrimitive(
+        DesignTokenDocument document,
+        string tokenPath,
+        string? tokenId = null)
+        => DeleteToken(document, CreateDeleteLookup(tokenPath, tokenId), LogicalTokenKind.Primitive);
 
-        RemoveToken(document.Json, tokenPath);
-        document.TokenOrder = RemoveTokenPathFromOrder(document.TokenOrder, tokenPath);
-    }
-
-    public void DeleteSemanticToken(DesignTokenDocument document, string tokenPath)
-    {
-        var deleteCheck = CanDeleteSemanticToken(document, tokenPath);
-        if (!deleteCheck.CanDelete)
-        {
-            throw new InvalidOperationException(deleteCheck.Message);
-        }
-
-        RemoveToken(document.Json, tokenPath);
-        document.TokenOrder = RemoveTokenPathFromOrder(document.TokenOrder, tokenPath);
-    }
+    public void DeleteSemanticToken(
+        DesignTokenDocument document,
+        string tokenPath,
+        string? tokenId = null)
+        => DeleteToken(document, CreateDeleteLookup(tokenPath, tokenId), LogicalTokenKind.Semantic);
 
     public void ReorderTokens(DesignTokenDocument document, IReadOnlyList<string> orderedPaths)
     {
@@ -324,6 +258,81 @@ public sealed partial class DesignTokenBuildService
         }
 
         return jsonObject;
+    }
+
+    private DeleteTokenResult CanDeleteToken(
+        DesignTokenDocument document,
+        DeleteTokenLookup lookup,
+        LogicalTokenKind kind)
+    {
+        DesignTokenDocumentNormalizer.Normalize(document.Json);
+        var activeThemeKey = DesignTokenDocumentNormalizer.GetActiveThemeKey(document.Json);
+        var token = ResolveDeleteToken(document.Json, lookup, activeThemeKey, kind);
+        if (token is null)
+        {
+            return new DeleteTokenResult
+            {
+                CanDelete = false,
+                TokenPath = lookup.TokenPath,
+                Message = TokenNotFoundMessage
+            };
+        }
+
+        var graph = BuildDependencyGraph(document.Json);
+        var reverseGraph = BuildReverseDependencyGraph(graph);
+        var dependents = reverseGraph.GetValueOrDefault(token.Path, []);
+        var label = GetLabel(token.Token, token.Path);
+
+        if (dependents.Count > 0)
+        {
+            return new DeleteTokenResult
+            {
+                CanDelete = false,
+                TokenPath = token.Path,
+                Label = label,
+                Dependents = dependents.Select(GetFriendlyLabelFromPath).ToList(),
+                Message = $"Cannot delete {label}."
+            };
+        }
+
+        return new DeleteTokenResult
+        {
+            CanDelete = true,
+            TokenPath = token.Path,
+            Label = label,
+            Dependents = []
+        };
+    }
+
+    private void DeleteToken(
+        DesignTokenDocument document,
+        DeleteTokenLookup lookup,
+        LogicalTokenKind kind)
+    {
+        DesignTokenDocumentNormalizer.Normalize(document.Json);
+        var activeThemeKey = DesignTokenDocumentNormalizer.GetActiveThemeKey(document.Json);
+        var token = ResolveDeleteToken(document.Json, lookup, activeThemeKey, kind);
+        var deleteCheck = CanDeleteToken(document, lookup, kind);
+        if (!deleteCheck.CanDelete)
+        {
+            throw new InvalidOperationException(deleteCheck.Message);
+        }
+
+        if (token is null)
+        {
+            throw new InvalidOperationException(TokenNotFoundMessage);
+        }
+
+        if (kind == LogicalTokenKind.Semantic)
+        {
+            RemoveLogicalToken(document.Json, token.Path, activeThemeKey);
+        }
+        else
+        {
+            RemoveToken(document.Json, token.Path);
+        }
+
+        document.TokenOrder = RemoveTokenPathFromOrder(document.TokenOrder, token.Path);
     }
 
     public void SyncTokenOrder(DesignTokenDocument document)
@@ -401,7 +410,7 @@ public sealed partial class DesignTokenBuildService
 
         if (string.IsNullOrWhiteSpace(model.SourcePath))
         {
-            throw new InvalidOperationException("Select a source token.");
+            throw new InvalidOperationException("Select a value token.");
         }
     }
 
@@ -859,6 +868,39 @@ public sealed partial class DesignTokenBuildService
         return null;
     }
 
+    private static DeleteTokenLookup CreateDeleteLookup(string tokenPath, string? tokenId)
+        => new(
+            string.IsNullOrWhiteSpace(tokenId) ? null : tokenId.Trim(),
+            tokenPath?.Trim() ?? string.Empty);
+
+    private static LogicalTokenEntry? ResolveDeleteToken(
+        JsonObject root,
+        DeleteTokenLookup lookup,
+        string activeThemeKey,
+        LogicalTokenKind expectedKind)
+    {
+        var candidates = BuildLogicalTokens(root, activeThemeKey)
+            .Where(x => x.Kind == expectedKind)
+            .ToList();
+
+        if (!string.IsNullOrWhiteSpace(lookup.TokenId))
+        {
+            var matchedById = candidates.FirstOrDefault(x =>
+                string.Equals(GetDeleteTokenId(x.Token, x.Path, x.Kind), lookup.TokenId, StringComparison.Ordinal));
+            if (matchedById is not null)
+            {
+                return matchedById;
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(lookup.TokenPath))
+        {
+            return null;
+        }
+
+        return candidates.FirstOrDefault(x => x.Path.Equals(lookup.TokenPath, StringComparison.Ordinal));
+    }
+
     private static JsonObject EnsureLogicalTokenPath(JsonObject root, string tokenPath, string activeThemeKey)
     {
         var (container, relativePath) = ResolveLogicalTokenContainer(root, tokenPath, activeThemeKey);
@@ -969,13 +1011,13 @@ public sealed partial class DesignTokenBuildService
         var sourceToken = FindLogicalToken(root, sourcePath, activeThemeKey);
         if (sourceToken is null)
         {
-            throw new InvalidOperationException("Selected source token was not found.");
+            throw new InvalidOperationException("Selected value token was not found.");
         }
 
         var sourceType = GetString(sourceToken, "$type");
         if (!string.Equals(sourceType, expectedType, StringComparison.Ordinal))
         {
-            throw new InvalidOperationException("Selected source token does not match the semantic type.");
+            throw new InvalidOperationException("Selected value token does not match the semantic type.");
         }
 
         var sourceEntry = BuildLogicalTokens(root, activeThemeKey)
@@ -1125,7 +1167,7 @@ public sealed partial class DesignTokenBuildService
 
             if (!PathSegmentRegex().IsMatch(segment))
             {
-                throw new InvalidOperationException("Semantic aliases can only use lowercase letters, numbers and dots.");
+                throw new InvalidOperationException("Semantic aliases can only use lowercase letters, numbers, hyphens and dots.");
             }
 
             if (!char.IsLetterOrDigit(segment[^1]))
@@ -1142,7 +1184,7 @@ public sealed partial class DesignTokenBuildService
 
     private static string BuildSemanticAlias(string label)
     {
-        var segments = InvalidAliasCharactersRegex()
+        var segments = SemanticInvalidAliasCharactersRegex()
             .Replace(label.Trim().ToLowerInvariant(), ".")
             .Split('.', StringSplitOptions.RemoveEmptyEntries)
             .Select(segment => segment.Trim())
@@ -2327,25 +2369,31 @@ public sealed partial class DesignTokenBuildService
 
     private static List<string> SyncTokenOrderAfterUpsert(
         IReadOnlyList<string>? existingOrder,
+        IReadOnlyList<LogicalTokenEntry> previousLogicalTokens,
         IReadOnlyList<LogicalTokenEntry> logicalTokens,
         string tokenPath,
         string? originalPath)
     {
-        var normalized = GetNormalizedTokenOrder(existingOrder, logicalTokens);
+        var baselineOrder = (existingOrder is { Count: > 0 }
+                ? existingOrder
+                : previousLogicalTokens.Select(x => x.Path).ToList())
+            .Where(path => !string.IsNullOrWhiteSpace(path))
+            .Select(path => path.Trim())
+            .ToList();
         var originalIndex = !string.IsNullOrWhiteSpace(originalPath)
-            ? normalized.FindIndex(path => string.Equals(path, originalPath, StringComparison.Ordinal))
+            ? baselineOrder.FindIndex(path => string.Equals(path, originalPath, StringComparison.Ordinal))
             : -1;
 
         if (originalIndex >= 0)
         {
-            normalized[originalIndex] = tokenPath;
+            baselineOrder[originalIndex] = tokenPath;
         }
-        else if (!normalized.Contains(tokenPath, StringComparer.Ordinal))
+        else if (!baselineOrder.Contains(tokenPath, StringComparer.Ordinal))
         {
-            normalized.Add(tokenPath);
+            baselineOrder.Add(tokenPath);
         }
 
-        return GetNormalizedTokenOrder(normalized, logicalTokens);
+        return GetNormalizedTokenOrder(baselineOrder, logicalTokens);
     }
 
     private static List<string> RemoveTokenPathFromOrder(IReadOnlyList<string>? existingOrder, string tokenPath)
@@ -2390,9 +2438,18 @@ public sealed partial class DesignTokenBuildService
         => token["$extensions"]?["themeWorkbench"]?["label"]?.GetValue<string>()
             ?? GetFriendlyLabelFromPath(tokenPath);
 
+    private static string GetDeleteTokenId(JsonObject token, string tokenPath, LogicalTokenKind kind)
+        => kind == LogicalTokenKind.Semantic
+            ? GetSemanticTokenId(token, tokenPath)
+            : GetTokenId(token, tokenPath);
+
     private static string GetTokenId(JsonObject token, string tokenPath)
         => token["$extensions"]?["themeWorkbench"]?["id"]?.GetValue<string>()
             ?? $"primitive:{tokenPath}";
+
+    private static string GetSemanticTokenId(JsonObject token, string tokenPath)
+        => token["$extensions"]?["themeWorkbench"]?["id"]?.GetValue<string>()
+            ?? $"semantic:{tokenPath}";
 
     private static bool IsTokenOfType(JsonObject token, string type)
         => string.Equals(GetString(token, "$type"), type, StringComparison.Ordinal);
@@ -2430,7 +2487,7 @@ public sealed partial class DesignTokenBuildService
     [GeneratedRegex("([A-Z])")]
     private static partial Regex SplitPathRegex();
 
-    [GeneratedRegex("[a-z0-9]+")]
+    [GeneratedRegex("[a-z0-9-]+")]
     private static partial Regex PathSegmentRegex();
 
     [GeneratedRegex("^[a-z0-9-]+$")]
@@ -2439,11 +2496,16 @@ public sealed partial class DesignTokenBuildService
     [GeneratedRegex("[^a-z0-9]+")]
     private static partial Regex InvalidAliasCharactersRegex();
 
+    [GeneratedRegex("[^a-z0-9.-]+")]
+    private static partial Regex SemanticInvalidAliasCharactersRegex();
+
     [GeneratedRegex("-+")]
     private static partial Regex SeparatorRegex();
 
     [GeneratedRegex("(px|rem|em|%|vh|vw|ms|s)\\s*$", RegexOptions.IgnoreCase)]
     private static partial Regex CssUnitRegex();
+
+    private sealed record DeleteTokenLookup(string? TokenId, string TokenPath);
 
     private sealed record LogicalTokenEntry(string Path, JsonObject Token, LogicalTokenKind Kind);
 

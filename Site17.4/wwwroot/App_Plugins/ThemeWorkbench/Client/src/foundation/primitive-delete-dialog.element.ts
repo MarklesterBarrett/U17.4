@@ -176,7 +176,7 @@ export class PrimitiveDeleteDialogElement extends LitElement {
   }
 
   private get headline(): string {
-    const label = this.item?.path ?? this.check?.tokenPath ?? "token";
+    const label = this.item?.label ?? this.check?.label ?? this.item?.path ?? this.check?.tokenPath ?? "token";
     if (this.check && !this.check.canDelete) {
       return `Cannot delete "${label}"`;
     }
@@ -228,7 +228,7 @@ export class PrimitiveDeleteDialogElement extends LitElement {
 
     return html`
       <div class="body">
-        <p>${this.check.message ?? "This primitive cannot be deleted."}</p>
+        <p>${this.check.message ?? "This token cannot be deleted."}</p>
       </div>
     `;
   }

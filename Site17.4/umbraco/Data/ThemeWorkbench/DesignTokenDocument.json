@@ -4,28 +4,7 @@
   "json": {
     "themes": {
       "default": {
-        "semantic": {
-          "link-color": {
-            "$type": "color",
-            "$value": "{color.blue-1001}",
-            "$extensions": {
-              "themeWorkbench": {
-                "id": "semantic:semantic.link-color",
-                "label": "Link Color"
-              }
-            }
-          },
-          "space": {
-            "$type": "dimension",
-            "$value": "{dimension.my-site}",
-            "$extensions": {
-              "themeWorkbench": {
-                "id": "semantic:space",
-                "label": "Space"
-              }
-            }
-          }
-        }
+        "semantic": {}
       }
     },
     "componentTokens": {},
@@ -33,198 +12,75 @@
       "brand": {
         "neutral": {}
       },
-      "blue-1001": {
+      "primitive-color-white": {
         "$type": "color",
-        "$value": "#95323c",
-        "$description": "",
+        "$value": "#ffffff",
         "$extensions": {
           "themeWorkbench": {
-            "id": "primitive:color.blue-100",
-            "label": "blue 1001"
-          }
-        }
-      }
-    },
-    "font-weight": {
-      "regular": {
-        "$type": "fontWeight",
-        "$value": 800,
-        "$description": "",
-        "$extensions": {
-          "themeWorkbench": {
-            "id": "primitive:font-weight.regular",
-            "label": "Regular"
-          }
-        }
-      }
-    },
-    "font-family": {
-      "body": {
-        "$type": "fontFamily",
-        "$value": "\u0022Times new Roman\u0022",
-        "$description": "",
-        "$extensions": {
-          "themeWorkbench": {
-            "id": "primitive:font-family.body",
-            "label": "Body"
-          }
-        }
-      }
-    },
-    "number": {
-      "line-height": {
-        "$type": "number",
-        "$value": 1.2,
-        "$description": "",
-        "$extensions": {
-          "themeWorkbench": {
-            "id": "primitive:number.line-height",
-            "label": "line height"
+            "id": "primitive:color.primitive-color-white",
+            "label": "primitive.color.white"
           }
         }
       },
-      "opacity": {
-        "$type": "number",
-        "$value": 1,
-        "$description": "",
+      "primitive-color-black": {
+        "$type": "color",
+        "$value": "#000000",
         "$extensions": {
           "themeWorkbench": {
-            "id": "primitive:number.opacity",
-            "label": "opacity"
+            "id": "primitive:color.primitive-color-black",
+            "label": "primitive.color.black"
+          }
+        }
+      },
+      "primitive-color-primary-0": {
+        "$type": "color",
+        "$value": "#000000",
+        "$extensions": {
+          "themeWorkbench": {
+            "id": "primitive:color.primitive-color-primary-0",
+            "label": "primitive.color.primary.0"
+          }
+        }
+      },
+      "primitive-color-primary-10": {
+        "$type": "color",
+        "$value": "#21005d",
+        "$extensions": {
+          "themeWorkbench": {
+            "id": "primitive:color.primitive-color-primary-10",
+            "label": "primitive.color.primary.10"
+          }
+        }
+      },
+      "primitive-color-primary-20": {
+        "$type": "color",
+        "$value": "#381e72",
+        "$extensions": {
+          "themeWorkbench": {
+            "id": "primitive:color.primitive-color-primary-20",
+            "label": "primitive.color.primary.20"
           }
         }
       }
     },
-    "duration": {
-      "components": {
-        "$type": "duration",
-        "$value": {
-          "value": 11,
-          "unit": "s"
-        },
-        "$description": "",
-        "$extensions": {
-          "themeWorkbench": {
-            "id": "primitive:duration.components",
-            "label": "Components"
-          }
-        }
-      }
-    },
-    "shadow": {
-      "card-raised": {
-        "$type": "shadow",
-        "$value": {
-          "offsetX": {
-            "value": 0,
-            "unit": "px"
-          },
-          "offsetY": {
-            "value": 4,
-            "unit": "px"
-          },
-          "blur": {
-            "value": 12,
-            "unit": "px"
-          },
-          "spread": {
-            "value": 0,
-            "unit": "px"
-          },
-          "color": "#00000033"
-        },
-        "$description": "",
-        "$extensions": {
-          "themeWorkbench": {
-            "id": "primitive:shadow.card-raised",
-            "label": "card raised"
-          }
-        }
-      }
-    },
-    "dimension": {
-      "my-site": {
-        "$type": "dimension",
-        "$value": {
-          "value": 24,
-          "unit": "px"
-        },
-        "$description": "",
-        "$extensions": {
-          "themeWorkbench": {
-            "id": "primitive:dimension.my-site",
-            "label": "My Site"
-          }
-        }
-      }
-    },
-    "border": {
-      "warning": {
-        "$type": "border",
-        "$value": {
-          "width": {
-            "value": 2,
-            "unit": "px"
-          },
-          "style": "solid",
-          "color": "#af0d15"
-        },
-        "$description": "",
-        "$extensions": {
-          "themeWorkbench": {
-            "id": "primitive:border.warning",
-            "label": "warning"
-          }
-        }
-      }
-    },
-    "typography": {
-      "default": {
-        "$type": "typography",
-        "$value": {
-          "fontFamily": [
-            "Arial",
-            "sans-serif"
-          ],
-          "fontSize": {
-            "value": 1.3,
-            "unit": "rem"
-          },
-          "fontStyle": "normal",
-          "fontWeight": 400,
-          "letterSpacing": {
-            "value": 0.3,
-            "unit": "px"
-          },
-          "lineHeight": 1.1,
-          "textTransform": "none"
-        },
-        "$description": "",
-        "$extensions": {
-          "themeWorkbench": {
-            "id": "primitive:typography.default",
-            "label": "default"
-          }
-        }
-      }
-    }
+    "font-weight": {},
+    "font-family": {},
+    "number": {},
+    "duration": {},
+    "shadow": {},
+    "dimension": {},
+    "border": {},
+    "typography": {}
   },
   "status": "published",
   "createdDateUtc": "2026-05-19T15:26:19.4424718Z",
-  "updatedDateUtc": "2026-06-05T10:54:06.7284736Z",
+  "updatedDateUtc": "2026-06-23T11:57:07.1573339Z",
   "active": true,
   "tokenOrder": [
-    "color.blue-1001",
-    "link-color",
-    "font-family.body",
-    "font-weight.regular",
-    "border.warning",
-    "number.line-height",
-    "number.opacity",
-    "duration.components",
-    "shadow.card-raised",
-    "dimension.my-site",
-    "space",
-    "typography.default"
+    "color.primitive-color-white",
+    "color.primitive-color-black",
+    "color.primitive-color-primary-0",
+    "color.primitive-color-primary-10",
+    "color.primitive-color-primary-20"
   ]
 }
